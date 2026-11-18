@@ -22,7 +22,7 @@ func get_controls_hint() -> String:
 
 
 func can_walk() -> bool:
-	return leg_extension == 1.0
+	return super() and leg_extension == 1.0
 
 
 func can_mount(target: Node3D) -> bool:

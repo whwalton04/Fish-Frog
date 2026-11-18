@@ -73,6 +73,17 @@ func can_mount(target: Node3D) -> bool:
 	return global_basis.y.y > MOUNT_TIP_Y and super(target)
 
 
+## Picked up, it lets go of its wall.
+func set_carried(by: Node3D) -> void:
+	if by:
+		_clinging = false
+		_cling_normal = Vector3.UP
+		_cling_lost = 0.0
+		for leg in _legs:
+			leg.gripping = false
+	super(by)
+
+
 func drop_at(at: Vector3) -> void:
 	_clinging = false
 	_cling_normal = Vector3.UP

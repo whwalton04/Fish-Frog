@@ -7,7 +7,9 @@ extends SceneTree
 ##   and W speeds it up; let go in the air (Q), the view comes back to the
 ##   rig and the bird glides down;
 ## - shift grabs a block, pinning it in its feet, carries it, and shift
-##   again drops it;
+##   again drops it; and the same with a crab, which hangs its legs while
+##   carried, flies off with the bird, and ends up on its feet when dropped
+##   (flipping itself over if it lands on its back);
 ## - coming near a flag takes it, with the bird among its animals, and the
 ##   rally drops it back there.
 ## Run with
@@ -17,6 +19,7 @@ var player: Player
 var bird: Bird
 var flag: Flag
 var block: Grabbable
+var crab: ContactCrab
 var frame := 0
 var ok := true
 var start := Vector3.ZERO
@@ -123,13 +126,54 @@ func _physics_process(delta: float) -> bool:
 	if _at(t, 11.4):
 		_check("dropped it", bird._grabber().held_body == null and block.carrier == null
 				and not block.lock_rotation)
+		# Clear of the block, for the crab.
+		bird.drop_at(Vector3(-6.0, -0.1, 3.0))
+	if _at(t, 11.9):
+		for node in root.find_children("*", "ContactCrab", true, false):
+			crab = node
+			break
+		var ahead := Vector3(-sin(bird.yaw), 0.0, -cos(bird.yaw))
+		crab.drop_at(bird.global_position + ahead * 0.3 + Vector3.DOWN * 0.05)
+	if _at(t, 12.6):
+		_check("arrow over the crab", bird.get_ability_marker() != null
+				and bird._grabber().find_grab_target() == crab)
+		_press(&"ability")
+	if _at(t, 12.8):
+		_check("picks up the crab", bird._grabber().held_body == crab and crab.is_carried()
+				and crab.carried_by == bird)
+		_check("crab hangs its legs", crab._legs.all(func(l): return not l.planted)
+				and not crab.can_walk() and not crab.can_be_mounted())
+		start = crab.global_position
+		Input.action_press(&"move_right")
+	if _at(t, 13.8):
+		Input.action_release(&"move_right")
+		var carried := crab.global_position - start
+		print("crab carried %.2f m, %.2f m from the carry anchor" % [Vector2(carried.x, carried.z).length(),
+				crab.global_position.distance_to(bird._grabber()._anchor.global_position)])
+		_check("carries the crab", Vector2(carried.x, carried.z).length() > 0.8 and crab.is_carried())
+		takeoff_y = crab.global_position.y
+		_press(&"mount")
+	if t > 13.8 and t < 14.3 and frame % 15 == 0:
+		_press(&"mount")
+	if _at(t, 14.3):
+		print("crab lifted %.2f m" % (crab.global_position.y - takeoff_y))
+		_check("flies off with the crab", bird.is_flying() and crab.is_carried()
+				and crab.global_position.y > takeoff_y + 0.15)
+		_press(&"ability")
+	if _at(t, 14.4):
+		_check("drops the crab", not crab.is_carried() and bird._grabber().held_body == null
+				and not crab.lock_rotation)
+	if _at(t, 19.0):
+		var planted := crab._legs.filter(func(l): return l.planted).size()
+		print("dropped crab up %.2f, %d feet planted" % [crab.global_basis.y.y, planted])
+		_check("crab lands on its feet", crab.global_basis.y.y > 0.8 and planted >= 4 and crab.can_walk())
 		# Walk the bird into the flag.
 		bird.drop_at(flag.global_position + Vector3(0.3, 0.3, 0.0))
-	if _at(t, 12.5):
+	if _at(t, 20.1):
 		_check("bird took the flag", Flag.active == flag and bird in flag.crabs)
 		print("flag remembers %d animals" % flag.crabs.size())
 		bird.drop_at(flag.global_position + Vector3(4.0, 0.3, 0.0))
-	if _at(t, 13.5):
+	if _at(t, 21.1):
 		_press(&"rally")
 		rally_at = t
 	if _at(t, rally_at + 4.0):

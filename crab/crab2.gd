@@ -174,6 +174,9 @@ var facing_direction := Vector3.ZERO
 ## one mounted on this. See mount_onto().
 var mount: ContactCrab
 var rider: ContactCrab
+## Whatever is carrying this crab, such as a bird (see BirdGrab), or null.
+## See set_carried().
+var carried_by: Node3D
 ## How many times their usual length the lower legs (carpus, propodus and
 ## dactyl) are. The body rides higher by most of what they add. Special crabs
 ## change it; see StiltCrab.
@@ -305,6 +308,9 @@ func _add_visual(mesh: Mesh) -> MeshInstance3D:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	if is_carried():
+		_hang_legs(delta)
+		return
 	_update_tuning()
 	_check_mount()
 	_wish = _get_wish_velocity()
@@ -373,9 +379,10 @@ func _place_rest(leg: Leg) -> void:
 	leg.rest_local.y = -_ride_height()
 
 
-## Whether the crab may walk and turn now. Special crabs say no while busy.
+## Whether the crab may walk and turn now. Special crabs say no while busy,
+## and no crab walks while it's carried.
 func can_walk() -> bool:
-	return true
+	return not is_carried()
 
 
 ## Whether a foot coming down at `at` on `collider` sticks there, so it can
@@ -983,7 +990,7 @@ func _apply_ice(delta: float) -> void:
 ## mount_range and not in the same stack.
 func can_mount(target: Node3D) -> bool:
 	var crab := target as ContactCrab
-	if not is_instance_valid(crab) or crab.global_basis.y.y < MOUNT_TIP_Y \
+	if is_carried() or not is_instance_valid(crab) or crab.global_basis.y.y < MOUNT_TIP_Y \
 			or crab.get_footholds().is_empty() or crab in get_stacked() or not crab.can_be_mounted():
 		return false
 	return crab.global_position.distance_to(global_position) < mount_range
@@ -1083,10 +1090,13 @@ func _notification(what: int) -> void:
 		_free_mount_joint()
 
 
-## Leaves any stack and puts the crab at `at`, upright, still and in the air,
-## its legs hanging and every bit of walking and climbing state back to
-## how it starts, so it falls and lands like a fresh crab.
+## Leaves any stack, and whatever carries it, and puts the crab at `at`,
+## upright, still and in the air, its legs hanging and every bit of walking
+## and climbing state back to how it starts, so it falls and lands like a
+## fresh crab.
 func drop_at(at: Vector3) -> void:
+	if is_carried() and carried_by.has_method("release"):
+		carried_by.release()
 	leave_stack()
 	var pose := Basis.looking_at(_desired_facing, Vector3.UP)
 	global_transform = Transform3D(pose, at)
@@ -1123,10 +1133,52 @@ func get_footholds() -> Array[Foothold]:
 	return footholds
 
 
-## Whether another crab may climb on this one now. Special crabs say no
-## while busy; see GrabCrab.
+## Whether another crab may climb on this one now: not while it's carried.
+## Special crabs say no while busy too; see GrabCrab.
 func can_be_mounted() -> bool:
-	return true
+	return not is_carried()
+
+
+## Called by whatever picks this crab up (see BirdGrab), and again with null
+## as it lets go. A carried crab leaves any stack, lets go of the ground and
+## hangs its legs, and doesn't walk, mount or take riders; let go, it falls,
+## lands and rights itself as from a fall.
+func set_carried(by: Node3D) -> void:
+	carried_by = by
+	if not by:
+		return
+	leave_stack()
+	_righting = false
+	_air_time = AIRBORNE_DELAY
+	_airborne = true
+	for leg in _legs:
+		leg.planted = false
+		leg.has_hold = false
+		leg.foothold = null
+		leg.collider = null
+		leg.hold_collider = null
+	_tell_footholds()
+
+
+func is_carried() -> bool:
+	return is_instance_valid(carried_by)
+
+
+## While carried: the feet hang limp from the hips and touch nothing, so
+## they don't plant on the carrier or push against it.
+func _hang_legs(delta: float) -> void:
+	var ride_height := RIDE_HEIGHT * _size
+	for leg in _legs:
+		leg.planted = false
+		leg.has_hold = false
+		var hip := to_global(leg.hip_local)
+		var hip_vel := linear_velocity + angular_velocity.cross(hip - global_position)
+		var target := to_global(leg.rest_local + Vector3.UP * ride_height * 0.4)
+		var target_vel := linear_velocity + angular_velocity.cross(target - global_position)
+		_spring_point(leg.foot, target, target_vel, LIMP_STIFFNESS, LIMP_DAMPING,
+				get_gravity(), delta)
+		var reach := _leg_reach(leg)
+		_tether(leg.foot, hip, hip_vel, reach * MIN_REACH, reach * MAX_REACH)
 
 
 ## The weight this crab's own legs bear, before any stack: its mass, plus

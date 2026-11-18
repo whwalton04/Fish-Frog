@@ -1,8 +1,9 @@
 class_name BirdGrab
 extends Node3D
 ## The bird's carry, on the bird (its parent). Grabs a prop near its grip: a
-## Grabbable (see Grabbable.GROUP), or any RigidBody3D in the "grabbable"
-## group. The prop is moved into the bird's feet and pinned to a kinematic
+## Grabbable (see Grabbable.GROUP), any RigidBody3D in the "grabbable" group,
+## or an animal that can be carried, such as a crab (one with set_carried(),
+## told as it's picked up and let go; see ContactCrab). The prop is moved into the bird's feet and pinned to a kinematic
 ## anchor that follows the carry pose: in front on the ground, under the body
 ## in the air. BirdAnimation closes the feet on it (see
 ## get_foot_grip_position()). The bird's ability calls toggle(); the prop is
@@ -18,6 +19,8 @@ const GROUP := &"grabbable"
 ## Where a prop is looked for, from the bird's centre in its visual frame (m).
 @export var grip_offset := Vector3(0.0, -0.7, -1.0)
 @export_range(0.1, 100.0, 0.1) var maximum_mass: float = 5.0
+## The heaviest animal it can pick up (kg).
+@export_range(0.1, 100.0, 0.1) var maximum_animal_mass: float = 10.0
 @export_range(0.1, 10.0, 0.01) var release_distance: float = 3.0
 
 @export_group("Carry Pose")
@@ -85,10 +88,15 @@ func find_grab_target() -> RigidBody3D:
 	var space := get_world_3d().direct_space_state
 	for hit in space.intersect_shape(query, 64):
 		var body := hit.collider as RigidBody3D
-		if body == null or body.is_queued_for_deletion() or body.freeze or body.mass > maximum_mass \
-				or not (body.is_in_group(GROUP) or body.is_in_group(Grabbable.GROUP)):
+		if body == null or body.is_queued_for_deletion() or body.freeze:
+			continue
+		var animal := _is_animal(body)
+		if not (animal or body.is_in_group(GROUP) or body.is_in_group(Grabbable.GROUP)) \
+				or body.mass > (maximum_animal_mass if animal else maximum_mass):
 			continue
 		if "carrier" in body and is_instance_valid(body.carrier) and body.carrier != bird:
+			continue
+		if animal and body.is_carried() and body.carried_by != bird:
 			continue
 		var distance := get_grip_position().distance_squared_to(body.global_position)
 		if distance > grab_radius * grab_radius or distance >= nearest_distance:
@@ -116,13 +124,12 @@ func try_grab() -> bool:
 		held_body.add_collision_exception_with(bird)
 	# Remove exceptions while its physics RID is still alive, including deletion.
 	held_body.tree_exiting.connect(release, CONNECT_ONE_SHOT)
+	# An animal lets go of the ground and any stack before it's moved.
+	if _is_animal(held_body):
+		held_body.set_carried(bird)
 	_previous_rotation_lock = held_body.lock_rotation
 	held_body.lock_rotation = true
-	_half_size = Vector3.ONE * default_half_size
-	for child in held_body.get_children():
-		if child is CollisionShape3D and child.shape is BoxShape3D:
-			_half_size = child.shape.size * child.global_basis.get_scale().abs() * .5
-			break
+	_half_size = _measure_half_size(held_body)
 	_anchor.global_position = _carry_position()
 	var destination := _anchor.global_position - held_body.global_basis.y.normalized() * _half_size.y
 	var motion := PhysicsTestMotionParameters3D.new()
@@ -144,6 +151,22 @@ func try_grab() -> bool:
 	_joint.node_a = _joint.get_path_to(_anchor)
 	_joint.node_b = _joint.get_path_to(held_body)
 	return true
+
+
+func _is_animal(body: Node) -> bool:
+	return body.has_method("set_carried") and body.has_method("is_carried")
+
+
+## Half the size of the body's first collision shape: exact for a box, its
+## bounding box for anything else (a crab's shell), default_half_size for
+## none.
+func _measure_half_size(body: Node3D) -> Vector3:
+	for child in body.get_children():
+		if child is CollisionShape3D and child.shape:
+			var size: Vector3 = child.shape.size if child.shape is BoxShape3D \
+					else child.shape.get_debug_mesh().get_aabb().size
+			return size * child.global_basis.get_scale().abs() * .5
+	return Vector3.ONE * default_half_size
 
 
 func _carry_position() -> Vector3:
@@ -187,6 +210,8 @@ func release() -> void:
 			held_body.remove_collision_exception_with(bird)
 		if "carrier" in held_body and held_body.carrier == bird:
 			held_body.carrier = null
+		if _is_animal(held_body) and held_body.carried_by == bird:
+			held_body.set_carried(null)
 	held_body = null
 	_added_bird_exception = false
 	_added_object_exception = false

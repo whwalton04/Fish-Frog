@@ -145,7 +145,7 @@ func get_hold_point() -> Vector3:
 
 
 func can_be_mounted() -> bool:
-	return not is_instance_valid(held)
+	return super() and not is_instance_valid(held)
 
 
 ## Carrying, it only mounts the top of a stack, so nothing lands on it.

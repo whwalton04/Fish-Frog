@@ -10,7 +10,7 @@ extends RigidBody3D
 ## off and flaps (see flap()). In the air the bird's own chase camera takes
 ## over the view (see get_view_camera()): the mouse steers by cursor bias,
 ## and walking forward (W) speeds it up. Landing hands the view back. Its
-## ability (shift) grabs or drops a prop (see BirdGrab).
+## ability (shift) picks up or drops a prop or a crab (see BirdGrab).
 ##
 ## Lengths and speeds are set for the bird's size in its scene. The defaults
 ## here are for a bird about 2 m tall. Its look and motion are in its
@@ -147,7 +147,8 @@ func flap() -> void:
 	_flap_requested = true
 
 
-## Grabs the nearest prop in reach, or drops the one held (see BirdGrab).
+## Picks up the nearest prop or crab in reach, or drops the one held (see
+## BirdGrab).
 ## Called by Player for the ability action.
 func use_ability() -> void:
 	var grabber := _grabber()
@@ -164,7 +165,10 @@ func get_ability_marker() -> Variant:
 	var target := grabber.find_grab_target()
 	if not target:
 		return null
-	return target.get_top() if target.has_method("get_top") else target.global_position
+	if target.has_method("get_top"):
+		return target.get_top()
+	# Over an animal's back, as the mount arrow is.
+	return target.global_position + Vector3.UP * 0.12
 
 
 ## Lets go of whatever it holds. Grabbable.reset() calls this on its carrier.
@@ -189,8 +193,8 @@ func get_view_camera() -> Camera3D:
 
 func get_controls_hint() -> String:
 	if not is_flying():
-		return "Bird\nSpace  take off\nShift  grab / drop"
-	return "Bird (flying)\nMouse  steer\nW  speed up\nSpace  flap\nShift  grab / drop"
+		return "Bird\nSpace  take off\nShift  pick up / drop a box or crab"
+	return "Bird (flying)\nMouse  steer\nW  speed up\nSpace  flap\nShift  pick up / drop a box or crab"
 
 
 ## Puts the bird at `at`, still and in the air, letting go of what it holds,
