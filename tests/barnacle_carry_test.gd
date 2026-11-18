@@ -60,7 +60,7 @@ func _initialize() -> void:
 	_patch(world, Vector3(0, 0, -1.0), Vector3.UP, 3.0)
 	flat = _crab(world, load("res://crab/barnacle_crab.tscn"), Vector3(0, 0.11, 0.5))
 
-	# The barnacle wall with a slab out from its top, as in barnacle_test.
+	# A barnacle wall with a slab out from its top.
 	_box(world, Vector3(CARRY_X, WALL_TOP * 0.5, WALL_FACE_Z - 0.25), Vector3(3, WALL_TOP, 0.5))
 	_box(world, Vector3(CARRY_X, WALL_TOP + SLAB_DEPTH * 0.5, (WALL_FACE_Z - 0.5 + SLAB_END_Z) * 0.5),
 			Vector3(3, SLAB_DEPTH, SLAB_END_Z - WALL_FACE_Z + 0.5))
