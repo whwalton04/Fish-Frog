@@ -1,14 +1,15 @@
 class_name ControlsHud
 extends CanvasLayer
 ## Plain text in the bottom corners: the controls that always work on the
-## left, and on the right the controlled crab's own (see
-## SpecialCrab.get_controls_hint()), shown while one is steered on its own.
+## left, and on the right the controlled animal's own (see
+## SpecialCrab.get_controls_hint() and Bird.get_controls_hint()), shown while
+## one is steered on its own.
 
-const GLOBAL_TEXT := "WASD  move\nMouse  look\n← →  switch crab\nQ  whole group\nSpace  mount / jump off\nU  rally to flag"
+const GLOBAL_TEXT := "WASD  move\nMouse  look\n← →  switch animal\nQ  whole group\nSpace  mount / jump off\nU  rally to flag"
 const MARGIN := 16.0
 const FONT_SIZE := 18
 
-## The player whose controlled crab is shown; its parent by default.
+## The player whose controlled animal is shown; its parent by default.
 @export var player: Player
 
 var _left: Label
@@ -26,8 +27,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var text := ""
 	if player and is_instance_valid(player.controlled):
-		var crab := player.controlled
-		text = crab.get_controls_hint() if crab.has_method("get_controls_hint") else "Crab"
+		var animal := player.controlled
+		text = animal.get_controls_hint() if animal.has_method("get_controls_hint") else "Crab"
 	if _right.text != text:
 		_right.text = text
 

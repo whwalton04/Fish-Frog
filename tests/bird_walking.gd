@@ -140,12 +140,17 @@ func _run() -> void:
 		bird.linear_velocity = Vector3(0, 3, 0)
 		await physics_frame
 	check(not bird.is_grounded, "Touching a ceiling must not enable walking")
-	for action in ["walk_forward", "walk_backward", "walk_left", "walk_right"]:
-		check(InputMap.has_action(action), "Walking action must exist: " + action)
+	# The Player steers the bird through move_direction, in world space.
+	var steered: Vector3 = bird._walk_velocity(Vector3.ZERO, Vector3(1, 0, 0), 1.0)
+	check(steered.x > 1 and absf(steered.z) < 0.001, "move_direction must walk the bird that way")
+	var half: Vector3 = bird._walk_velocity(Vector3.ZERO, Vector3(0, 0, -0.5), 1.0)
+	check(is_equal_approx(half.length(), bird.walk_speed * 0.5), "A shorter move_direction must walk slower")
+	for action in ["move_forward", "move_back", "move_left", "move_right", "mount", "ability"]:
+		check(InputMap.has_action(action), "Player action must exist: " + action)
 	bird.queue_free()
 	floor.queue_free()
 	ceiling.queue_free()
 	await process_frame
 	if failures == 0:
-		print("PASS: camera-relative walking, speed limits, braking, slopes, platform velocity, grounded mouse look, landing, takeoff, ledges, walls, ceilings, and input wiring")
+		print("PASS: camera-relative walking, steered walking, speed limits, braking, slopes, platform velocity, grounded mouse look, landing, takeoff, ledges, walls, ceilings, and input wiring")
 	quit(1 if failures else 0)

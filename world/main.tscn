@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/block.tscn" id="11_block"]
 [ext_resource type="PackedScene" path="res://world/ice_patch.tscn" id="23_gk3u8"]
 [ext_resource type="PackedScene" path="res://world/barnacle_patch.tscn" id="24_sgblq"]
+[ext_resource type="PackedScene" uid="uid://8bea1cd5upcf" path="res://bird/bird.tscn" id="25_bird"]
 [ext_resource type="Texture2D" uid="uid://bxt80b27qacjr" path="res://world/textures/dirt_albedo.png" id="tex_dirt_albedo"]
 [ext_resource type="Texture2D" uid="uid://crv1irwaf40hr" path="res://world/textures/dirt_normal.png" id="tex_dirt_normal"]
 [ext_resource type="Texture2D" uid="uid://bkn6k63p8lprd" path="res://world/textures/grass_albedo.png" id="tex_grass_albedo"]
@@ -319,6 +320,9 @@ break_distance = 0.4
 min_throw_radius = 0.6
 max_throw_radius = 3.0
 throw_height = 0.3
+
+[node name="Bird" parent="Player" instance=ExtResource("25_bird")]
+transform = Transform3D(0.62581784, -0.7799693, 0, 0.7799693, 0.62581784, 0, 0, 0, 1, 1.1586971, 1.2203074, -0.1)
 
 [node name="Block" parent="." unique_id=11021760 instance=ExtResource("11_block")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.66, 0.7, 2)

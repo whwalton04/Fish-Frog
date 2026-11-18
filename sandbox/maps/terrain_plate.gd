@@ -149,7 +149,7 @@ func _build_ocean() -> void:
 		_rock("Nursery reef | %02d" % i, point, Vector3(2.6, 1.0, 2.4), reef)
 	for i in range(6):
 		var x := -29.0 + float(i % 3) * 4.2
-		var z := 9.0 + floor(float(i) / 3.0) * 4.0
+		var z := 9.0 + floorf(float(i) / 3.0) * 4.0
 		_column("Nursery coral placeholder | %02d" % i,
 			Vector3(x, 1.4 + float(i % 2) * 0.25, z), 2.7 + float(i % 3) * 0.5,
 			0.85, coral)

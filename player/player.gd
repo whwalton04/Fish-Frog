@@ -28,11 +28,17 @@ extends Node3D
 ## spot on the floor it's looking at instead, at least min_jump_radius away,
 ## and space jumps it down there.
 ##
+## An animal that can't mount, such as a Bird, uses the mount action for
+## its jump instead, if it has a flap(). One whose get_view_camera() gives a
+## camera, as a Bird does in the air, is looked through that while it's
+## steered, and its own controls have the mouse; the camera rig takes over
+## again, facing the same way, when it gives none.
+##
 ## The ability action (shift) uses the controlled animal's ability, if
-## it has one (see SpecialCrab). An ability with something to aim at, such as
-## a GrabCrab's prop to pick up or the spot a throw lands, is marked with an
-## arrow like the one for mounting; a throw lands where the view meets the
-## floor, as a jump does.
+## it has one (see SpecialCrab and Bird). An ability with something to aim
+## at, such as a GrabCrab's prop to pick up or the spot a throw lands, is
+## marked with an arrow like the one for mounting; a throw lands where the
+## view meets the floor, as a jump does.
 ##
 ## The rally action (U) drops the animals that were in the group when the
 ## active Flag was taken (see Flag.crabs) back onto it, one by one,
@@ -95,6 +101,8 @@ var _rally_queue: Array[Node3D] = []
 var _rally_flag: Flag
 var _rally_clock := 0.0
 var _rally_count := 0
+# The controlled animal's own camera while it's looked through, or null.
+var _animal_camera: Camera3D
 
 
 func _ready() -> void:
@@ -118,6 +126,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif has_jump_target:
 			controlled.jump_to(jump_target)
 			has_jump_target = false
+		elif controlled and is_instance_valid(controlled) and controlled.has_method("flap"):
+			controlled.flap()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("rally"):
@@ -190,6 +200,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_view()
 	looked_at = _find_looked_at() if active else null
 	_arrow.visible = looked_at != null or has_jump_target
 	var bob := sin(Time.get_ticks_msec() * 0.006) * 0.015
@@ -209,6 +220,31 @@ func _process(_delta: float) -> void:
 		var size: float = controlled.get("size") if "size" in controlled else 1.0
 		_ability_arrow.global_position = marker + Vector3.UP * (0.02 + bob) * size
 		_ability_arrow.scale = Vector3.ONE * size
+
+
+## Looks through the controlled animal's own camera while it has one to
+## look through, and otherwise through the camera rig, turned to face the
+## way the animal's camera last did.
+func _update_view() -> void:
+	var view: Camera3D = null
+	if active and controlled and is_instance_valid(controlled) \
+			and controlled.has_method("get_view_camera"):
+		view = controlled.get_view_camera()
+	if view == _animal_camera:
+		return
+	var was := _animal_camera
+	_animal_camera = view
+	if view:
+		view.make_current()
+	elif active and has_node("CameraRig"):
+		if is_instance_valid(was) and was.is_inside_tree():
+			$CameraRig.look_along(was.global_basis)
+		$CameraRig.make_current()
+
+
+## Whether the view is the controlled animal's own camera, not the rig's.
+func is_animal_view() -> bool:
+	return is_instance_valid(_animal_camera)
 
 
 ## The animal the controlled one can mount nearest the middle of the view.
@@ -435,6 +471,11 @@ func _control(animal: Node3D) -> void:
 		_walker(controlled).move_direction = Vector3.ZERO
 		if "has_throw_target" in controlled:
 			controlled.has_throw_target = false
+	if controlled != animal:
+		if controlled and is_instance_valid(controlled) and controlled.has_method("set_controlled"):
+			controlled.set_controlled(false)
+		if animal and animal.has_method("set_controlled"):
+			animal.set_controlled(true)
 	controlled = animal
 
 

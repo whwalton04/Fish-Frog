@@ -1,7 +1,8 @@
 extends Node3D
 ## Third-person orbit camera around the animals the player steers: the group,
 ## or the one animal being controlled, or the flag they're dropping onto in a
-## rally. Mouse to look, wheel to zoom, Esc frees the mouse, click to capture
+## rally. It keeps following while the player looks through an animal's own
+## camera (see Player.is_animal_view()), but leaves the mouse to the animal. Mouse to look, wheel to zoom, Esc frees the mouse, click to capture
 ## it again.
 
 @export var player: Player
@@ -40,14 +41,14 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
-			and (not player or player.active):
+			and _steers_view():
 		_yaw -= event.relative.x * mouse_sensitivity
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -1.35, 0.35)
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
-			MOUSE_BUTTON_WHEEL_UP when not player or player.active:
+			MOUSE_BUTTON_WHEEL_UP when _steers_view():
 				distance = maxf(min_distance, distance - 0.1)
-			MOUSE_BUTTON_WHEEL_DOWN when not player or player.active:
+			MOUSE_BUTTON_WHEEL_DOWN when _steers_view():
 				distance = minf(max_distance, distance + 0.1)
 			MOUSE_BUTTON_LEFT:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -67,6 +68,19 @@ func _process(delta: float) -> void:
 
 func make_current() -> void:
 	$Pitch/SpringArm3D/Camera3D.make_current()
+
+
+## Turns to look the way `view` faces, across the ground; the pitch stays.
+func look_along(view: Basis) -> void:
+	var forward := -view.z
+	if Vector2(forward.x, forward.z).length_squared() > 1e-6:
+		_yaw = atan2(-forward.x, -forward.z)
+
+
+# Whether the mouse and wheel are the rig's: not while the player is off,
+# or looks through an animal's own camera.
+func _steers_view() -> bool:
+	return not player or (player.active and not player.is_animal_view())
 
 
 func _group_zoom() -> float:
