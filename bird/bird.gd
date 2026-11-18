@@ -13,7 +13,10 @@ extends RigidBody3D
 ## ability (shift) grabs or drops a prop (see BirdGrab).
 ##
 ## Lengths and speeds are set for the bird's size in its scene. The defaults
-## here are for a bird about 2 m tall.
+## here are for a bird about 2 m tall. Its look and motion are in its
+## Visuals (see BirdAnimation), which flaps on `flapped`.
+
+signal flapped
 
 @export var flap_boost: float = 5.0
 @export var forward_acceleration: float = 8.0
@@ -54,6 +57,10 @@ extends RigidBody3D
 @export_range(0.01, 2.0, 0.01) var camera_response_time: float = 0.45
 
 @export_group("Camera Follow")
+@export_range(0.01, 0.5, 0.01) var ground_camera_follow_time: float = 0.18
+@export_range(0.0, 1.5, 0.05) var ground_camera_maximum_lag: float = 0.65
+@export_range(0.0, 0.3, 0.01) var ground_camera_movement_lead: float = 0.12
+@export_range(0.01, 0.5, 0.01) var ground_camera_look_time: float = 0.1
 @export_range(0.0, 0.95, 0.05) var camera_aim_follow: float = 0.35
 @export var maximum_camera_yaw_lag: float = deg_to_rad(12)
 @export var maximum_camera_pitch_lag: float = deg_to_rad(8)
@@ -86,6 +93,9 @@ var ground_camera_yaw := 0.0
 var ground_camera_pitch := 0.0
 var takeoff_cooldown := 0.0
 var _flap_requested := false
+var _camera_home_offset := Vector3.ZERO
+var _camera_world_position := Vector3.ZERO
+var _ground_camera_blend := 0.0
 # Whether it took off or flapped since it last landed: falling off a ledge,
 # or dropped in a rally, isn't flying.
 var _flown := false
@@ -103,6 +113,9 @@ func _ready() -> void:
 		yaw = atan2(-forward.x, -forward.z)
 	global_basis = Basis.IDENTITY
 	ground_camera_yaw = yaw
+	camera_pivot.rotation.y = yaw
+	_camera_home_offset = camera_pivot.position
+	_camera_world_position = camera_pivot.global_position
 	# Keep the readout while tuning; it can be shown in the Inspector.
 	var debug_layer := CanvasLayer.new()
 	add_child(debug_layer)
@@ -300,6 +313,8 @@ func _take_off_heading() -> void:
 		if Vector2(view.x, view.z).length_squared() > 1e-6:
 			ground_camera_yaw = atan2(-view.x, -view.z)
 	ground_camera_pitch = takeoff_pitch
+	# Take-off launches from the chase camera's visible view (see _set_grounded()).
+	camera_pivot.rotation = Vector3(ground_camera_pitch, ground_camera_yaw, 0.0)
 
 
 ## Whether move_direction points the way the bird flies.
@@ -344,13 +359,12 @@ func _set_grounded(value: bool) -> void:
 		ground_camera_pitch = clampf(camera_pivot.rotation.x,
 			-maximum_ground_look_pitch, maximum_ground_look_pitch)
 	else:
-		yaw = ground_camera_yaw
-		# Keep vertical camera look continuous when returning to flight.
-		pitch = clampf(ground_camera_pitch, -maximum_pitch, maximum_pitch)
+		# Ground look has easing, so its target can still be ahead of what the
+		# player sees. Launch from the visible view to avoid a flight-camera snap.
+		yaw = camera_pivot.rotation.y
+		pitch = clampf(camera_pivot.rotation.x, -maximum_pitch, maximum_pitch)
 		ground_normal = Vector3.UP
 		ground_velocity = Vector3.ZERO
-		# Line the chase camera up behind the new heading, not where it last was.
-		camera_pivot.rotation = Vector3(pitch, yaw, 0.0)
 
 
 func _perform_flap(motion: Vector3) -> Vector3:
@@ -361,17 +375,21 @@ func _perform_flap(motion: Vector3) -> Vector3:
 		motion.y = maxf(motion.y, 0.0) + takeoff_speed
 	else:
 		motion.y += flap_boost
+	flapped.emit()
 	return motion
 
 
-## Walking from a stick-style input relative to ground_camera_yaw: x right,
-## y back. Ignored while controls aren't active.
+## Walking from a stick-style input relative to the chase camera as seen:
+## x right, y back. Ignored while controls aren't active.
 func _update_walk_velocity(motion: Vector3, movement: Vector2, delta: float, controls_active: bool) -> Vector3:
 	if not controls_active:
 		movement = Vector2.ZERO
 	movement = movement.limit_length(1.0)
-	var camera_basis := Basis(Vector3.UP, ground_camera_yaw)
-	var direction := camera_basis.x * movement.x + camera_basis.z * movement.y
+	var camera_forward := -camera_pivot.global_basis.z
+	camera_forward.y = 0.0
+	camera_forward = camera_forward.normalized()
+	var camera_right := camera_forward.cross(Vector3.UP)
+	var direction := camera_right * movement.x - camera_forward * movement.y
 	return _walk_velocity(motion, direction, delta)
 
 
@@ -412,17 +430,20 @@ func _update_flight_velocity(motion: Vector3, delta: float, controls_active: boo
 	return motion.limit_length(max_velocity)
 
 
-func _limited_camera_angle(current: float, target: float, delta: float, limit: float) -> float:
-	var followed := lerp_angle(current, target, _response_weight(delta, camera_response_time))
+func _limited_camera_angle(current: float, target: float, delta: float, limit: float, response_time: float = -1.0) -> float:
+	var response := camera_response_time if response_time < 0.0 else response_time
+	var followed := lerp_angle(current, target, _response_weight(delta, response))
 	var gap := wrapf(target - followed, -PI, PI)
 	return target - clampf(gap, -maxf(limit, 0.0), maxf(limit, 0.0))
 
 
 func _update_camera(delta: float) -> void:
+	_update_camera_position(delta)
 	if is_grounded:
-		# Direct mouse look keeps WASD aligned with the visible camera; flight
-		# retains its separate lagged follow behavior below.
-		camera_pivot.rotation = Vector3(ground_camera_pitch, ground_camera_yaw,
+		# Mouse look orbits independently from the bird's walking direction.
+		camera_pivot.rotation = Vector3(
+			_limited_camera_angle(camera_pivot.rotation.x, ground_camera_pitch, delta, deg_to_rad(15.0), ground_camera_look_time),
+			_limited_camera_angle(camera_pivot.rotation.y, ground_camera_yaw, delta, deg_to_rad(25.0), ground_camera_look_time),
 			lerp_angle(camera_pivot.rotation.z, 0.0, _response_weight(delta, 0.1)))
 		return
 	# Use the commanded heading at every speed. Velocity already lags during
@@ -439,6 +460,22 @@ func _update_camera(delta: float) -> void:
 	var target_roll := roll / maxf(maximum_roll, 0.001) * maximum_camera_roll
 	camera_rotation.z = lerp_angle(camera_rotation.z, target_roll, _response_weight(delta, camera_response_time))
 	camera_pivot.rotation = camera_rotation
+
+
+func _update_camera_position(delta: float) -> void:
+	_ground_camera_blend = move_toward(_ground_camera_blend, 1.0 if is_grounded else 0.0, delta / .2)
+	var movement := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	var lead := (movement * ground_camera_movement_lead).limit_length(ground_camera_maximum_lag * .46) * _ground_camera_blend
+	var target := to_global(_camera_home_offset) + lead
+	if _ground_camera_blend <= 0.0:
+		_camera_world_position = target
+	else:
+		var response := ground_camera_follow_time * _ground_camera_blend
+		_camera_world_position = _camera_world_position.lerp(target, _response_weight(delta, response))
+		_camera_world_position = target + (_camera_world_position - target).limit_length(ground_camera_maximum_lag * _ground_camera_blend)
+	# Retain a world-space follow position even though the pivot is a child of
+	# the moving bird; inheriting the parent's translation would cancel lag.
+	camera_pivot.global_position = _camera_world_position
 
 
 func _process(delta: float) -> void:

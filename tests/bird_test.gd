@@ -6,7 +6,8 @@ extends SceneTree
 ## - steered on its own, space takes off, the view goes to its chase camera
 ##   and W speeds it up; let go in the air (Q), the view comes back to the
 ##   rig and the bird glides down;
-## - shift grabs a block and carries it, and shift again drops it;
+## - shift grabs a block, pinning it in its feet, carries it, and shift
+##   again drops it;
 ## - coming near a flag takes it, with the bird among its animals, and the
 ##   rally drops it back there.
 ## Run with
@@ -96,34 +97,39 @@ func _physics_process(delta: float) -> bool:
 			_press(&"control_next")
 			if player.controlled == bird:
 				break
-		# Grab: put the block in front of the bird.
+		# Off to flat ground for the grab: on a slope the carry pose can dip
+		# into the ground ahead, and the grab is refused.
+		bird.drop_at(Vector3(-6.0, -0.1, 0.0))
+	if _at(t, 9.6):
 		var ahead := Vector3(-sin(bird.yaw), 0.0, -cos(bird.yaw))
 		block.global_position = bird.global_position + ahead * 0.25 + Vector3.DOWN * 0.08
 		block.linear_velocity = Vector3.ZERO
-	if _at(t, 9.5):
+	if _at(t, 10.0):
 		_check("arrow over the block", bird.get_ability_marker() != null)
 		_press(&"ability")
-	if _at(t, 9.7):
-		_check("holds the block", bird._grabber().held_body == block and block.carrier == bird)
+	if _at(t, 10.2):
+		_check("holds the block", bird._grabber().held_body == block and block.carrier == bird
+				and bird._grabber().get_node_or_null("CarryAnchor/CarryJoint") is PinJoint3D)
 		start = block.global_position
-		Input.action_press(&"move_left")
-	if _at(t, 10.7):
-		Input.action_release(&"move_left")
+		Input.action_press(&"move_right")
+	if _at(t, 11.2):
+		Input.action_release(&"move_right")
 		var carried := block.global_position - start
-		print("block carried %.2f m, %.2f m from the grip" % [Vector2(carried.x, carried.z).length(),
-				block.global_position.distance_to(bird._grabber().get_grip_position())])
+		print("block carried %.2f m, %.2f m from the carry anchor" % [Vector2(carried.x, carried.z).length(),
+				block.global_position.distance_to(bird._grabber()._anchor.global_position)])
 		_check("carries it", Vector2(carried.x, carried.z).length() > 0.8
 				and bird._grabber().held_body == block)
 		_press(&"ability")
-	if _at(t, 10.9):
-		_check("dropped it", bird._grabber().held_body == null and block.carrier == null)
+	if _at(t, 11.4):
+		_check("dropped it", bird._grabber().held_body == null and block.carrier == null
+				and not block.lock_rotation)
 		# Walk the bird into the flag.
 		bird.drop_at(flag.global_position + Vector3(0.3, 0.3, 0.0))
-	if _at(t, 12.0):
+	if _at(t, 12.5):
 		_check("bird took the flag", Flag.active == flag and bird in flag.crabs)
 		print("flag remembers %d animals" % flag.crabs.size())
 		bird.drop_at(flag.global_position + Vector3(4.0, 0.3, 0.0))
-	if _at(t, 13.0):
+	if _at(t, 13.5):
 		_press(&"rally")
 		rally_at = t
 	if _at(t, rally_at + 4.0):

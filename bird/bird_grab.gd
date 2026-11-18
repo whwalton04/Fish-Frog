@@ -1,30 +1,59 @@
 class_name BirdGrab
 extends Node3D
-## Physics-based carry for the bird, its parent. Grabs a prop near its feet:
-## a Grabbable (see Grabbable.GROUP), or any RigidBody3D in the "grabbable"
-## group. The prop stays collidable with the world and is pulled along by a
-## damped spring, so it can't be dragged through walls. The bird's ability
-## calls toggle(); the prop is let go if it's pulled too far away.
+## The bird's carry, on the bird (its parent). Grabs a prop near its grip: a
+## Grabbable (see Grabbable.GROUP), or any RigidBody3D in the "grabbable"
+## group. The prop is moved into the bird's feet and pinned to a kinematic
+## anchor that follows the carry pose: in front on the ground, under the body
+## in the air. BirdAnimation closes the feet on it (see
+## get_foot_grip_position()). The bird's ability calls toggle(); the prop is
+## let go if it's pulled too far from the anchor, and a grab that would move
+## it into something is refused.
+##
+## Lengths are set for the bird's size in its scene; the defaults are for a
+## bird about 2 m tall.
 
 const GROUP := &"grabbable"
 
 @export_range(0.05, 5.0, 0.01) var grab_radius: float = 1.5
-## Where the prop is held, from the bird's centre in its visual frame (m).
+## Where a prop is looked for, from the bird's centre in its visual frame (m).
 @export var grip_offset := Vector3(0.0, -0.7, -1.0)
 @export_range(0.1, 100.0, 0.1) var maximum_mass: float = 5.0
-@export_range(1.0, 200.0, 1.0) var carry_stiffness: float = 80.0
-@export_range(1.0, 50.0, 1.0) var carry_damping: float = 18.0
-@export_range(1.0, 1000.0, 1.0) var maximum_carry_force: float = 200.0
 @export_range(0.1, 10.0, 0.01) var release_distance: float = 3.0
+
+@export_group("Carry Pose")
+## Where the anchor is held from the bird's centre, in its visual frame (m).
+@export var ground_carry_offset := Vector3(0.0, -0.3, -0.35)
+@export var air_carry_offset := Vector3(0.0, -0.7, 0.1)
+## How far above the floor a prop carried on the ground is kept (m).
+@export_range(0.0, 1.0, 0.001) var ground_clearance: float = 0.06
+## The prop's half size when it has no box collider to measure (m).
+@export_range(0.01, 2.0, 0.01) var default_half_size: float = 0.3
+## How far above the prop's top the feet grip, and how far apart (m).
+@export_range(0.0, 0.5, 0.0001) var foot_grip_height: float = 0.0488125
+@export_range(0.0, 1.0, 0.001) var foot_grip_spread: float = 0.15
 
 @onready var bird: RigidBody3D = get_parent() as RigidBody3D
 @onready var visuals: Node3D = bird.get_node_or_null("Visuals")
 
 var held_body: RigidBody3D
+var _anchor: AnimatableBody3D
+var _joint: PinJoint3D
+var _previous_rotation_lock := false
+var _half_size := Vector3.ONE * .3
 var _grab_requested := false
 var _added_bird_exception := false
 var _added_object_exception := false
 var _query_shape := SphereShape3D.new()
+
+
+func _ready() -> void:
+	_anchor = AnimatableBody3D.new()
+	_anchor.name = "CarryAnchor"
+	_anchor.collision_layer = 0
+	_anchor.collision_mask = 0
+	_anchor.sync_to_physics = false
+	add_child(_anchor)
+	_anchor.top_level = true
 
 
 ## Grabs the nearest prop in reach, or lets go of the one held, at the next
@@ -87,14 +116,69 @@ func try_grab() -> bool:
 		held_body.add_collision_exception_with(bird)
 	# Remove exceptions while its physics RID is still alive, including deletion.
 	held_body.tree_exiting.connect(release, CONNECT_ONE_SHOT)
+	_previous_rotation_lock = held_body.lock_rotation
+	held_body.lock_rotation = true
+	_half_size = Vector3.ONE * default_half_size
+	for child in held_body.get_children():
+		if child is CollisionShape3D and child.shape is BoxShape3D:
+			_half_size = child.shape.size * child.global_basis.get_scale().abs() * .5
+			break
+	_anchor.global_position = _carry_position()
+	var destination := _anchor.global_position - held_body.global_basis.y.normalized() * _half_size.y
+	var motion := PhysicsTestMotionParameters3D.new()
+	motion.from = held_body.global_transform
+	motion.motion = destination - held_body.global_position
+	motion.exclude_bodies = [bird.get_rid()]
+	if PhysicsServer3D.body_test_motion(held_body.get_rid(), motion):
+		release()
+		return false
+	held_body.global_position = destination
+	held_body.linear_velocity = bird.linear_velocity
+	held_body.angular_velocity = Vector3.ZERO
 	held_body.sleeping = false
 	if "carrier" in held_body:
 		held_body.carrier = bird
+	_joint = PinJoint3D.new()
+	_joint.name = "CarryJoint"
+	_anchor.add_child(_joint)
+	_joint.node_a = _joint.get_path_to(_anchor)
+	_joint.node_b = _joint.get_path_to(held_body)
 	return true
 
 
+func _carry_position() -> Vector3:
+	var grip_basis := visuals.global_basis.orthonormalized() if visuals else bird.global_basis.orthonormalized()
+	var grounded := bool(bird.get("is_grounded"))
+	var offset := ground_carry_offset if grounded else air_carry_offset
+	var point := bird.global_position + grip_basis * offset
+	if grounded:
+		var ray := PhysicsRayQueryParameters3D.create(bird.global_position,
+			bird.global_position + Vector3.DOWN * 2.0, bird.collision_mask, [bird.get_rid(), held_body.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty():
+			point.y = maxf(point.y, hit.position.y + _half_size.y * 2.0 + ground_clearance)
+	return point
+
+
+## Where the foot on `side` ("L" or "R") grips the held prop: on its top,
+## either side of the middle. The grip position with nothing held.
+func get_foot_grip_position(side: String) -> Vector3:
+	if not is_instance_valid(held_body):
+		return get_grip_position()
+	var up := held_body.global_basis.y.normalized()
+	var across := held_body.global_basis.x.normalized()
+	return held_body.global_position + up * (_half_size.y + foot_grip_height) \
+		+ across * minf(foot_grip_spread, _half_size.x * .5) * (-1.0 if side == "L" else 1.0)
+
+
 func release() -> void:
+	if is_instance_valid(_joint):
+		_joint.node_a = NodePath()
+		_joint.node_b = NodePath()
+		_joint.free()
+	_joint = null
 	if is_instance_valid(held_body):
+		held_body.lock_rotation = _previous_rotation_lock
 		if held_body.tree_exiting.is_connected(release):
 			held_body.tree_exiting.disconnect(release)
 		if _added_bird_exception:
@@ -116,18 +200,18 @@ func _physics_process(_delta: float) -> void:
 		else:
 			try_grab()
 	if is_instance_valid(held_body):
-		var error := get_grip_position() - held_body.global_position
-		if held_body.is_queued_for_deletion() or error.length() > release_distance:
+		_anchor.global_position = _carry_position()
+		if held_body.is_queued_for_deletion() or _anchor.global_position.distance_to(held_body.global_position) > release_distance:
 			release()
-		else:
-			# A damped spring carries the body without teleporting it through walls.
-			var relative_velocity := held_body.linear_velocity - bird.linear_velocity
-			var force := (error * carry_stiffness - relative_velocity * carry_damping) * held_body.mass
-			# Holds its weight too, so it doesn't sag below the grip.
-			force -= held_body.get_gravity() * held_body.gravity_scale * held_body.mass
-			held_body.apply_central_force(force.limit_length(maximum_carry_force))
 	else:
 		held_body = null
+		# Keep the anchor with the bird between carries. Moving a kinematic
+		# body gives it the velocity of the move, so jumping it from wherever
+		# the last carry ended (or the spawn) to the bird on the next grab
+		# would fling the prop through the joint.
+		var grip_basis := visuals.global_basis.orthonormalized() if visuals else bird.global_basis.orthonormalized()
+		var offset := ground_carry_offset if bool(bird.get("is_grounded")) else air_carry_offset
+		_anchor.global_position = bird.global_position + grip_basis * offset
 
 
 func _exit_tree() -> void:

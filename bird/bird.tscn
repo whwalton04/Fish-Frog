@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://deyak448gynlj" path="res://bird/bird.gd" id="1_bird"]
 [ext_resource type="Script" uid="uid://c251manuatwnb" path="res://bird/flight_camera.gd" id="2_camera"]
-[ext_resource type="Script" uid="uid://c4ol7spnry3m6" path="res://bird/bird_grab.gd" id="3_grab"]
-[ext_resource type="PackedScene" uid="uid://g272e4ynulh1" path="res://bird/art/bird_mesh.glb" id="4_mesh"]
+[ext_resource type="Script" uid="uid://xyhwo0vqsiqf" path="res://bird/bird_grab.gd" id="3_grab"]
+[ext_resource type="PackedScene" path="res://bird/bird_animation.tscn" id="4_visuals"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bird"]
 radius = 0.1
@@ -21,14 +21,14 @@ max_velocity = 12.0
 full_turn_speed = 10.7
 walk_speed = 2.5
 takeoff_speed = 2.8
+ground_camera_maximum_lag = 0.13
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("CapsuleShape3D_bird")
 
 [node name="Visuals" type="Node3D" parent="."]
 
-[node name="bird_mesh" parent="Visuals" instance=ExtResource("4_mesh")]
-transform = Transform3D(-0.0656, 0, 0, 0, 0.0656, 0, 0, 0, -0.0656, 0, -0.2048, 0)
+[node name="BirdAnimation" parent="Visuals" instance=ExtResource("4_visuals")]
 
 [node name="CameraPivot" type="Node3D" parent="."]
 script = ExtResource("2_camera")
@@ -49,4 +49,10 @@ script = ExtResource("3_grab")
 grab_radius = 0.3
 grip_offset = Vector3(0, -0.06, -0.24)
 maximum_mass = 2.0
-release_distance = 0.5
+release_distance = 0.6
+ground_carry_offset = Vector3(0, -0.06, -0.07)
+air_carry_offset = Vector3(0, -0.14, 0.02)
+ground_clearance = 0.012
+default_half_size = 0.06
+foot_grip_height = 0.00976
+foot_grip_spread = 0.03

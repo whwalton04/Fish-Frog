@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b58lk7ftyo2f2"
-path="res://.godot/imported/reference_bird_rigged.glb-9f81ba31c1b13ca85aa196b8d690be33.scn"
+uid="uid://sicn5h07sr3a"
+path="res://.godot/imported/crane_game_rig.glb-65cc8c08565140d23facc21320be24e0.scn"
 
 [deps]
 
-source_file="res://bird/art/reference_bird_rigged.glb"
-dest_files=["res://.godot/imported/reference_bird_rigged.glb-9f81ba31c1b13ca85aa196b8d690be33.scn"]
+source_file="res://bird/art/crane_game_rig.glb"
+dest_files=["res://.godot/imported/crane_game_rig.glb-65cc8c08565140d23facc21320be24e0.scn"]
 
 [params]
 
@@ -19,7 +19,7 @@ nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
-nodes/root_scale=1.0
+nodes/root_scale=0.2
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
