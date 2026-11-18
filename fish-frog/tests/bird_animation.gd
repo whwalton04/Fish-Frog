@@ -138,15 +138,22 @@ func run_checks() -> void:
 	bird.powered_flight = true
 	for cycle in 3:
 		var excursion := 0.0
+		var low := INF
+		var high := -INF
 		for frame in range(ceili(60.0 / animation.flap_frequency)):
 			await physics_frame
 			excursion = maxf(excursion, first.angle_to(observed_rotations[wing]))
+			low = minf(low, animation.position.y)
+			high = maxf(high, animation.position.y)
 		check(excursion > .05, "Hover keeps wings beating each cycle without input")
+		check(-animation.basis.z.y > 0.2, "Hover raises the front of the bird")
+		check(high - low > .03 and high - low < .15, "Hover bobs slightly through each wingbeat")
 	save_pose("flight", skeleton)
 	bird.powered_flight = false
 	for frame in range(ceili(60.0 / animation.flap_frequency) + 2):
 		await physics_frame
 	check(first.angle_to(observed_rotations[wing]) < .001, "Wings settle into glide after hover")
+	check(animation.transform.is_equal_approx(Transform3D.IDENTITY), "Gliding restores the neutral body pose")
 	for side in ["L", "R"]:
 		var hip: Vector3 = observed[skeleton.find_bone("leg_upper." + side)].origin
 		var expected_hip := skeleton.get_bone_rest(skeleton.find_bone("leg_upper." + side)).origin

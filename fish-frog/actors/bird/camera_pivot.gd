@@ -27,7 +27,33 @@ var speed_streaks: GPUParticles3D = SpeedStreaks.instantiate()
 var barrel_distortion: ColorRect = BarrelDistortion.instantiate()
 
 
+@export_group("Orbit Camera")
+@export var mouse_sensitivity := 0.003
+@export var follow_smoothing := 12.0
+@export var height_offset := 0.12
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		orbit(event.relative)
+	elif event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				spring_arm.spring_length = maxf(0.5, spring_arm.spring_length - 0.1)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				spring_arm.spring_length = minf(3.5, spring_arm.spring_length + 0.1)
+			MOUSE_BUTTON_LEFT:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func orbit(movement: Vector2) -> void:
+	rotation.y -= movement.x * mouse_sensitivity
+	rotation.x = clampf(rotation.x - movement.y * mouse_sensitivity, -1.35, 0.35)
+
 func _ready() -> void:
+	top_level = true
+	global_position = get_parent().global_position + Vector3.UP * height_offset
+	rotation.x = -0.45
 	spring_arm.add_excluded_object((get_parent() as PhysicsBody3D).get_rid())
 	camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -44,6 +70,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var goal: Vector3 = get_parent().global_position + Vector3.UP * height_offset
+	global_position = global_position.lerp(goal, 1.0 - exp(-follow_smoothing * delta))
 	var accelerating := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("boost")
 	_update_speed_effects(delta, accelerating)
 

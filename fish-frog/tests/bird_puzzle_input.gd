@@ -40,7 +40,7 @@ func run() -> void:
 	Input.parse_input_event(click)
 	Input.flush_buffered_events()
 	var start: Vector3 = bird.position
-	var angle: float = bird.ground_camera_yaw
+	var angle: float = bird.camera_pivot.rotation.y
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(40, 0)
 	motion.screen_relative = motion.relative
@@ -53,15 +53,17 @@ func run() -> void:
 	await ticks(8)
 	send_key(KEY_SPACE, false)
 	var moved := start.distance_to(Vector3(bird.position.x, start.y, bird.position.z)) > 0.3
-	var looked: bool = absf(bird.ground_camera_yaw - angle) > 0.02
+	var looked: bool = absf(bird.camera_pivot.rotation.y - angle) > 0.02
 	var flew: bool = bird.is_hovering and bird.position.y > start.y + 0.2
 	var heading: float = bird.yaw
 	motion = motion.duplicate()
-	motion.relative = Vector2(180, 0)
+	motion.relative = Vector2(180, 80)
 	motion.screen_relative = motion.relative
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 	await ticks(30)
 	var steered: bool = absf(angle_difference(heading, bird.yaw)) > 0.04
+	var level: bool = bird.visuals.global_basis.y.is_equal_approx(Vector3.UP)
+	print("Level during orbit: ", level)
 	print("Mouse look: %s, walking: %s, takeoff: %s, steering: %s" % [looked, moved, flew, steered])
-	quit(0 if moved and looked and flew and steered else 1)
+	quit(0 if moved and looked and flew and steered and level else 1)
