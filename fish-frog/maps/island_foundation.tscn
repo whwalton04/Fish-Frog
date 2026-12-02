@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://dt6w6rboqy74n"]
+
+[ext_resource type="PackedScene" path="res://art/maps/island-foundation.glb" id="1_ground"]
+[ext_resource type="PackedScene" uid="uid://8bea1cd5upcf" path="res://actors/bird/bird.tscn" id="2_bird"]
+
+[sub_resource type="Environment" id="Daylight"]
+background_mode = 1
+background_color = Color(0.42, 0.69, 0.75, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.9, 1, 1)
+ambient_light_energy = 0.65
+
+[node name="IslandFoundation" type="Node3D" unique_id=1074800883]
+
+[node name="Terrain" parent="." unique_id=1999047097 instance=ExtResource("1_ground")]
+
+[node name="Daylight" type="WorldEnvironment" parent="." unique_id=1956829341]
+environment = SubResource("Daylight")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1965317601]
+transform = Transform3D(0.42575514, 0.688081, -0.5876029, 0, 0.6494009, 0.76044625, 0.90483844, -0.3237639, 0.27648577, 0, 0, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.2
+shadow_enabled = true
+shadow_opacity = 0.72
+directional_shadow_split_1 = 0.035
+directional_shadow_split_2 = 0.13
+directional_shadow_split_3 = 0.4
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 900.0
+
+[node name="SouthCoast" type="Camera3D" parent="." unique_id=13646064]
+transform = Transform3D(0.93694943, -0.15483108, 0.31329393, 0, 0.896496, 0.44305182, -0.34946495, -0.41511714, 0.8399714, 190, 318, 510)
+keep_aspect = 0
+projection = 1
+size = 515.0
+far = 3500.0
+
+[node name="Bird" parent="." unique_id=509390384 instance=ExtResource("2_bird")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 136.2, 3)
+
+[node name="CameraPivot" parent="Bird" index="1"]
+transform = Transform3D(-0.8011436, 0.29736888, -0.5193656, 0, 0.8678192, 0.4968801, 0.5984721, 0.3980723, -0.69524777, 0, 0, 0)
+height_offset = 0.65
+maximum_distance = 12.0
+
+[node name="SpringArm3D" parent="Bird/CameraPivot" index="0"]
+spring_length = 6.5
+
+[node name="Grabber" parent="Bird" index="3"]
+show_grab_hint = false
+
+[editable path="Bird"]

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cdefexxsjgulo"
-path="res://.godot/imported/fish_low_poly.glb-3ee2b2c677a21442be129e08671c33d5.scn"
+uid="uid://bs2sinvadvolp"
+path="res://.godot/imported/sea_star_stubby.glb-12e37ae85255d200df67880c7a824e0b.scn"
 
 [deps]
 
-source_file="res://art/fish/fish_low_poly.glb"
-dest_files=["res://.godot/imported/fish_low_poly.glb-3ee2b2c677a21442be129e08671c33d5.scn"]
+source_file="res://art/seabed/sea_star_stubby.glb"
+dest_files=["res://.godot/imported/sea_star_stubby.glb-12e37ae85255d200df67880c7a824e0b.scn"]
 
 [params]
 

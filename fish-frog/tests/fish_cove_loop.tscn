@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/four_animal_playtest.tscn" id="Island"]
+[ext_resource type="Script" path="res://tests/fish_cove_loop.gd" id="Study"]
+
+[sub_resource type="StandardMaterial3D" id="Cream"]
+albedo_color = Color(0.97, 0.88, 0.64, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Orange"]
+albedo_color = Color(0.95, 0.31, 0.08, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Float"]
+material = SubResource("Cream")
+top_radius = 0.92
+bottom_radius = 1.02
+height = 5.6
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Stripe"]
+material = SubResource("Orange")
+top_radius = 1.04
+bottom_radius = 1.04
+height = 0.58
+radial_segments = 12
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Rock"]
+albedo_color = Color(0.35, 0.48, 0.44, 1)
+roughness = 1.0
+
+[node name="FishCoveLoop" instance=ExtResource("Island")]
+script = ExtResource("Study")
+
+[node name="Mooring" type="MeshInstance3D" parent="."]
+position = Vector3(-83, 0.945, -1)
+rotation_degrees = Vector3(12, 0, -9)
+mesh = SubResource("Float")
+
+[node name="LowerBand" type="MeshInstance3D" parent="Mooring"]
+position = Vector3(0, -1.15, 0)
+mesh = SubResource("Stripe")
+
+[node name="UpperBand" type="MeshInstance3D" parent="Mooring"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("Stripe")
+
+[node name="TopBand" type="MeshInstance3D" parent="Mooring"]
+position = Vector3(0, 2.15, 0)
+mesh = SubResource("Stripe")
+
+[node name="ShelfPocket" type="Node3D" parent="."]
+
+[node name="ShelfLip" type="CSGPolygon3D" parent="ShelfPocket"]
+position = Vector3(0, 0, 7.1)
+polygon = PackedVector2Array(-5.5, -1.25, -4.1, -1.85, 3.7, -1.48, 5.1, -0.4, 4.35, 0.55, -4.6, 0.25)
+depth = 4.8
+material = SubResource("Rock")
+use_collision = true
+
+[node name="RockSupport" type="CSGPolygon3D" parent="ShelfPocket"]
+position = Vector3(-3.9, 0, 6.5)
+polygon = PackedVector2Array(-1.45, -9, 1.15, -9, 0.7, -1.15, -1.0, -0.8)
+depth = 3.5
+material = SubResource("Rock")
+use_collision = true

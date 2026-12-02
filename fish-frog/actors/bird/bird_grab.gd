@@ -6,9 +6,11 @@ extends Node3D
 ## told as it's picked up and let go; see ContactCrab). The prop is moved into the bird's feet and pinned to a kinematic
 ## anchor that follows the carry pose: in front on the ground, under the body
 ## in the air. BirdAnimation closes the feet on it (see
-## get_foot_grip_position()). The bird's ability calls toggle(); the prop is
-## let go if it's pulled too far from the anchor, and a grab that would move
-## it into something is refused.
+## get_foot_grip_position()). It grabs standing or hovering, not while
+## boosting or falling (see can_grab()). Under a Player, the bird's ability
+## calls toggle(); on its own, the grab action (E) does, with a hint in the
+## top left. The prop is let go if it's pulled too far from the anchor, and a
+## grab that would move it into something is refused.
 ##
 ## Lengths are set for the bird's size in its scene; the defaults are for a
 ## bird about 2 m tall.
@@ -22,6 +24,8 @@ const GROUP := &"grabbable"
 ## The heaviest animal it can pick up (kg).
 @export_range(0.1, 100.0, 0.1) var maximum_animal_mass: float = 10.0
 @export_range(0.1, 10.0, 0.01) var release_distance: float = 3.0
+## Shows "E: Grab" / "E: Release" while the bird runs on its own.
+@export var show_grab_hint: bool = true
 
 @export_group("Carry Pose")
 ## Where the anchor is held from the bird's centre, in its visual frame (m).
@@ -47,6 +51,7 @@ var _grab_requested := false
 var _added_bird_exception := false
 var _added_object_exception := false
 var _query_shape := SphereShape3D.new()
+var _hint := Label.new()
 
 
 func _ready() -> void:
@@ -57,12 +62,35 @@ func _ready() -> void:
 	_anchor.sync_to_physics = false
 	add_child(_anchor)
 	_anchor.top_level = true
+	var hud := CanvasLayer.new()
+	hud.name = "GrabHint"
+	add_child(hud)
+	hud.add_child(_hint)
+	_hint.position = Vector2(16, 44)
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## Grabs the nearest prop in reach, or lets go of the one held, at the next
 ## physics step (space queries run there, not in the input callback).
 func toggle() -> void:
 	_grab_requested = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Under a Player, its ability action calls toggle() instead.
+	if not _is_player_driven() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
+			and event.is_action_pressed("grab") and not event.is_echo():
+		toggle()
+		get_viewport().set_input_as_handled()
+
+
+## Whether the bird can pick something up now: standing, or hovering.
+func can_grab() -> bool:
+	return bool(bird.get("is_grounded")) or bool(bird.get("is_hovering"))
+
+
+func _is_player_driven() -> bool:
+	return bird.has_method("is_player_driven") and bird.is_player_driven()
 
 
 func is_holding() -> bool:
@@ -111,7 +139,7 @@ func find_grab_target() -> RigidBody3D:
 
 
 func try_grab() -> bool:
-	if is_instance_valid(held_body):
+	if not can_grab() or is_instance_valid(held_body):
 		return false
 	held_body = find_grab_target()
 	if held_body == null:
@@ -237,6 +265,9 @@ func _physics_process(_delta: float) -> void:
 		var grip_basis := visuals.global_basis.orthonormalized() if visuals else bird.global_basis.orthonormalized()
 		var offset := ground_carry_offset if bool(bird.get("is_grounded")) else air_carry_offset
 		_anchor.global_position = bird.global_position + grip_basis * offset
+	_hint.visible = show_grab_hint and not _is_player_driven() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if _hint.visible:
+		_hint.text = "E: Release" if held_body else "E: Grab" if can_grab() and find_grab_target() else ""
 
 
 func _exit_tree() -> void:

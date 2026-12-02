@@ -3,9 +3,9 @@ extends SceneTree
 ## crabs gathered and a bird added beside them:
 ## - the bird is one of the animals, and the arrows come round to it;
 ## - the group walks it along with the crabs;
-## - steered on its own, space takes off, the view goes to its chase camera
-##   and W speeds it up; let go in the air (Q), the view comes back to the
-##   rig and the bird glides down;
+## - steered on its own, space takes off, the view goes to its own camera,
+##   holding space climbs and W moves it; let go in the air (Q), the view
+##   comes back to the rig and the bird sinks down and lands;
 ## - shift grabs a block, pinning it in its feet, carries it, and shift
 ##   again drops it; and the same with a crab, which hangs its legs while
 ##   carried, flies off with the bird, and ends up on its feet when dropped
@@ -74,24 +74,24 @@ func _physics_process(delta: float) -> bool:
 		_check("looks through the chase camera", player.is_animal_view()
 				and root.get_viewport().get_camera_3d() == bird.get_view_camera())
 		Input.action_press(&"move_forward")
+		Input.action_press(&"mount")
 	if _at(t, 4.8):
 		Input.action_release(&"move_forward")
+		Input.action_release(&"mount")
 	if t > 4.3 and t < 5.5:
-		if frame % 30 == 0:
-			_press(&"mount")
 		max_height = maxf(max_height, bird.global_position.y - takeoff_y)
 		top_speed = maxf(top_speed, Vector2(bird.linear_velocity.x, bird.linear_velocity.z).length())
 	if _at(t, 5.5):
 		print("flight: up to %.2f m above take-off, %.2f m/s across" % [max_height, top_speed])
-		_check("flaps keep it up", max_height > 0.3)
-		_check("W speeds it up", top_speed > 2.0)
+		_check("holding space climbs", max_height > 0.3)
+		_check("W moves it", top_speed > 2.0)
 		# Let go of it in the air: it should come down by itself.
 		_press(&"control_group")
 	if _at(t, 5.6):
 		_check("view back on the rig", not player.is_animal_view()
 				and root.get_viewport().get_camera_3d() == player.get_node("CameraRig/Pitch/SpringArm3D/Camera3D"))
 	if _at(t, 8.0):
-		_check("glided down and landed", bird.is_grounded and not bird.is_flying())
+		_check("sank down and landed", bird.is_grounded and not bird.is_flying())
 		# Back beside the crabs, to rejoin the group.
 		bird.drop_at(player.get_center() + Vector3(0.6, 0.4, 0.0))
 	if _at(t, 9.0):

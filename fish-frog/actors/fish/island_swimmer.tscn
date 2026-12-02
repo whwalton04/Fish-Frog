@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/fish/island_swimmer.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/fish/clownfish_rigged.glb" id="2"]
+
+[sub_resource type="SphereShape3D" id="Hull"]
+radius = 0.64
+
+[node name="Fish" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1")
+swim_speed = 6.0
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="Clownfish" parent="." instance=ExtResource("2")]
+rotation = Vector3(0, -2.32, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="CameraArm" type="SpringArm3D" parent="."]
+position = Vector3(0, 0.25, 0)
+rotation = Vector3(-0.12, 1.5708, 0)
+spring_length = 4.2
+margin = 0.18
+
+[node name="Camera3D" type="Camera3D" parent="CameraArm"]
+current = true
+near = 0.08
+far = 850.0

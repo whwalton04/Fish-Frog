@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/two_tone.gdshader" id="TwoTone"]
+
+[resource]
+resource_name = "White plumage"
+shader = ExtResource("TwoTone")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/fill_light = 0.58

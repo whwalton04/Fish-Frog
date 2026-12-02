@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/two_tone.gdshader" id="TwoTone"]
+
+[sub_resource type="ShaderMaterial" id="BandedRock"]
+shader = ExtResource("TwoTone")
+
+[sub_resource type="StandardMaterial3D" id="PlainRock"]
+albedo_color = Color(0.56, 0.67, 0.62, 1)
+metallic_specular = 0.0
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Rock"]
+radius = 1.0
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Sand"]
+albedo_color = Color(0.8, 0.76, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("Sand")
+size = Vector2(40, 40)
+
+[sub_resource type="Environment" id="Water"]
+background_mode = 1
+background_color = Color(0.18, 0.34, 0.39, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.85, 0.88, 1)
+ambient_light_energy = 0.65
+fog_enabled = true
+fog_light_color = Color(0.3, 0.48, 0.52, 1)
+fog_density = 0.012
+
+[node name="TwoToneRocks" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Water")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.96, -0.6, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Seabed" type="MeshInstance3D" parent="."]
+mesh = SubResource("Floor")
+
+[node name="PlainRock" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0.55, 0)
+scale = Vector3(1.35, 0.65, 0.95)
+material_override = SubResource("PlainRock")
+mesh = SubResource("Rock")
+
+[node name="TwoToneRock" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0.55, 0)
+scale = Vector3(1.35, 0.65, 0.95)
+material_override = SubResource("BandedRock")
+mesh = SubResource("Rock")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 3.3, 7)
+rotation = Vector3(-0.38, 0, 0)
+projection = 1
+size = 5.2
+current = true

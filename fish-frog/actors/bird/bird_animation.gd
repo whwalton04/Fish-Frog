@@ -15,8 +15,10 @@ const PoseModifier = preload("res://actors/bird/bird_pose_modifier.gd")
 
 @export_range(.2, 3.0, .05) var stride_length := 1.05
 @export_range(.02, .4, .01) var step_height := .15
-@export_range(.5, 4.0, .1) var flap_frequency := 1.7
+@export_range(.5, 4.0, .1, "suffix:Hz") var flap_frequency := 0.9
 @export_range(.1, 1.2, .05) var flap_amplitude := .72
+@export_range(0, 45, 1, "degrees") var hover_tilt := 38.0
+@export_range(0.0, 0.1, .005, "suffix:m") var hover_bob_height := .045
 @export_range(.05, 1.0, .05) var transition_time := .3
 @export var sole_clearance := .0488125
 @export_range(0.0, 2.0, .1) var airborne_leg_gravity := .6
@@ -31,9 +33,9 @@ var legs_simulating := false
 var _legs: Array[Dictionary] = []
 var _rest_global: Array[Transform3D] = []
 var _ground_blend := 1.0
+var _hover_blend := 0.0
 var _phase := 0.0
 var _flap_elapsed := INF
-var _flap_start_angles: Array[float] = [0.0, 0.0, 0.0]
 var _was_grounded := false
 var _initialized := false
 var _wing_meshes: Array[MeshInstance3D] = []
@@ -50,7 +52,6 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
-	bird.connect("flapped", _start_flap)
 	for index in range(skeleton.get_bone_count()):
 		_rest_global.append(skeleton.get_bone_global_rest(index))
 	var hip := skeleton.find_bone("leg_upper.L")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	stride_length *= size
 	step_height *= size
 	sole_clearance *= size
+	hover_bob_height *= size
 	for mesh in find_children("*", "MeshInstance3D", true, false):
 		if mesh.find_blend_shape_by_name("CompactWing") >= 0:
 			_wing_meshes.append(mesh)
@@ -205,11 +207,21 @@ func _physics_process(delta: float) -> void:
 	if not _initialized:
 		return
 	var grounded := bool(bird.get("is_grounded"))
+	var hovering := bool(bird.get("is_hovering"))
 	if grounded:
 		_flap_elapsed = INF
+	elif hovering:
+		var elapsed := 0.0 if is_inf(_flap_elapsed) else _flap_elapsed
+		_flap_elapsed = fmod(elapsed + delta, 1.0 / flap_frequency)
 	elif _flap_elapsed < 1.0 / flap_frequency:
 		_flap_elapsed += delta
 	_ground_blend = move_toward(_ground_blend, 1.0 if grounded else 0.0, delta / transition_time)
+	_hover_blend = move_toward(_hover_blend, 1.0 if hovering else 0.0, delta / transition_time)
+	rotation.x = deg_to_rad(hover_tilt) * _hover_blend
+	if hovering:
+		position.y = -sin(_flap_elapsed * flap_frequency * TAU) * hover_bob_height * _hover_blend
+	else:
+		position.y = move_toward(position.y, 0.0, hover_bob_height * delta / transition_time)
 	for mesh in _wing_meshes:
 		mesh.set_blend_shape_value(mesh.find_blend_shape_by_name("CompactWing"), _ground_blend)
 	var grabber = bird.get_node_or_null("Grabber")
@@ -289,23 +301,13 @@ func _delta_rotation(index: int, axis: Vector3, angle: float) -> Quaternion:
 	return skeleton.get_bone_rest(index).basis.get_rotation_quaternion() * Quaternion(local_axis.normalized(), angle)
 
 
-func _start_flap() -> void:
-	# A quick second press starts another stroke from the current wing angles.
-	var start_angles: Array[float] = []
-	for part in range(3):
-		start_angles.append(_flap_angle(part))
-	_flap_start_angles = start_angles
-	_flap_elapsed = 0.0
-
-
 func _flap_angle(part: int) -> float:
 	var duration := 1.0 / flap_frequency
 	if _flap_elapsed >= duration:
 		return 0.0
 	var phase := clampf(_flap_elapsed / duration, 0.0, 1.0)
 	var amplitude := flap_amplitude * (1.0 if part == 0 else .4)
-	var stroke := sin(phase * TAU - part * .35) * sin(phase * PI) * amplitude
-	return lerpf(_flap_start_angles[part], stroke, smoothstep(0.0, .12, phase))
+	return sin(phase * TAU - part * .35) * sin(phase * PI) * amplitude
 
 
 func apply_poses() -> void:

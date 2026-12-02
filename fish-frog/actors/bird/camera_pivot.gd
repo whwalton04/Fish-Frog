@@ -1,8 +1,10 @@
 extends Node3D
-## The bird's chase camera (on its CameraPivot): widens the view and adds
-## speed streaks and barrel distortion as the bird flies faster. The Player
-## makes it current while the bird it's on is steered in the air (see
-## Bird.get_view_camera()); the effects only show while it is.
+## The bird's camera (on its CameraPivot): follows the bird smoothly, orbits
+## with the mouse (see orbit()), and widens the view and adds speed streaks
+## and barrel distortion as the bird flies faster. On its own the bird's
+## camera is the view; under a Player, the Player makes it current while the
+## bird is steered in the air (see Bird.get_view_camera()). The effects only
+## show while it's the view.
 
 const SpeedStreaks = preload("res://assets/effects/speed_streaks.tscn")
 const BarrelDistortion = preload("res://assets/effects/barrel_distortion.tscn")
@@ -31,8 +33,40 @@ var speed_streaks: GPUParticles3D = SpeedStreaks.instantiate()
 var barrel_distortion: ColorRect = BarrelDistortion.instantiate()
 
 
+@export_group("Orbit Camera")
+@export var mouse_sensitivity := 0.003
+@export var follow_smoothing := 12.0
+@export var height_offset := 0.12
+@export var maximum_distance := 3.5
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Under a Player, its camera rig handles these until this is the view.
+	if _is_player_driven() and not camera.current:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				spring_arm.spring_length = maxf(0.5, spring_arm.spring_length - 0.1)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				spring_arm.spring_length = minf(maximum_distance, spring_arm.spring_length + 0.1)
+			MOUSE_BUTTON_LEFT:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+## Turns the view with mouse motion: yaw around the bird, pitch up and down.
+func orbit(movement: Vector2) -> void:
+	rotation.y -= movement.x * mouse_sensitivity
+	rotation.x = clampf(rotation.x - movement.y * mouse_sensitivity, -1.35, 0.35)
+
 func _ready() -> void:
+	top_level = true
+	global_position = get_parent().global_position + Vector3.UP * height_offset
 	spring_arm.add_excluded_object((get_parent() as PhysicsBody3D).get_rid())
+	if not _is_player_driven():
+		# On its own, the bird's camera is the view.
+		camera.make_current()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	base_fov = camera.fov
 	# Native 3D streaks stream past the camera, leaving space around the bird.
 	camera.add_child(speed_streaks)
@@ -46,9 +80,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var accelerating := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
-			and Input.is_action_pressed("move_forward")
+	var goal: Vector3 = get_parent().global_position + Vector3.UP * height_offset
+	global_position = global_position.lerp(goal, 1.0 - exp(-follow_smoothing * delta))
+	var accelerating := bool(get_parent().call("is_boosting")) if get_parent().has_method("is_boosting") else false
 	_update_speed_effects(delta, accelerating)
+
+
+func _is_player_driven() -> bool:
+	return get_parent().has_method("is_player_driven") and get_parent().is_player_driven()
 
 
 ## Whether this camera is the one being looked through. Always, outside a

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cvgbicnh4ymmd"]
+
+[sub_resource type="Shader" id="Ocean"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/two_tone_light.gdshaderinc\"
+varying vec2 coast;
+void vertex() {
+	coast = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+}
+void fragment() {
+	float wave = sin(coast.y * 0.75 + 1.7 * sin(coast.x * 0.23) + TIME * 0.68);
+	float width = max(0.015, fwidth(wave));
+	float ripple = smoothstep(0.94 - width, 0.94 + width, wave) * smoothstep(0.40, 0.55, sin(coast.x * 0.48 + coast.y * 0.29 - TIME * 0.3));
+	ripple *= 1.0 - smoothstep(0.10, 0.65, length(fwidth(coast)));
+	float grazing = pow(1.0 - abs(dot(normalize(VIEW), normalize(NORMAL))), 3.0);
+	ALBEDO = mix(vec3(0.059, 0.32, 0.40), vec3(0.27, 0.54, 0.55), ripple);
+	float above_surf = smoothstep(4.0, 22.0, CAMERA_POSITION_WORLD.y);
+	ALPHA = mix(0.48 + 0.48 * grazing, 1.0, above_surf);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}"
+
+[resource]
+render_priority = 0
+shader = SubResource("Ocean")
+shader_parameter/shade_brightness = 0.54
+shader_parameter/light_cutoff = 0.25

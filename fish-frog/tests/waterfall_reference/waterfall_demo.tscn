@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/mountain_island.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/waterfall_reference/waterfall_demo.gd" id="3"]
+
+[node name="WaterfallComparison" type="Node3D"]
+script = ExtResource("3")
+
+[node name="Island" parent="." instance=ExtResource("1")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Mode" type="Label" parent="HUD"]
+offset_left = 15.0
+offset_top = 12.0
+theme_override_constants/outline_size = 5

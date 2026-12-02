@@ -1,109 +1,110 @@
 class_name Bird
 extends RigidBody3D
-## A bird that walks with the crabs and can take off and fly. It's one of the
-## Player's animals: the Player sets move_direction every physics tick, which
-## walks it on the ground, so it goes along with the group and can be picked
-## out with the arrows like any crab. It takes the active Flag and is rallied
-## back onto it as they are.
+## A bird that walks, takes off, hovers and boosts. It runs either way:
 ##
-## Steered on its own (see set_controlled()), the mount action (space) takes
-## off and flaps (see flap()). In the air the bird's own chase camera takes
-## over the view (see get_view_camera()): the mouse steers by cursor bias,
-## and walking forward (W) speeds it up. Landing hands the view back. Its
-## ability (shift) picks up or drops a prop or a crab (see BirdGrab).
+## - Under a Player (see is_player_driven()), it's one of the Player's
+##   animals: the Player sets move_direction every physics tick, which walks
+##   it with the group, and it can be picked out with the arrows like any
+##   crab. It takes the active Flag and is rallied back onto it as they are.
+##   Steered on its own (see set_controlled()), the mount action (space)
+##   takes off (see flap()), and in the air its own camera takes over the
+##   view (see get_view_camera()) until it lands. Let go of in the air, it
+##   sinks down and lands. Its ability (shift) picks up or drops a prop or
+##   a crab (see BirdGrab).
+## - On its own in a scene, it reads the keys itself while the mouse is
+##   captured: WASD walk, Flap (space) takes off, and its camera is the view.
+##
+## In the air it hovers (powered_flight): WASD moves it relative to the
+## view, Flap / descend (space / ctrl) hold to climb or sink, and the mouse
+## orbits the camera. Holding boost (right mouse button) flies fast ahead
+## instead, steered by the mouse's cursor bias, until it's let go.
 ##
 ## Lengths and speeds are set for the bird's size in its scene. The defaults
 ## here are for a bird about 2 m tall. Its look and motion are in its
-## Visuals (see BirdAnimation), which flaps on `flapped`.
+## Visuals (see BirdAnimation), which beats its wings while it hovers.
 
 signal flapped
 
-@export var flap_boost: float = 5.0
-@export var forward_acceleration: float = 8.0
-@export var braking_deceleration: float = 3.0
-@export_range(0.0, 2.0, 0.01) var glide_drag: float = 0.08
-@export var maximum_pitch: float = deg_to_rad(60)
-@export var maximum_roll: float = deg_to_rad(45)
-@export var maximum_turn_rate: float = deg_to_rad(120)
-@export var maximum_pitch_rate: float = deg_to_rad(45)
-@export var max_velocity: float = 200
-## Horizontal speed at which turns reach their full rate (m/s). Slower, they
-## turn down to a fifth of it.
-@export var full_turn_speed: float = 25.0
-
+@export_group("Flight")
+@export var hover_speed := 3.0
+@export var boost_speed := 16.0
+@export var flight_acceleration := 18.0
+## How fast it sinks when the Player lets go of it in the air (m/s).
+@export var unsteered_sink_speed := 1.5
+@export_group("Glide Steering")
+@export var maximum_pitch := deg_to_rad(60)
+@export var maximum_roll := deg_to_rad(45)
+@export var maximum_turn_rate := deg_to_rad(120)
+@export var maximum_pitch_rate := deg_to_rad(45)
+## Horizontal speed at which boosted turns reach their full rate (m/s).
+## Slower, they turn down to a fifth of it.
+@export var full_turn_speed := 25.0
+@export_range(1.0, 1000.0) var cursor_radius := 200.0
+@export_range(0.0, 0.9) var cursor_dead_zone := 0.08
+@export_range(1.0, 3.0) var cursor_response_curve := 1.5
+@export var maximum_aim_yaw := deg_to_rad(25)
+@export var maximum_aim_pitch := deg_to_rad(20)
+@export_range(0.01, 2.0, 0.01) var aim_response_time := 0.10
+@export_range(0.01, 2.0, 0.01) var bank_response_time := 0.20
+@export_group("Glide Camera")
+@export_range(0.01, 2.0, 0.01) var camera_response_time := 0.45
+@export_range(0.0, 0.95) var camera_aim_follow := 0.35
+@export var maximum_camera_yaw_lag := deg_to_rad(12)
+@export var maximum_camera_pitch_lag := deg_to_rad(8)
+@export var maximum_camera_roll := deg_to_rad(5)
 @export_group("Walking")
 @export_range(0.1, 20.0, 0.1) var walk_speed: float = 5.0
 @export_range(1.0, 100.0, 1.0) var walk_acceleration: float = 25.0
 @export_range(1.0, 100.0, 1.0) var walk_braking: float = 35.0
 @export var walk_turn_speed: float = deg_to_rad(360.0)
-@export_range(0.001, 0.02, 0.001) var ground_look_sensitivity: float = 0.003
-@export var maximum_ground_look_pitch: float = deg_to_rad(60.0)
 @export var maximum_walkable_slope: float = deg_to_rad(45.0)
 @export_range(1.0, 20.0, 0.5) var takeoff_speed: float = 6.5
-## The flight pitch a take-off starts at, whatever the view's pitch.
-@export var takeoff_pitch: float = deg_to_rad(10.0)
 
-@export_group("Cursor Steering")
-@export_range(1.0, 1000.0, 1.0) var cursor_radius: float = 200.0
-@export_range(0.0, 0.9, 0.01) var cursor_dead_zone: float = 0.08
-@export_range(1.0, 3.0, 0.1) var cursor_response_curve: float = 1.5
-@export var maximum_aim_yaw: float = deg_to_rad(25)
-@export var maximum_aim_pitch: float = deg_to_rad(20)
-
-@export_group("Response Times")
-@export_range(0.01, 2.0, 0.01) var aim_response_time: float = 0.10
-@export_range(0.01, 2.0, 0.01) var bank_response_time: float = 0.20
-@export_range(0.01, 2.0, 0.01) var travel_response_time: float = 0.35
-@export_range(0.01, 2.0, 0.01) var camera_response_time: float = 0.45
-
-@export_group("Camera Follow")
-@export_range(0.01, 0.5, 0.01) var ground_camera_follow_time: float = 0.18
-@export_range(0.0, 1.5, 0.05) var ground_camera_maximum_lag: float = 0.65
-@export_range(0.0, 0.3, 0.01) var ground_camera_movement_lead: float = 0.12
-@export_range(0.01, 0.5, 0.01) var ground_camera_look_time: float = 0.1
-@export_range(0.0, 0.95, 0.05) var camera_aim_follow: float = 0.35
-@export var maximum_camera_yaw_lag: float = deg_to_rad(12)
-@export var maximum_camera_pitch_lag: float = deg_to_rad(8)
-@export var maximum_camera_roll: float = deg_to_rad(5)
-@export var show_cursor_debug: bool = false
+## The controls readout in the top left. Only shown on its own; under a
+## Player, the Player's ControlsHud shows get_controls_hint() instead.
+@export var show_cursor_debug: bool = true
 
 @onready var visuals: Node3D = $Visuals
 @onready var camera_pivot: Node3D = $CameraPivot
 
 ## World space, horizontal, length 0..1 of walk_speed; set by Player. In the
-## air, pointing it ahead speeds the bird up.
+## air, it's the way the bird hovers.
 var move_direction := Vector3.ZERO
 ## Set by Player like a crab's; the bird faces the way it walks instead.
 var facing_direction := Vector3.ZERO
-## Whether the Player is steering this bird on its own (see set_controlled()).
+## Whether its keys are live: set by the Player (see set_controlled()), or
+## always on its own.
 var controlled := false
 
 var yaw: float = 0.0
-var pitch: float = 0.0
-var roll: float = 0.0
-var aim_yaw: float = 0.0
-var aim_pitch: float = 0.0
+var pitch := 0.0
+var roll := 0.0
+var aim_yaw := 0.0
+var aim_pitch := 0.0
 var cursor_offset := Vector2.ZERO
-var cursor_bias := Vector2.ZERO
+var _gliding := false
 var cursor_debug_label := Label.new()
+## In the air having taken off or flapped since it last landed: gravity is
+## off and it holds its height. Falling off a ledge, or dropped in a rally,
+## isn't flying.
+var powered_flight := false
+var is_hovering: bool:
+	get:
+		return powered_flight and not is_grounded and not _gliding
+var _walking_gravity_scale: float
 var is_grounded := false
 var ground_normal := Vector3.UP
 var ground_velocity := Vector3.ZERO
-var ground_camera_yaw := 0.0
-var ground_camera_pitch := 0.0
 var takeoff_cooldown := 0.0
 var _flap_requested := false
-var _camera_home_offset := Vector3.ZERO
-var _camera_world_position := Vector3.ZERO
-var _ground_camera_blend := 0.0
-# Whether it took off or flapped since it last landed: falling off a ledge,
-# or dropped in a rally, isn't flying.
-var _flown := false
 # Where drop_at() puts the bird at the next physics step, if anywhere.
 var _drop_to: Variant = null
 
 
 func _ready() -> void:
+	_walking_gravity_scale = gravity_scale
+	if not is_player_driven():
+		controlled = true
 	# Floor detection uses actual support contacts, not proximity to a wall.
 	max_contacts_reported = maxi(max_contacts_reported, 8)
 	# The body never turns (rotation is locked); the visuals show the heading.
@@ -112,11 +113,8 @@ func _ready() -> void:
 	if Vector2(forward.x, forward.z).length_squared() > 1e-6:
 		yaw = atan2(-forward.x, -forward.z)
 	global_basis = Basis.IDENTITY
-	ground_camera_yaw = yaw
 	camera_pivot.rotation.y = yaw
-	_camera_home_offset = camera_pivot.position
-	_camera_world_position = camera_pivot.global_position
-	# Keep the readout while tuning; it can be shown in the Inspector.
+	# Keep the readout while tuning; it can be hidden in the Inspector.
 	var debug_layer := CanvasLayer.new()
 	add_child(debug_layer)
 	debug_layer.add_child(cursor_debug_label)
@@ -124,24 +122,38 @@ func _ready() -> void:
 	cursor_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Whether a Player steers it (it's one of the Player's animals), rather
+## than it reading the keys itself.
+func is_player_driven() -> bool:
+	return get_parent() is Player
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	# On the ground the Player's camera rig has the mouse; in the air, while
-	# steered, it steers.
-	if event is InputEventMouseMotion and controlled and is_flying() \
-			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_apply_cursor_motion(event.screen_relative)
+	if not controlled or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if event is InputEventMouseMotion:
+		if _gliding:
+			cursor_offset = (cursor_offset + event.screen_relative).limit_length(cursor_radius)
+			get_viewport().set_input_as_handled()
+		elif _is_viewed():
+			# Under a Player, the mouse is the camera rig's until the bird's
+			# own camera is the view.
+			camera_pivot.orbit(event.relative)
+			get_viewport().set_input_as_handled()
+	elif not is_player_driven() and event.is_action_pressed("Flap") and not event.is_echo():
+		# Under a Player, its mount action calls flap() instead.
+		_flap_requested = true
 		get_viewport().set_input_as_handled()
 
 
 ## Called by Player when it starts or stops steering this bird on its own.
-## Let go in the air, it stops steering and glides down.
+## Let go in the air, it sinks down and lands.
 func set_controlled(value: bool) -> void:
 	controlled = value
 	cursor_offset = Vector2.ZERO
-	cursor_bias = Vector2.ZERO
 
 
-## Takes off from the ground, or flaps for height in the air; at the next
+## Takes off from the ground, or starts hovering if falling; at the next
 ## physics step. Called by Player for the mount action.
 func flap() -> void:
 	_flap_requested = true
@@ -157,10 +169,10 @@ func use_ability() -> void:
 
 
 ## Where the ability arrow goes: over the prop a grab would take. Null when
-## holding one or with none in reach.
+## holding one, with none in reach, or while it can't grab.
 func get_ability_marker() -> Variant:
 	var grabber := _grabber()
-	if not grabber or grabber.is_holding():
+	if not grabber or grabber.is_holding() or not grabber.can_grab():
 		return null
 	var target := grabber.find_grab_target()
 	if not target:
@@ -180,21 +192,27 @@ func release() -> void:
 
 ## Whether it's in the air having taken off or flapped since it landed.
 func is_flying() -> bool:
-	return _flown and not is_grounded
+	return powered_flight and not is_grounded
 
 
-## The camera to look through: the bird's chase camera while it's steered
-## and flying, otherwise null for the Player's own.
+## Whether it's flying fast with boost held, steered by the mouse.
+func is_boosting() -> bool:
+	return _gliding
+
+
+## The camera to look through: the bird's own while it's steered and
+## flying, otherwise null for the Player's.
 func get_view_camera() -> Camera3D:
 	if controlled and is_flying():
-		return camera_pivot.get_node_or_null("SpringArm3D/Camera3D") as Camera3D
+		return camera_pivot.camera
 	return null
 
 
 func get_controls_hint() -> String:
 	if not is_flying():
 		return "Bird\nSpace  take off\nShift  pick up / drop a box or crab"
-	return "Bird (flying)\nMouse  steer\nW  speed up\nSpace  flap\nShift  pick up / drop a box or crab"
+	return "Bird (flying)\nWASD  move\nSpace / Ctrl  up / down\nRight mouse  hold to boost, mouse steers" \
+		+ "\nShift  pick up / drop a box or crab"
 
 
 ## Puts the bird at `at`, still and in the air, letting go of what it holds,
@@ -207,75 +225,18 @@ func drop_at(at: Vector3) -> void:
 	move_direction = Vector3.ZERO
 	_flap_requested = false
 	_set_grounded(false)
-	_flown = false
+	powered_flight = false
+	gravity_scale = _walking_gravity_scale
 
 
 func _grabber() -> BirdGrab:
 	return get_node_or_null("Grabber") as BirdGrab
 
 
-func _apply_cursor_motion(movement: Vector2) -> void:
-	if is_grounded:
-		ground_camera_yaw = wrapf(ground_camera_yaw - movement.x * ground_look_sensitivity, -PI, PI)
-		ground_camera_pitch = clampf(ground_camera_pitch - movement.y * ground_look_sensitivity,
-			-maximum_ground_look_pitch, maximum_ground_look_pitch)
-		return
-	var radius := maxf(cursor_radius, 1.0)
-	cursor_offset = (cursor_offset + movement).limit_length(radius)
-	cursor_bias = _get_cursor_bias()
-
-
-func _get_cursor_bias() -> Vector2:
-	var input := (cursor_offset / maxf(cursor_radius, 1.0)).limit_length(1.0)
-	var strength := input.length()
-	var dead_zone := clampf(cursor_dead_zone, 0.0, 0.9)
-	if strength <= dead_zone:
-		return Vector2.ZERO
-	# Remap outside the dead zone, retaining precision near the center.
-	var remapped := (strength - dead_zone) / (1.0 - dead_zone)
-	return input.normalized() * pow(remapped, cursor_response_curve)
-
-
-func _response_weight(delta: float, response_time: float) -> float:
-	return 1.0 - exp(-delta / maxf(response_time, 0.001))
-
-
-func _update_steering(delta: float, controls_active: bool = true) -> void:
-	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
-	var speed_fraction := clampf(
-		horizontal_speed / maxf(full_turn_speed, 0.001),
-		0.0, 1.0
-	)
-	var turn_multiplier := lerpf(0.2, 1.0, speed_fraction)
-	cursor_bias = _get_cursor_bias() if controls_active else Vector2.ZERO
-	var aim_weight := _response_weight(delta, aim_response_time)
-	aim_yaw = lerp_angle(aim_yaw, -cursor_bias.x * maximum_aim_yaw, aim_weight)
-	aim_pitch = lerp_angle(aim_pitch, -cursor_bias.y * maximum_aim_pitch, aim_weight)
-
-	# Right input lowers the right wing (negative local Z rotation).
-	roll = lerp_angle(roll, -cursor_bias.x * maximum_roll,
-		_response_weight(delta, bank_response_time))
-	# Bank leads the turn. A held bias keeps changing heading indefinitely.
-	yaw = wrapf(yaw + roll / maxf(maximum_roll, 0.001) * maximum_turn_rate * turn_multiplier * delta, -PI, PI)
-	pitch = clampf(pitch - cursor_bias.y * maximum_pitch_rate * delta, -maximum_pitch, maximum_pitch)
-
-
-func _steer_velocity(motion: Vector3, forward: Vector3, delta: float) -> Vector3:
-	var speed := motion.length()
-	if speed < 0.001:
-		return motion
-	var direction := motion / speed
-	var axis := direction.cross(forward)
-	var angle := direction.angle_to(forward)
-	if angle < 0.00001:
-		return motion
-	# An opposite direction has no cross-product axis; choose a stable one.
-	if axis.length_squared() < 0.000001:
-		axis = direction.cross(Vector3.UP)
-		if axis.length_squared() < 0.000001:
-			axis = direction.cross(Vector3.RIGHT)
-	return direction.rotated(axis.normalized(), angle *
-		_response_weight(delta, travel_response_time)) * speed
+## Whether its camera is the one being looked through.
+func _is_viewed() -> bool:
+	var camera: Camera3D = camera_pivot.camera
+	return camera.is_inside_tree() and camera.current
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -285,46 +246,85 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity = Vector3.ZERO
 		state.angular_velocity = Vector3.ZERO
 		_drop_to = null
-	# Like the crabs, it takes the keys with the mouse free too; only mouse
-	# steering needs it captured (see _unhandled_input()).
-	var controls_active := controlled
-	var flight_active := controls_active and _flown
+	# Under a Player it takes the keys with the mouse free too, like the
+	# crabs; only mouse steering needs it captured (see _unhandled_input()).
+	var controls_active := controlled and (is_player_driven() \
+		or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	takeoff_cooldown = maxf(0.0, takeoff_cooldown - state.step)
 	_update_ground_contact(state)
 	if _flap_requested:
 		_flap_requested = false
 		if controls_active:
-			if is_grounded:
+			if is_grounded and is_player_driven():
 				_take_off_heading()
 			state.linear_velocity = _perform_flap(state.linear_velocity)
-	if is_grounded:
-		state.linear_velocity = _walk_velocity(state.linear_velocity, move_direction, state.step)
-		# Walking off a ledge goes on the way it was walking, level.
-		ground_camera_yaw = yaw
-		ground_camera_pitch = 0.0
+	var boosting := powered_flight and not is_grounded and controls_active and Input.is_action_pressed("boost")
+	if boosting:
+		if not _gliding:
+			yaw = camera_pivot.rotation.y
+			pitch = clampf(camera_pivot.rotation.x, -maximum_pitch, maximum_pitch)
+		_update_glide_steering(state.step)
 	else:
-		_update_steering(state.step, flight_active)
-		state.linear_velocity = _update_flight_velocity(state.linear_velocity, state.step,
-			flight_active, flight_active and _wants_speed())
+		cursor_offset = Vector2.ZERO
+		var weight := 1.0 - exp(-state.step / bank_response_time)
+		pitch = lerpf(pitch, 0.0, weight)
+		roll = lerpf(roll, 0.0, weight)
+		aim_yaw = lerpf(aim_yaw, 0.0, weight)
+		aim_pitch = lerpf(aim_pitch, 0.0, weight)
+	_gliding = boosting
+	if is_grounded:
+		if is_player_driven():
+			state.linear_velocity = _walk_velocity(state.linear_velocity, move_direction, state.step)
+		else:
+			var movement := Input.get_vector("walk_left", "walk_right", "walk_forward", "walk_backward")
+			state.linear_velocity = _update_walk_velocity(state.linear_velocity, movement, state.step, controls_active)
+	else:
+		if not boosting and (controls_active or not is_player_driven()):
+			yaw = camera_pivot.rotation.y
+		if powered_flight:
+			var movement := Vector3.ZERO
+			if controls_active:
+				# Under a Player, space is its mount action (on the same key).
+				var vertical := Input.get_axis("descend", "mount" if is_player_driven() else "Flap")
+				if is_player_driven():
+					# move_direction is world space; hover moves are the bird's own.
+					var local := Basis(Vector3.UP, yaw).inverse() * move_direction
+					movement = Vector3(local.x, vertical, local.z)
+				else:
+					var planar := Input.get_vector("walk_left", "walk_right", "walk_forward", "walk_backward")
+					movement = Vector3(planar.x, vertical, planar.y)
+			elif is_player_driven():
+				# Let go of in the air: it sinks down and lands.
+				movement = Vector3.DOWN * unsteered_sink_speed / maxf(hover_speed, 0.001)
+			state.linear_velocity = _update_flight_velocity(state.linear_velocity, movement, state.step, boosting)
 
 
-## Points a take-off the way the view looks, level but for takeoff_pitch,
-## so the flight camera picks up from where the Player's left off.
+## Points a take-off the way the Player's view looks, so the bird's camera
+## picks up from where the Player's left off.
 func _take_off_heading() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam:
-		var view := -cam.global_basis.z
-		if Vector2(view.x, view.z).length_squared() > 1e-6:
-			ground_camera_yaw = atan2(-view.x, -view.z)
-	ground_camera_pitch = takeoff_pitch
-	# Take-off launches from the chase camera's visible view (see _set_grounded()).
-	camera_pivot.rotation = Vector3(ground_camera_pitch, ground_camera_yaw, 0.0)
+	if not cam or cam == camera_pivot.camera:
+		return
+	var view := -cam.global_basis.z
+	if Vector2(view.x, view.z).length_squared() > 1e-6:
+		camera_pivot.rotation.y = atan2(-view.x, -view.z)
+	camera_pivot.rotation.x = clampf(asin(clampf(view.y, -1.0, 1.0)), -1.35, 0.35)
+	camera_pivot.rotation.z = 0.0
 
 
-## Whether move_direction points the way the bird flies.
-func _wants_speed() -> bool:
-	var ahead := Vector3(-sin(yaw), 0.0, -cos(yaw))
-	return move_direction.dot(ahead) > 0.5
+func _update_glide_steering(delta: float) -> void:
+	var stick := cursor_offset / cursor_radius
+	var strength := clampf((stick.length() - cursor_dead_zone) / (1.0 - cursor_dead_zone), 0.0, 1.0)
+	var bias := stick.normalized() * pow(strength, cursor_response_curve)
+	var aim_weight := 1.0 - exp(-delta / aim_response_time)
+	aim_yaw = lerp_angle(aim_yaw, -bias.x * maximum_aim_yaw, aim_weight)
+	aim_pitch = lerp_angle(aim_pitch, -bias.y * maximum_aim_pitch, aim_weight)
+	roll = lerp_angle(roll, -bias.x * maximum_roll, 1.0 - exp(-delta / bank_response_time))
+	# The bank leads the heading; sustained mouse bias keeps the bird turning.
+	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	var turn_scale := lerpf(0.2, 1.0, clampf(horizontal_speed / maxf(full_turn_speed, 0.001), 0.0, 1.0))
+	yaw = wrapf(yaw + roll / maxf(maximum_roll, 0.001) * maximum_turn_rate * turn_scale * delta, -PI, PI)
+	pitch = clampf(pitch - bias.y * maximum_pitch_rate * delta, -maximum_pitch, maximum_pitch)
 
 
 func _update_ground_contact(state: PhysicsDirectBodyState3D) -> void:
@@ -350,41 +350,29 @@ func _set_grounded(value: bool) -> void:
 	if is_grounded == value:
 		return
 	is_grounded = value
-	# Both transitions clear steering input so mouse look cannot become a turn.
-	cursor_offset = Vector2.ZERO
-	cursor_bias = Vector2.ZERO
-	aim_yaw = 0.0
-	aim_pitch = 0.0
-	pitch = 0.0
-	roll = 0.0
 	if is_grounded:
-		_flown = false
-		ground_camera_yaw = camera_pivot.rotation.y
-		ground_camera_pitch = clampf(camera_pivot.rotation.x,
-			-maximum_ground_look_pitch, maximum_ground_look_pitch)
+		powered_flight = false
+		gravity_scale = _walking_gravity_scale
 	else:
-		# Ground look has easing, so its target can still be ahead of what the
-		# player sees. Launch from the visible view to avoid a flight-camera snap.
-		yaw = camera_pivot.rotation.y
-		pitch = clampf(camera_pivot.rotation.x, -maximum_pitch, maximum_pitch)
+		if controlled:
+			yaw = camera_pivot.rotation.y
 		ground_normal = Vector3.UP
 		ground_velocity = Vector3.ZERO
 
 
 func _perform_flap(motion: Vector3) -> Vector3:
-	_flown = true
 	if is_grounded:
 		_set_grounded(false)
 		takeoff_cooldown = 0.2
 		motion.y = maxf(motion.y, 0.0) + takeoff_speed
-	else:
-		motion.y += flap_boost
+	powered_flight = true
+	gravity_scale = 0.0
 	flapped.emit()
 	return motion
 
 
-## Walking from a stick-style input relative to the chase camera as seen:
-## x right, y back. Ignored while controls aren't active.
+## Walking from a stick-style input relative to the camera as seen: x
+## right, y back. Ignored while controls aren't active.
 func _update_walk_velocity(motion: Vector3, movement: Vector2, delta: float, controls_active: bool) -> Vector3:
 	if not controls_active:
 		movement = Vector2.ZERO
@@ -413,79 +401,43 @@ func _walk_velocity(motion: Vector3, wish: Vector3, delta: float) -> Vector3:
 	return tangent + ground_normal * relative.dot(ground_normal) + ground_velocity
 
 
-func _update_flight_velocity(motion: Vector3, delta: float, controls_active: bool, accelerating: bool) -> Vector3:
-	if controls_active:
+## Hovering toward `movement`, in the bird's heading frame (x right, y up,
+## z back; length 0..1 of hover_speed), or flying ahead at boost_speed.
+func _update_flight_velocity(motion: Vector3, movement: Vector3, delta: float, boosting: bool) -> Vector3:
+	var target := Basis(Vector3.UP, yaw) * movement.limit_length(1.0) * hover_speed
+	if boosting:
 		var forward := -Basis.from_euler(Vector3(pitch, yaw, 0.0)).z
-		if accelerating:
-			motion += forward * forward_acceleration * delta
-		# Redirect existing momentum even when the accelerate button is released.
-		motion = _steer_velocity(motion, forward, delta)
-		if not accelerating:
-			# Glide with gentle drag instead of actively braking to a stop.
-			var retention := exp(-glide_drag * delta)
-			motion.x *= retention
-			motion.z *= retention
-	else:
-		# Without control, horizontal motion brakes and the bird comes down.
-		var horizontal := Vector3(motion.x, 0.0, motion.z)
-		horizontal = horizontal.move_toward(Vector3.ZERO, braking_deceleration * delta)
-		motion.x = horizontal.x
-		motion.z = horizontal.z
-	return motion.limit_length(max_velocity)
+		target = (target + forward * boost_speed).limit_length(boost_speed)
+	return motion.move_toward(target, flight_acceleration * delta)
 
 
-func _limited_camera_angle(current: float, target: float, delta: float, limit: float, response_time: float = -1.0) -> float:
-	var response := camera_response_time if response_time < 0.0 else response_time
-	var followed := lerp_angle(current, target, _response_weight(delta, response))
-	var gap := wrapf(target - followed, -PI, PI)
-	return target - clampf(gap, -maxf(limit, 0.0), maxf(limit, 0.0))
-
-
-func _update_camera(delta: float) -> void:
-	_update_camera_position(delta)
-	if is_grounded:
-		# Mouse look orbits independently from the bird's walking direction.
-		camera_pivot.rotation = Vector3(
-			_limited_camera_angle(camera_pivot.rotation.x, ground_camera_pitch, delta, deg_to_rad(15.0), ground_camera_look_time),
-			_limited_camera_angle(camera_pivot.rotation.y, ground_camera_yaw, delta, deg_to_rad(25.0), ground_camera_look_time),
-			lerp_angle(camera_pivot.rotation.z, 0.0, _response_weight(delta, 0.1)))
-		return
-	# Use the commanded heading at every speed. Velocity already lags during
-	# turns; following it here would add that lag to the camera's own smoothing.
-	var target_yaw := yaw
-	var target_pitch := pitch
-	# Follow a fraction of the bird's mouse aim, keeping its turn visible.
-	var aim_follow := clampf(camera_aim_follow, 0.0, 0.95)
-	target_yaw += aim_yaw * aim_follow
-	target_pitch += aim_pitch * aim_follow
-	var camera_rotation := camera_pivot.rotation
-	camera_rotation.y = _limited_camera_angle(camera_rotation.y, target_yaw, delta, maximum_camera_yaw_lag)
-	camera_rotation.x = _limited_camera_angle(camera_rotation.x, target_pitch, delta, maximum_camera_pitch_lag)
-	var target_roll := roll / maxf(maximum_roll, 0.001) * maximum_camera_roll
-	camera_rotation.z = lerp_angle(camera_rotation.z, target_roll, _response_weight(delta, camera_response_time))
-	camera_pivot.rotation = camera_rotation
-
-
-func _update_camera_position(delta: float) -> void:
-	_ground_camera_blend = move_toward(_ground_camera_blend, 1.0 if is_grounded else 0.0, delta / .2)
-	var movement := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-	var lead := (movement * ground_camera_movement_lead).limit_length(ground_camera_maximum_lag * .46) * _ground_camera_blend
-	var target := to_global(_camera_home_offset) + lead
-	if _ground_camera_blend <= 0.0:
-		_camera_world_position = target
-	else:
-		var response := ground_camera_follow_time * _ground_camera_blend
-		_camera_world_position = _camera_world_position.lerp(target, _response_weight(delta, response))
-		_camera_world_position = target + (_camera_world_position - target).limit_length(ground_camera_maximum_lag * _ground_camera_blend)
-	# Retain a world-space follow position even though the pivot is a child of
-	# the moving bird; inheriting the parent's translation would cancel lag.
-	camera_pivot.global_position = _camera_world_position
+func _glide_camera_angle(current: float, target: float, weight: float, limit: float) -> float:
+	var followed := lerp_angle(current, target, weight)
+	return target - clampf(angle_difference(followed, target), -limit, limit)
 
 
 func _process(delta: float) -> void:
-	cursor_debug_label.visible = show_cursor_debug
-	cursor_debug_label.text = "Walking" if is_grounded else \
-		"Flying | Cursor bias: (%.2f, %.2f) | strength: %.2f" % [cursor_bias.x, cursor_bias.y, cursor_bias.length()]
-	# Aim and bank are local offsets, independent of the accumulated heading.
+	cursor_debug_label.visible = show_cursor_debug and not is_player_driven()
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		cursor_debug_label.text = "Click to control the bird"
+	elif is_grounded:
+		cursor_debug_label.text = "Walking | WASD: move | Mouse: look | Space: take off"
+	elif powered_flight:
+		var mode := "Hover" if is_hovering else "Boost"
+		cursor_debug_label.text = mode + " | WASD: move | Space/Ctrl: up/down | Right mouse: boost"
+	else:
+		cursor_debug_label.text = "Airborne | Space: hover"
 	visuals.basis = Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Basis.from_euler(Vector3(aim_pitch, aim_yaw, roll))
-	_update_camera(delta)
+	if is_player_driven() and not _is_viewed():
+		# Out of view, the camera keeps behind the bird, ready for a take-off.
+		camera_pivot.rotation = Vector3(camera_pivot.rotation.x, yaw, 0.0)
+		return
+	var weight := 1.0 - exp(-delta / camera_response_time)
+	var view := camera_pivot.rotation
+	var target_roll := 0.0
+	if _gliding:
+		view.y = _glide_camera_angle(view.y, yaw + aim_yaw * camera_aim_follow, weight, maximum_camera_yaw_lag)
+		view.x = _glide_camera_angle(view.x, pitch + aim_pitch * camera_aim_follow, weight, maximum_camera_pitch_lag)
+		target_roll = roll / maxf(maximum_roll, 0.001) * maximum_camera_roll
+	view.z = lerp_angle(view.z, target_roll, weight)
+	camera_pivot.rotation = view
