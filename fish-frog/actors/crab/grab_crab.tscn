@@ -2,20 +2,17 @@
 
 [ext_resource type="PackedScene" uid="uid://jwj4qengayw3" path="res://actors/crab/crab2.tscn" id="1_crab"]
 [ext_resource type="Script" path="res://actors/crab/grab_crab.gd" id="2_grab"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shell"]
-albedo_color = Color(0.36, 0.62, 0.3, 1)
-roughness = 0.55
-
-[sub_resource type="SphereMesh" id="SphereMesh_shell"]
-material = SubResource("StandardMaterial3D_shell")
-radius = 0.167
-height = 0.087
-radial_segments = 32
-rings = 12
+[ext_resource type="PackedScene" uid="uid://bhdrpytss6p7y" path="res://art/crab/large_claw.glb" id="3_claw"]
+[ext_resource type="Script" path="res://actors/crab/balloon_pincers.gd" id="4_pincers"]
 
 [node name="GrabCrab" instance=ExtResource("1_crab")]
 script = ExtResource("2_grab")
 
-[node name="Carapace" parent="." index="1"]
-mesh = SubResource("SphereMesh_shell")
+[node name="Pincers" type="Node3D" parent="."]
+script = ExtResource("4_pincers")
+
+[node name="PincerR" parent="Pincers" instance=ExtResource("3_claw")]
+transform = Transform3D(0.538, 0, 0.1144, -0.0876, 0.3535, 0.4121, -0.0735, -0.4213, 0.3458, 0.1343, 0.09397, -0.1523)
+
+[node name="PincerL" parent="Pincers" instance=ExtResource("3_claw")]
+transform = Transform3D(-0.538, 0, 0.1144, 0.0876, 0.3535, 0.4121, 0.0735, -0.4213, 0.3458, -0.1343, 0.09397, -0.1523)

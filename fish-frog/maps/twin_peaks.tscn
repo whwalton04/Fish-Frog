@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://bx3tpjc3g0648"]
 
-[ext_resource type="PackedScene" path="res://art/maps/twin-peaks.glb" id="1_ground"]
+[ext_resource type="PackedScene" uid="uid://dhx5iwtxs8emq" path="res://art/maps/twin-peaks.glb" id="1_ground"]
 [ext_resource type="PackedScene" uid="uid://8bea1cd5upcf" path="res://actors/bird/bird.tscn" id="2_bird"]
 [ext_resource type="Script" uid="uid://c3n8j4fp6ln03" path="res://maps/twin_peaks_water.gd" id="3_water"]
 [ext_resource type="Shader" uid="uid://cpw5had55gloc" path="res://maps/published_waterfall.gdshader" id="4_fall"]
 
 [sub_resource type="BoxShape3D" id="WaterBounds"]
-size = Vector3(2700, 262, 2190)
+size = Vector3(540, 52.4, 438)
 
 [sub_resource type="FastNoiseLite" id="Noise"]
 seed = 47
@@ -60,8 +60,10 @@ ambient_light_color = Color(0.82, 0.9, 1, 1)
 ambient_light_energy = 0.65
 
 [node name="TwinPeaks" type="Node3D" unique_id=1018967575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.373844, 0)
 
 [node name="Terrain" parent="." unique_id=1433999410 instance=ExtResource("1_ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.0782795, 0)
 
 [node name="Water" type="Area3D" parent="." unique_id=226095537]
 collision_layer = 0
@@ -70,7 +72,7 @@ monitorable = false
 script = ExtResource("3_water")
 
 [node name="Volume" type="CollisionShape3D" parent="Water" unique_id=1580684251]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -69, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -13.8, 0)
 shape = SubResource("WaterBounds")
 
 [node name="FallCanvas" type="SubViewport" parent="Water" unique_id=651242310]
@@ -100,25 +102,20 @@ directional_shadow_split_1 = 0.035
 directional_shadow_split_2 = 0.13
 directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 900.0
+directional_shadow_max_distance = 180.0
 
 [node name="SouthCoast" type="Camera3D" parent="." unique_id=56359352]
-transform = Transform3D(0.9945969, -0.043370795, 0.0943188, 0, 0.9085484, 0.41777956, -0.10381263, -0.41552225, 0.90363944, 53, 291, 510)
+transform = Transform3D(0.9945969, -0.043370795, 0.0943188, 0, 0.9085484, 0.41777956, -0.10381263, -0.41552225, 0.90363944, 10.6, 58.2, 102)
 keep_aspect = 0
 projection = 1
-size = 490.0
-far = 3500.0
+size = 98.0
+far = 700.0
 
 [node name="Bird" parent="." unique_id=147891837 instance=ExtResource("2_bird")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 64.9, 67)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 12.98, 13.4)
 
-[node name="CameraPivot" parent="Bird" index="1"]
+[node name="CameraPivot" parent="Bird" index="2"]
 transform = Transform3D(-0.58850116, -0.1921817, 0.7853232, 0, 0.971338, 0.23770262, -0.80849636, 0.13988827, -0.5716335, 0, 0, 0)
-height_offset = 0.65
-maximum_distance = 12.0
-
-[node name="SpringArm3D" parent="Bird/CameraPivot" index="0"]
-spring_length = 6.5
 
 [node name="Grabber" parent="Bird" index="3"]
 show_grab_hint = false

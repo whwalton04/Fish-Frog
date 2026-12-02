@@ -9,12 +9,12 @@ extends Node3D
 func _physics_process(delta: float) -> void:
 	var pressed: bool = (
 		$Bird/Grabber.held_body != block
-		and block.global_position.y > plate.global_position.y + 0.1
+		and block.global_position.y > plate.global_position.y + 0.02
 		and block.get_colliding_bodies().has(plate)
 	)
-	var target := closed_height + 3.4 if pressed else closed_height
-	door.position.y = move_toward(door.position.y, target, 4.0 * delta)
-	$Plate/Surface.position.y = -0.04 if pressed else 0.0
+	var target := closed_height + 0.68 if pressed else closed_height
+	door.position.y = move_toward(door.position.y, target, 0.8 * delta)
+	$Plate/Surface.position.y = -0.008 if pressed else 0.0
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

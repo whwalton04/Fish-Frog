@@ -28,7 +28,7 @@ shader_parameter/edge_foam_up = 3.0
 shader_parameter/foam_color_threshold = 0.65
 
 [sub_resource type="BoxShape3D" id="WaterBounds"]
-size = Vector3(2700, 262, 2190)
+size = Vector3(540, 52.4, 438)
 
 [sub_resource type="Environment" id="Daylight"]
 background_mode = 1
@@ -48,7 +48,7 @@ monitorable = false
 script = ExtResource("3_water")
 
 [node name="Volume" type="CollisionShape3D" parent="Water"]
-position = Vector3(0, -69, 0)
+position = Vector3(0, -13.8, 0)
 shape = SubResource("WaterBounds")
 
 [node name="FallCanvas" type="SubViewport" parent="Water"]
@@ -77,26 +77,21 @@ directional_shadow_split_1 = 0.035
 directional_shadow_split_2 = 0.13
 directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 900.0
+directional_shadow_max_distance = 180
 
 [node name="SouthCoast" type="Camera3D" parent="."]
-position = Vector3(53, 291, 510)
+position = Vector3(10.6, 58.2, 102)
 rotation = Vector3(-0.431, 0.104, 0)
 projection = 1
 keep_aspect = 0
-size = 490.0
-far = 3500.0
+size = 98
+far = 700
 
 [node name="Bird" parent="." instance=ExtResource("2_bird")]
-position = Vector3(-37, 64.9, 67)
+position = Vector3(-7.4, 12.98, 13.4)
 
 [node name="CameraPivot" parent="Bird" index="1"]
 rotation = Vector3(-0.24, 2.2, 0)
-height_offset = 0.65
-maximum_distance = 12.0
-
-[node name="SpringArm3D" parent="Bird/CameraPivot" index="0"]
-spring_length = 6.5
 
 [node name="Grabber" parent="Bird" index="3"]
 show_grab_hint = false

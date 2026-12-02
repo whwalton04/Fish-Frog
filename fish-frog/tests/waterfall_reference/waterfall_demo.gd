@@ -34,8 +34,8 @@ func update_comparison() -> void:
 	canvas_material.set_shader_parameter("rounded_highlights", style == Style.ISLAND)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	camera.size = 60 if river_view else 76
-	camera.position = Vector3(-46, 78, 142) if river_view else Vector3(-38, 74, 180)
-	camera.look_at(Vector3(-56, 4, 117) if river_view else Vector3(-59, 32, 85))
+	camera.size = 12 if river_view else 15.2
+	camera.position = Vector3(-9.2, 15.6, 28.4) if river_view else Vector3(-7.6, 14.8, 36)
+	camera.look_at(Vector3(-11.2, 0.8, 23.4) if river_view else Vector3(-11.8, 6.4, 17))
 	var mode: String = ["Island · rounded highlights", "Published shader · BluePhoenix1", "Handmade waterfall"][style]
 	$HUD/Mode.text = "%s\nTab  Compare waterfall    1  Waterfall    2  River" % mode

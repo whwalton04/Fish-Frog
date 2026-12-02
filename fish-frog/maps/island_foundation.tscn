@@ -27,25 +27,20 @@ directional_shadow_split_1 = 0.035
 directional_shadow_split_2 = 0.13
 directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 900.0
+directional_shadow_max_distance = 180
 
 [node name="SouthCoast" type="Camera3D" parent="." unique_id=13646064]
-transform = Transform3D(0.93694943, -0.15483108, 0.31329393, 0, 0.896496, 0.44305182, -0.34946495, -0.41511714, 0.8399714, 190, 318, 510)
+transform = Transform3D(0.93694943, -0.15483108, 0.31329393, 0, 0.896496, 0.44305182, -0.34946495, -0.41511714, 0.8399714, 38, 63.6, 102)
 keep_aspect = 0
 projection = 1
-size = 515.0
-far = 3500.0
+size = 103
+far = 700
 
 [node name="Bird" parent="." unique_id=509390384 instance=ExtResource("2_bird")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 136.2, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 27.24, 0.6)
 
 [node name="CameraPivot" parent="Bird" index="1"]
 transform = Transform3D(-0.8011436, 0.29736888, -0.5193656, 0, 0.8678192, 0.4968801, 0.5984721, 0.3980723, -0.69524777, 0, 0, 0)
-height_offset = 0.65
-maximum_distance = 12.0
-
-[node name="SpringArm3D" parent="Bird/CameraPivot" index="0"]
-spring_length = 6.5
 
 [node name="Grabber" parent="Bird" index="3"]
 show_grab_hint = false

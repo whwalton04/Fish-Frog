@@ -37,9 +37,9 @@ func run() -> void:
 		push_error("Bird could not pick up the starting block")
 		quit(1)
 		return
-	var target := Vector3(plate.position.x, 2, plate.position.z)
+	var target := Vector3(plate.position.x, 0.4, plate.position.z)
 	for i in range(100):
-		bird.global_position = bird.global_position.move_toward(target, 0.1)
+		bird.global_position = bird.global_position.move_toward(target, 0.02)
 		await physics_frame
 	if grabber.held_body != box or not door.position.is_equal_approx(closed):
 		push_error("Held block must travel to the plate with the door closed")
@@ -47,11 +47,11 @@ func run() -> void:
 		return
 	grabber.release()
 	await ticks(150)
-	if door.position.y < closed.y + 2.5:
+	if door.position.y < closed.y + 0.5:
 		push_error("Released block must open the doorway")
 		quit(1)
 		return
-	box.global_position.x += 4
+	box.global_position.x += 0.8
 	box.sleeping = false
 	await ticks(150)
 	if not door.position.is_equal_approx(closed):

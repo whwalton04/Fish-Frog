@@ -16,6 +16,10 @@ uniform float period = 6.0;
 uniform float wavelength = 0.0;
 uniform vec2 direction = vec2(1.0, 0.0);
 uniform float wave_time = 0.0;
+// The island's size in the world relative to the size it was modelled at
+// (its import root_scale). Every length here, and in the constants below, is
+// in modelled metres; positions are converted to them first.
+uniform float world_scale = 1.0;
 uniform vec4 foam_color : source_color = vec4(0.95, 0.97, 1.0, 0.9);
 // How far out from the waterline the foam reaches (m, across the surface).
 uniform float foam_width = 0.8;
@@ -99,11 +103,11 @@ vec3 falling_water(float lane, float metres, float plunge) {
 }
 
 void vertex() {
-	vec3 world =(MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz / world_scale;
 	rest_position = world;
 	float along = wavelength > 0.0 ? dot(direction, world.xz) / wavelength : 0.0;
 	float phase = TAU * (wave_time / period - along);
-	VERTEX.y += amplitude * sin(phase);
+	VERTEX.y += amplitude * world_scale * sin(phase);
 	vec2 slope = wavelength > 0.0
 			? -amplitude * cos(phase) * TAU / wavelength * direction
 			: vec2(0.0);
@@ -120,8 +124,8 @@ void fragment() {
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, raw);
 #endif
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
-	float ground_y = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).y;
-	vec3 surface = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float ground_y = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).y / world_scale;
+	vec3 surface = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz / world_scale;
 	float depth = surface.y - ground_y;
 	float deep = smoothstep(0.0, deep_depth, depth);
 	vec4 water = mix(shallow_color, deep_color, deep);

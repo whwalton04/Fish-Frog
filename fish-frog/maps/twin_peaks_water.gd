@@ -3,7 +3,11 @@ extends Area3D
 ## Pages-demo tide and buoyancy, sampled on the island's authored water surfaces.
 
 const WATER := preload("res://maps/twin_peaks_water.tres")
-const AMPLITUDE := 0.3
+## The island's size relative to the size it was modelled at: its model is
+## imported at this root_scale (see twin-peaks.glb's import settings).
+const WORLD_SCALE := 0.2
+## The tide's height, in the world.
+const AMPLITUDE := 0.3 * WORLD_SCALE
 const PERIOD := 6.0
 const BUOYANCY := 2.0
 const LINEAR_DRAG := 2.0
@@ -20,8 +24,10 @@ var _time := 0.0
 func _ready() -> void:
 	var terrain := get_node("../Terrain")
 	_sea = WATER.duplicate() as ShaderMaterial
+	_sea.set_shader_parameter("world_scale", WORLD_SCALE)
 	_sea.set_shader_parameter("watercourse", false)
 	_stream = WATER.duplicate() as ShaderMaterial
+	_stream.set_shader_parameter("world_scale", WORLD_SCALE)
 	_stream.render_priority = 1
 	_configure_waterfall()
 	_sheet = terrain.get_node("Tarn cascade and estuary")
