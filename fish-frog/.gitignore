@@ -1,0 +1,17 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exports and screenshots (tools/publish_web.sh, desktop presets)
+/build/
+
+# Blender backups and editor save leftovers
+*.blend[0-9]*
+*.tmp
+
+# Python caches from Blender asset generators
+__pycache__/
+*.pyc
+
+# Standalone tree review export, regenerated from the editable lineup
+/art/maps/source/reference-lineup/jungle-tree-lineup.glb

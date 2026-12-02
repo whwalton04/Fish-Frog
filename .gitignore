@@ -1,7 +1,5 @@
 # Godot 4+ specific ignores
 .godot/
-/android/
-/build/
 .nomedia
 
 # Godot-specific ignores
@@ -16,7 +14,3 @@ export_credentials.cfg
 .mono/
 data_*/
 mono_crash.*.json
-
-# Blender backups and editor save leftovers
-*.blend[0-9]*
-*.tmp
