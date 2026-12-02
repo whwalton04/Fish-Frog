@@ -21,6 +21,7 @@ walk_speed = 1.4
 shape = SubResource("BirdCapsule")
 
 [node name="CameraPivot" type="Node3D" parent="."]
+rotation = Vector3(-0.45, 0, 0)
 script = ExtResource("2_camera")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]

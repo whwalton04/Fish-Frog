@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Bands"]
+code = "shader_type spatial;
+#include \"res://assets/materials/two_tone_light.gdshaderinc\"
+varying float along_body;
+void vertex() {
+	along_body = (VERTEX.z + 1.38) / 2.59;
+}
+void fragment() {
+	float d = min(min(abs(along_body - 0.21), abs(along_body - 0.53)), abs(along_body - 0.79));
+	vec3 rim = mix(vec3(0.025, 0.034, 0.031), vec3(0.9, 0.22, 0.033), smoothstep(0.067, 0.077, d));
+	ALBEDO = mix(vec3(0.96, 0.89, 0.72), rim, smoothstep(0.042, 0.052, d));
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}"
+
+[resource]
+shader = SubResource("Bands")

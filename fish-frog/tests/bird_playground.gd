@@ -100,7 +100,7 @@ func run_checks() -> void:
 		check(grabber.get_node_or_null("CarryAnchor/CarryJoint") == null, "Release must remove the joint")
 		check(grabber.held_body == null and not prop.freeze, "Released terrain prop must remain a dynamic body: " + prop.name)
 		check(not prop.lock_rotation, "Releasing must restore the cube's angular physics")
-	check(ProjectSettings.get_setting("application/run/main_scene") == "res://maps/world.tscn", "Run Project must launch the existing world")
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://maps/mountain_island.tscn", "Run Project must launch Mountain Island")
 	scene.queue_free()
 	await process_frame
 	print("PASS: existing terrain, plain cube, joint carry, airborne foot grip, release recovery and main scene" if failures == 0 else "FAIL: %d playground checks" % failures)

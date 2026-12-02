@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://maps/twin_peaks_water.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/maps/twin-peaks-shore.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/shallow_color = Color(0.4, 0.95, 0.78, 0.55)
+shader_parameter/deep_color = Color(0.12, 0.48, 0.39, 1)
+shader_parameter/foam_color = Color(0.95, 0.97, 1.0, 0.9)
+shader_parameter/offshore_color = Color(0.263, 0.608, 0.667, 1)
+shader_parameter/deep_depth = 10.0
+shader_parameter/shore_distance = ExtResource("2")
+shader_parameter/shore_rect = Vector4(-464, -416, 928, 832)
+shader_parameter/watercourse = true

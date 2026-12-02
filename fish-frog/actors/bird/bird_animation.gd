@@ -6,7 +6,7 @@ const PoseModifier = preload("res://actors/bird/bird_pose_modifier.gd")
 
 @export_range(.2, 3.0, .05) var stride_length := 1.05
 @export_range(.02, .4, .01) var step_height := .15
-@export_range(.5, 4.0, .1) var flap_frequency := 1.7
+@export_range(.5, 4.0, .1, "suffix:Hz") var flap_frequency := 0.9
 @export_range(.1, 1.2, .05) var flap_amplitude := .72
 @export_range(0, 45, 1, "degrees") var hover_tilt := 38.0
 @export_range(0.0, 0.1, .005, "suffix:m") var hover_bob_height := .045

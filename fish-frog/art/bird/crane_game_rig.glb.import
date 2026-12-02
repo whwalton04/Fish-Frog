@@ -35,11 +35,19 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://assets/materials/import_two_tone.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"White plumage": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://actors/bird/plumage.tres",
+"use_external/path": "res://actors/bird/plumage.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

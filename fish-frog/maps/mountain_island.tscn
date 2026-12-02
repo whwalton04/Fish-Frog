@@ -1,0 +1,104 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://art/maps/twin-peaks.glb" id="1_ground"]
+[ext_resource type="PackedScene" path="res://actors/bird/bird.tscn" id="2_bird"]
+[ext_resource type="Script" path="res://maps/twin_peaks_water.gd" id="3_water"]
+
+[ext_resource type="Shader" path="res://maps/published_waterfall.gdshader" id="4_fall"]
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+seed = 47
+frequency = 0.035
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("Noise")
+
+[sub_resource type="ShaderMaterial" id="Original"]
+resource_local_to_scene = true
+shader = ExtResource("4_fall")
+shader_parameter/noise_texture = SubResource("NoiseTexture")
+shader_parameter/rounded_highlights = true
+shader_parameter/opacity_edge_down = 2.0
+shader_parameter/edge_foam_down = 8.0
+shader_parameter/edge_foam_up = 3.0
+shader_parameter/foam_color_threshold = 0.65
+
+[sub_resource type="BoxShape3D" id="WaterBounds"]
+size = Vector3(2700, 262, 2190)
+
+[sub_resource type="Environment" id="Daylight"]
+background_mode = 1
+background_color = Color(0.42, 0.69, 0.75, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.9, 1, 1)
+ambient_light_energy = 0.65
+
+[node name="MountainIsland" type="Node3D"]
+
+[node name="Terrain" parent="." instance=ExtResource("1_ground")]
+
+[node name="Water" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 7
+monitorable = false
+script = ExtResource("3_water")
+
+[node name="Volume" type="CollisionShape3D" parent="Water"]
+position = Vector3(0, -69, 0)
+shape = SubResource("WaterBounds")
+
+[node name="FallCanvas" type="SubViewport" parent="Water"]
+disable_3d = true
+gui_disable_input = true
+use_hdr_2d = true
+transparent_bg = true
+size = Vector2i(260, 1600)
+render_target_update_mode = 4
+
+[node name="Waterfall" type="ColorRect" parent="Water/FallCanvas"]
+material = SubResource("Original")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Daylight" type="WorldEnvironment" parent="."]
+environment = SubResource("Daylight")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.864, -1.131, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.2
+shadow_enabled = true
+shadow_opacity = 0.72
+directional_shadow_split_1 = 0.035
+directional_shadow_split_2 = 0.13
+directional_shadow_split_3 = 0.4
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 900.0
+
+[node name="SouthCoast" type="Camera3D" parent="."]
+position = Vector3(53, 291, 510)
+rotation = Vector3(-0.431, 0.104, 0)
+projection = 1
+keep_aspect = 0
+size = 490.0
+far = 3500.0
+
+[node name="Bird" parent="." instance=ExtResource("2_bird")]
+position = Vector3(-37, 64.9, 67)
+
+[node name="CameraPivot" parent="Bird" index="1"]
+rotation = Vector3(-0.24, 2.2, 0)
+height_offset = 0.65
+maximum_distance = 12.0
+
+[node name="SpringArm3D" parent="Bird/CameraPivot" index="0"]
+spring_length = 6.5
+
+[node name="Grabber" parent="Bird" index="3"]
+show_grab_hint = false
+
+[editable path="Bird"]

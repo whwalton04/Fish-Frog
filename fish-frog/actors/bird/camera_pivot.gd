@@ -31,16 +31,15 @@ var barrel_distortion: ColorRect = BarrelDistortion.instantiate()
 @export var mouse_sensitivity := 0.003
 @export var follow_smoothing := 12.0
 @export var height_offset := 0.12
+@export var maximum_distance := 3.5
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		orbit(event.relative)
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				spring_arm.spring_length = maxf(0.5, spring_arm.spring_length - 0.1)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				spring_arm.spring_length = minf(3.5, spring_arm.spring_length + 0.1)
+				spring_arm.spring_length = minf(maximum_distance, spring_arm.spring_length + 0.1)
 			MOUSE_BUTTON_LEFT:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("ui_cancel"):
@@ -53,7 +52,6 @@ func orbit(movement: Vector2) -> void:
 func _ready() -> void:
 	top_level = true
 	global_position = get_parent().global_position + Vector3.UP * height_offset
-	rotation.x = -0.45
 	spring_arm.add_excluded_object((get_parent() as PhysicsBody3D).get_rid())
 	camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

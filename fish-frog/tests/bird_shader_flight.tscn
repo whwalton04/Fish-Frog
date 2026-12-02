@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/world.tscn" id="Playground"]
+[ext_resource type="Script" path="res://tests/bird_shader_flight.gd" id="Preview"]
+
+[node name="BirdShaderFlight" instance=ExtResource("Playground")]
+script = ExtResource("Preview")

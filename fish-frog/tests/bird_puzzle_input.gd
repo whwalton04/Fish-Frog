@@ -64,6 +64,26 @@ func run() -> void:
 	await ticks(30)
 	var steered: bool = absf(angle_difference(heading, bird.yaw)) > 0.04
 	var level: bool = bird.visuals.global_basis.y.is_equal_approx(Vector3.UP)
+	# Gain clearance, then steer a boosted turn using the same captured mouse events.
+	send_key(KEY_SPACE, true)
+	await ticks(150)
+	send_key(KEY_SPACE, false)
+	send_key(KEY_SHIFT, true)
+	await ticks(3)
+	motion.relative = Vector2(160, -75)
+	motion.screen_relative = motion.relative
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+	await ticks(30)
+	await RenderingServer.frame_post_draw
+	var camera_roll: float = bird.camera_pivot.rotation.z
+	var pitch_lag: float = angle_difference(bird.camera_pivot.rotation.x, bird.pitch + bird.aim_pitch * bird.camera_aim_follow)
+	var banked: bool = bird.roll < -0.2 and camera_roll < -0.01 and absf(camera_roll) <= bird.maximum_camera_roll
+	var followed: bool = pitch_lag > 0.01 and pitch_lag <= bird.maximum_camera_pitch_lag + 0.001
+	send_key(KEY_SHIFT, false)
+	await ticks(150)
+	var recovered: bool = bird.is_hovering and absf(bird.roll) < 0.01 and absf(bird.camera_pivot.rotation.z) < 0.01
 	print("Level during orbit: ", level)
 	print("Mouse look: %s, walking: %s, takeoff: %s, steering: %s" % [looked, moved, flew, steered])
-	quit(0 if moved and looked and flew and steered and level else 1)
+	print("Boost bank: %s, delayed pitch: %s, hover recovery: %s" % [banked, followed, recovered])
+	quit(0 if moved and looked and flew and steered and level and banked and followed and recovered else 1)

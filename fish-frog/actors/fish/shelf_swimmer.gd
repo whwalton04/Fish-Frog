@@ -24,7 +24,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var stick := Input.get_vector("walk_left", "walk_right", "walk_forward", "walk_backward")
 	var horizontal := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera_arm.rotation.y)
-	var lift := float(Input.is_action_pressed("Flap")) - float(Input.is_physical_key_pressed(KEY_CTRL))
+	var lift := Input.get_axis("descend", "Flap")
 	var direction := (horizontal + Vector3.UP * lift).limit_length()
 	velocity = direction * swim_speed
 	move_and_slide()
