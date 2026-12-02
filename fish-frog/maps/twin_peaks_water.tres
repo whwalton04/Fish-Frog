@@ -1,15 +1,28 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b76akrhh5hskn"]
 
-[ext_resource type="Shader" path="res://maps/twin_peaks_water.gdshader" id="1"]
+[ext_resource type="Shader" uid="uid://u7cf8s6bce6e" path="res://maps/twin_peaks_water.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://art/maps/twin-peaks-shore.png" id="2"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1")
 shader_parameter/shallow_color = Color(0.4, 0.95, 0.78, 0.55)
 shader_parameter/deep_color = Color(0.12, 0.48, 0.39, 1)
-shader_parameter/foam_color = Color(0.95, 0.97, 1.0, 0.9)
 shader_parameter/offshore_color = Color(0.263, 0.608, 0.667, 1)
 shader_parameter/deep_depth = 10.0
+shader_parameter/horizon_color = Color(0.66, 0.7, 0.6, 1)
+shader_parameter/horizon_falloff = 6.0
+shader_parameter/amplitude = 0.3
+shader_parameter/period = 6.0
+shader_parameter/wavelength = 0.0
+shader_parameter/direction = Vector2(1, 0)
+shader_parameter/wave_time = 0.0
+shader_parameter/foam_color = Color(0.95, 0.97, 1, 0.9)
+shader_parameter/foam_width = 0.8
+shader_parameter/foam_breakup = 0.6
+shader_parameter/foam_scale = 1.5
 shader_parameter/shore_distance = ExtResource("2")
 shader_parameter/shore_rect = Vector4(-464, -416, 928, 832)
 shader_parameter/watercourse = true
+shader_parameter/fall_speed = 10.0
+shader_parameter/use_published_fall = false

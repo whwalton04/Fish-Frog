@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dvusbo3k8ca47"]
 
 [sub_resource type="Shader" id="Bands"]
 code = "shader_type spatial;
@@ -16,4 +16,7 @@ void fragment() {
 }"
 
 [resource]
+render_priority = 0
 shader = SubResource("Bands")
+shader_parameter/shade_brightness = 0.54
+shader_parameter/light_cutoff = 0.25

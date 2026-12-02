@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cvgbicnh4ymmd"]
 
 [sub_resource type="Shader" id="Ocean"]
 code = "shader_type spatial;
@@ -22,4 +22,7 @@ void fragment() {
 }"
 
 [resource]
+render_priority = 0
 shader = SubResource("Ocean")
+shader_parameter/shade_brightness = 0.54
+shader_parameter/light_cutoff = 0.25
