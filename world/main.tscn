@@ -286,20 +286,12 @@ sun = NodePath("../Sun")
 transform = Transform3D(0.62581784, 0.7799693, 0, -0.7799693, 0.62581784, 0, 0, 0, 1, 14.483256, 1.8495321, 0)
 
 [node name="Crab2" parent="Player" unique_id=1791010595 instance=ExtResource("1_crab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586971, 1.2203074, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586981, 1.2203112, 0.8470138)
 
 [node name="StiltCrab" parent="Player" unique_id=95665944 instance=ExtResource("8_stilt_crab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586971, 1.2203074, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586971, 1.2203093, 1.4232944)
 stilt_length = 3.0
 stilt_time = 1.0
-
-[node name="BarnacleCrab" parent="Player" unique_id=1003588908 instance=ExtResource("9_barnacle_crab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586971, 1.2203074, 1.5)
-adhesion = 6.0
-climb_speed = 0.25
-carry_slowdown = 0.15
-min_grip_feet = 2
-let_go_time = 0.6
 
 [node name="BarnacleCrab2" parent="Player" unique_id=1447203915 instance=ExtResource("9_barnacle_crab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1586971, 1.2203074, 2.5)
@@ -321,7 +313,7 @@ min_throw_radius = 0.6
 max_throw_radius = 3.0
 throw_height = 0.3
 
-[node name="Bird" parent="Player" instance=ExtResource("25_bird")]
+[node name="Bird" parent="Player" unique_id=283470476 instance=ExtResource("25_bird")]
 transform = Transform3D(0.62581784, -0.7799693, 0, 0.7799693, 0.62581784, 0, 0, 0, 1, 1.1586971, 1.2203074, -0.1)
 
 [node name="Block" parent="." unique_id=11021760 instance=ExtResource("11_block")]
