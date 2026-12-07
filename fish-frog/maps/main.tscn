@@ -26,6 +26,8 @@
 [ext_resource type="Texture2D" uid="uid://b1lungvt42xkr" path="res://art/terrain/stone_rose_albedo.png" id="tex_stone_rose_albedo"]
 [ext_resource type="Texture2D" uid="uid://bpo88ce8iaq8w" path="res://art/terrain/stone_rose_normal.png" id="tex_stone_rose_normal"]
 
+[ext_resource type="PackedScene" path="res://maps/frog/hope/level.tscn" id="frog_wetland"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
 shader_parameter/top_color = Color(0.03, 0.13, 0.4, 1)
@@ -241,3 +243,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.892, 3)
 
 [node name="twin-peaks-mountain" parent="." unique_id=1372100757 instance=ExtResource("26_uf7sd")]
 transform = Transform3D(0.9893166, 0, 0.14578323, 0, 1, 0, -0.14578323, 0, 0.9893166, 2.9745126, -4.5691566, -20.37245)
+
+[node name="FrogWetland" parent="." instance=ExtResource("frog_wetland")]

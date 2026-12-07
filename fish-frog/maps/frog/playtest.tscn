@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bg11mxoqq8xaf"]
+
+[ext_resource type="PackedScene" uid="uid://fkfkcj78lncp" path="res://maps/main.tscn" id="main"]
+[ext_resource type="Script" uid="uid://b3m2yad6falto" path="res://maps/frog/playtest.gd" id="script"]
+
+[node name="FrogPlaytest" type="Node3D" unique_id=1463502112]
+script = ExtResource("script")
+
+[node name="Main" parent="." unique_id=129113509 instance=ExtResource("main")]
