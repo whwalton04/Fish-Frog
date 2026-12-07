@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/checklist.gd" id="1_checklist"]
+
+[node name="Checklist" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_checklist")
