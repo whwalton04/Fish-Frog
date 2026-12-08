@@ -1,0 +1,692 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/fish_chapter/environments/pond_palette.gd" id="palette"]
+[ext_resource type="Shader" path="res://maps/fish_chapter/environments/tidal_sand.gdshader" id="sand"]
+[ext_resource type="Material" path="res://maps/island_water.tres" id="water"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_thicket.glb" id="kelp_thicket"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_thicket_fan.glb" id="kelp_thicket_fan"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_thicket_leaning.glb" id="kelp_thicket_leaning"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_thicket_tuft.glb" id="kelp_thicket_tuft"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_tower.glb" id="kelp_tower"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_tower_forked.glb" id="kelp_tower_forked"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_tower_ribbon.glb" id="kelp_tower_ribbon"]
+[ext_resource type="PackedScene" path="res://art/seabed/kelp_tower_swept.glb" id="kelp_tower_swept"]
+[ext_resource type="PackedScene" path="res://art/seabed/scallop_valve.glb" id="scallop_valve"]
+[ext_resource type="PackedScene" path="res://art/seabed/scallop_valve_broad.glb" id="scallop_valve_broad"]
+[ext_resource type="PackedScene" path="res://art/seabed/scallop_valve_cupped.glb" id="scallop_valve_cupped"]
+[ext_resource type="PackedScene" path="res://art/seabed/sea_star.glb" id="sea_star"]
+[ext_resource type="PackedScene" path="res://art/seabed/sea_star_stubby.glb" id="sea_star_stubby"]
+[ext_resource type="PackedScene" path="res://art/seabed/sea_star_swept.glb" id="sea_star_swept"]
+[ext_resource type="PackedScene" path="res://art/fish/shallow_shelf.glb" id="shallow_shelf"]
+[ext_resource type="PackedScene" path="res://art/seabed/split_boulder.glb" id="split_boulder"]
+[ext_resource type="PackedScene" path="res://art/seabed/split_boulder_low.glb" id="split_boulder_low"]
+[ext_resource type="PackedScene" path="res://art/seabed/split_boulder_shards.glb" id="split_boulder_shards"]
+[ext_resource type="PackedScene" path="res://art/seabed/split_boulder_twins.glb" id="split_boulder_twins"]
+[ext_resource type="PackedScene" path="res://art/seabed/strata_ledge.glb" id="strata_ledge"]
+[ext_resource type="PackedScene" path="res://art/seabed/strata_ledge_overhang.glb" id="strata_ledge_overhang"]
+[ext_resource type="PackedScene" path="res://art/seabed/strata_ledge_stack.glb" id="strata_ledge_stack"]
+[ext_resource type="PackedScene" path="res://art/seabed/strata_ledge_steps.glb" id="strata_ledge_steps"]
+
+[sub_resource type="ShaderMaterial" id="Sand"]
+shader = ExtResource("sand")
+
+[sub_resource type="PlaneMesh" id="Bed"]
+size = Vector2(180, 180)
+material = SubResource("Sand")
+
+[sub_resource type="PlaneMesh" id="Surface"]
+size = Vector2(180, 180)
+material = ExtResource("water")
+
+[sub_resource type="BoxShape3D" id="BoundFloor"]
+size = Vector3(80, 1, 100)
+
+[sub_resource type="BoxShape3D" id="BoundSurface"]
+size = Vector3(80, 1, 100)
+
+[sub_resource type="BoxShape3D" id="BoundLeft"]
+size = Vector3(1, 12, 90)
+
+[sub_resource type="BoxShape3D" id="BoundRight"]
+size = Vector3(1, 12, 90)
+
+[sub_resource type="BoxShape3D" id="BoundRear"]
+size = Vector3(80, 12, 1)
+
+[sub_resource type="BoxShape3D" id="BoundFar"]
+size = Vector3(80, 12, 1)
+
+[node name="NurseryPool" type="Node3D"]
+script = ExtResource("palette")
+
+[node name="Sand" type="MeshInstance3D" parent="."]
+position = Vector3(0, -3, -12)
+mesh = SubResource("Bed")
+
+[node name="TidalSurface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6, -12)
+mesh = SubResource("Surface")
+
+[node name="SwimVolume" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Floor" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(0, -3.5, -12)
+shape = SubResource("BoundFloor")
+
+[node name="Surface" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(0, 6.5, -12)
+shape = SubResource("BoundSurface")
+
+[node name="Left" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(-17, 1, -12)
+shape = SubResource("BoundLeft")
+
+[node name="Right" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(17, 1, -12)
+shape = SubResource("BoundRight")
+
+[node name="Rear" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(0, 1, 12)
+shape = SubResource("BoundRear")
+
+[node name="Far" type="CollisionShape3D" parent="SwimVolume"]
+position = Vector3(0, 1, -38)
+shape = SubResource("BoundFar")
+
+[node name="strata_ledge_steps_1" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(-16.317, -3.150, 9.000)
+rotation = Vector3(0, 0.591, 0)
+scale = Vector3(4.813, 4.813, 4.813)
+
+[node name="kelp_tower_swept_2" parent="." instance=ExtResource("kelp_tower_swept")]
+position = Vector3(-9.832, -3.000, 8.224)
+rotation = Vector3(0, 4.290, 0)
+scale = Vector3(1.157, 1.157, 1.157)
+
+[node name="split_boulder_low_3" parent="." instance=ExtResource("split_boulder_low")]
+position = Vector3(19.683, -3.150, 9.000)
+rotation = Vector3(0, 2.035, 0)
+scale = Vector3(4.985, 4.985, 4.985)
+
+[node name="kelp_thicket_fan_4" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(12.070, -3.000, 9.375)
+rotation = Vector3(0, 2.735, 0)
+scale = Vector3(1.000, 1.000, 1.000)
+
+[node name="scallop_valve_5" parent="." instance=ExtResource("scallop_valve")]
+position = Vector3(0.000, -2.980, 9.000)
+rotation = Vector3(0, 0.251, 0)
+scale = Vector3(0.879, 0.879, 0.879)
+
+[node name="split_boulder_shards_6" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-17.603, -3.150, 5.000)
+rotation = Vector3(0, 2.405, 0)
+scale = Vector3(4.763, 4.763, 4.763)
+
+[node name="kelp_thicket_7" parent="." instance=ExtResource("kelp_thicket")]
+position = Vector3(-13.451, -3.000, 5.480)
+rotation = Vector3(0, 0.826, 0)
+scale = Vector3(1.061, 1.061, 1.061)
+
+[node name="strata_ledge_8" parent="." instance=ExtResource("strata_ledge")]
+position = Vector3(19.948, -3.150, 5.000)
+rotation = Vector3(0, 1.587, 0)
+scale = Vector3(4.764, 4.764, 4.764)
+
+[node name="kelp_thicket_leaning_9" parent="." instance=ExtResource("kelp_thicket_leaning")]
+position = Vector3(13.038, -3.000, 5.562)
+rotation = Vector3(0, 3.159, 0)
+scale = Vector3(1.176, 1.176, 1.176)
+
+[node name="scallop_valve_broad_10" parent="." instance=ExtResource("scallop_valve_broad")]
+position = Vector3(3.221, -2.980, 5.000)
+rotation = Vector3(0, 2.572, 0)
+scale = Vector3(1.239, 1.239, 1.239)
+
+[node name="strata_ledge_overhang_11" parent="." instance=ExtResource("strata_ledge_overhang")]
+position = Vector3(-19.129, -3.150, 1.000)
+rotation = Vector3(0, 1.575, 0)
+scale = Vector3(4.485, 4.485, 4.485)
+
+[node name="kelp_thicket_fan_12" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(-11.940, -3.000, 1.948)
+rotation = Vector3(0, 3.575, 0)
+scale = Vector3(1.236, 1.236, 1.236)
+
+[node name="strata_ledge_steps_13" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(19.031, -3.150, 1.000)
+rotation = Vector3(0, 0.699, 0)
+scale = Vector3(4.278, 4.278, 4.278)
+
+[node name="kelp_thicket_tuft_14" parent="." instance=ExtResource("kelp_thicket_tuft")]
+position = Vector3(12.919, -3.000, 0.821)
+rotation = Vector3(0, 4.309, 0)
+scale = Vector3(0.934, 0.934, 0.934)
+
+[node name="scallop_valve_cupped_15" parent="." instance=ExtResource("scallop_valve_cupped")]
+position = Vector3(4.927, -2.980, 1.000)
+rotation = Vector3(0, 4.188, 0)
+scale = Vector3(1.063, 1.063, 1.063)
+
+[node name="split_boulder_16" parent="." instance=ExtResource("split_boulder")]
+position = Vector3(-19.971, -3.150, -3.000)
+rotation = Vector3(0, 2.261, 0)
+scale = Vector3(3.533, 3.533, 3.533)
+
+[node name="kelp_thicket_leaning_17" parent="." instance=ExtResource("kelp_thicket_leaning")]
+position = Vector3(-13.400, -3.000, -2.773)
+rotation = Vector3(0, 2.863, 0)
+scale = Vector3(1.211, 1.211, 1.211)
+
+[node name="split_boulder_shards_18" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(17.489, -3.150, -3.000)
+rotation = Vector3(0, 1.335, 0)
+scale = Vector3(4.495, 4.495, 4.495)
+
+[node name="kelp_tower_19" parent="." instance=ExtResource("kelp_tower")]
+position = Vector3(10.670, -3.000, -2.134)
+rotation = Vector3(0, 4.626, 0)
+scale = Vector3(1.097, 1.097, 1.097)
+
+[node name="sea_star_20" parent="." instance=ExtResource("sea_star")]
+position = Vector3(4.316, -2.980, -3.000)
+rotation = Vector3(0, 1.543, 0)
+scale = Vector3(0.983, 0.983, 0.983)
+
+[node name="split_boulder_twins_21" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-19.617, -3.150, -7.000)
+rotation = Vector3(0, 1.777, 0)
+scale = Vector3(4.171, 4.171, 4.171)
+
+[node name="kelp_thicket_tuft_22" parent="." instance=ExtResource("kelp_thicket_tuft")]
+position = Vector3(-9.597, -3.000, -7.839)
+rotation = Vector3(0, 0.129, 0)
+scale = Vector3(1.070, 1.070, 1.070)
+
+[node name="strata_ledge_overhang_23" parent="." instance=ExtResource("strata_ledge_overhang")]
+position = Vector3(16.257, -3.150, -7.000)
+rotation = Vector3(0, 2.849, 0)
+scale = Vector3(3.444, 3.444, 3.444)
+
+[node name="kelp_tower_forked_24" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(13.414, -3.000, -6.199)
+rotation = Vector3(0, 4.862, 0)
+scale = Vector3(0.888, 0.888, 0.888)
+
+[node name="sea_star_stubby_25" parent="." instance=ExtResource("sea_star_stubby")]
+position = Vector3(1.675, -2.980, -7.000)
+rotation = Vector3(0, 4.854, 0)
+scale = Vector3(1.007, 1.007, 1.007)
+
+[node name="strata_ledge_stack_26" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-18.282, -3.150, -11.000)
+rotation = Vector3(0, 2.840, 0)
+scale = Vector3(3.732, 3.732, 3.732)
+
+[node name="kelp_tower_27" parent="." instance=ExtResource("kelp_tower")]
+position = Vector3(-10.076, -3.000, -11.876)
+rotation = Vector3(0, 3.024, 0)
+scale = Vector3(0.832, 0.832, 0.832)
+
+[node name="split_boulder_28" parent="." instance=ExtResource("split_boulder")]
+position = Vector3(16.082, -3.150, -11.000)
+rotation = Vector3(0, 1.998, 0)
+scale = Vector3(3.325, 3.325, 3.325)
+
+[node name="kelp_tower_ribbon_29" parent="." instance=ExtResource("kelp_tower_ribbon")]
+position = Vector3(12.834, -3.000, -10.386)
+rotation = Vector3(0, 3.416, 0)
+scale = Vector3(1.205, 1.205, 1.205)
+
+[node name="sea_star_swept_30" parent="." instance=ExtResource("sea_star_swept")]
+position = Vector3(-1.754, -2.980, -11.000)
+rotation = Vector3(0, 3.179, 0)
+scale = Vector3(1.080, 1.080, 1.080)
+
+[node name="split_boulder_low_31" parent="." instance=ExtResource("split_boulder_low")]
+position = Vector3(-16.776, -3.150, -15.000)
+rotation = Vector3(0, 1.622, 0)
+scale = Vector3(3.680, 3.680, 3.680)
+
+[node name="kelp_tower_forked_32" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(-11.873, -3.000, -15.003)
+rotation = Vector3(0, 3.933, 0)
+scale = Vector3(1.239, 1.239, 1.239)
+
+[node name="split_boulder_twins_33" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(17.071, -3.150, -15.000)
+rotation = Vector3(0, 2.680, 0)
+scale = Vector3(3.753, 3.753, 3.753)
+
+[node name="kelp_tower_swept_34" parent="." instance=ExtResource("kelp_tower_swept")]
+position = Vector3(10.769, -3.000, -14.978)
+rotation = Vector3(0, 3.401, 0)
+scale = Vector3(0.781, 0.781, 0.781)
+
+[node name="scallop_valve_35" parent="." instance=ExtResource("scallop_valve")]
+position = Vector3(-4.358, -2.980, -15.000)
+rotation = Vector3(0, 0.929, 0)
+scale = Vector3(0.833, 0.833, 0.833)
+
+[node name="strata_ledge_36" parent="." instance=ExtResource("strata_ledge")]
+position = Vector3(-16.013, -3.150, -19.000)
+rotation = Vector3(0, 2.762, 0)
+scale = Vector3(4.771, 4.771, 4.771)
+
+[node name="kelp_tower_ribbon_37" parent="." instance=ExtResource("kelp_tower_ribbon")]
+position = Vector3(-11.578, -3.000, -18.403)
+rotation = Vector3(0, 0.173, 0)
+scale = Vector3(1.005, 1.005, 1.005)
+
+[node name="strata_ledge_stack_38" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(18.623, -3.150, -19.000)
+rotation = Vector3(0, 1.831, 0)
+scale = Vector3(3.455, 3.455, 3.455)
+
+[node name="kelp_thicket_39" parent="." instance=ExtResource("kelp_thicket")]
+position = Vector3(12.730, -3.000, -19.025)
+rotation = Vector3(0, 4.584, 0)
+scale = Vector3(1.263, 1.263, 1.263)
+
+[node name="scallop_valve_broad_40" parent="." instance=ExtResource("scallop_valve_broad")]
+position = Vector3(-4.912, -2.980, -19.000)
+rotation = Vector3(0, 0.540, 0)
+scale = Vector3(0.815, 0.815, 0.815)
+
+[node name="strata_ledge_steps_41" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(-16.454, -3.150, -23.000)
+rotation = Vector3(0, 2.827, 0)
+scale = Vector3(4.403, 4.403, 4.403)
+
+[node name="kelp_tower_swept_42" parent="." instance=ExtResource("kelp_tower_swept")]
+position = Vector3(-11.823, -3.000, -22.478)
+rotation = Vector3(0, 3.248, 0)
+scale = Vector3(1.071, 1.071, 1.071)
+
+[node name="split_boulder_low_43" parent="." instance=ExtResource("split_boulder_low")]
+position = Vector3(19.797, -3.150, -23.000)
+rotation = Vector3(0, 2.517, 0)
+scale = Vector3(3.343, 3.343, 3.343)
+
+[node name="kelp_thicket_fan_44" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(12.846, -3.000, -22.290)
+rotation = Vector3(0, 3.657, 0)
+scale = Vector3(1.281, 1.281, 1.281)
+
+[node name="scallop_valve_cupped_45" parent="." instance=ExtResource("scallop_valve_cupped")]
+position = Vector3(-3.156, -2.980, -23.000)
+rotation = Vector3(0, 3.464, 0)
+scale = Vector3(0.867, 0.867, 0.867)
+
+[node name="split_boulder_shards_46" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-17.834, -3.150, -27.000)
+rotation = Vector3(0, 2.221, 0)
+scale = Vector3(3.221, 3.221, 3.221)
+
+[node name="kelp_thicket_47" parent="." instance=ExtResource("kelp_thicket")]
+position = Vector3(-13.378, -3.000, -27.541)
+rotation = Vector3(0, 4.105, 0)
+scale = Vector3(0.788, 0.788, 0.788)
+
+[node name="strata_ledge_48" parent="." instance=ExtResource("strata_ledge")]
+position = Vector3(19.881, -3.150, -27.000)
+rotation = Vector3(0, 0.726, 0)
+scale = Vector3(4.833, 4.833, 4.833)
+
+[node name="kelp_thicket_leaning_49" parent="." instance=ExtResource("kelp_thicket_leaning")]
+position = Vector3(12.852, -3.000, -26.530)
+rotation = Vector3(0, 3.033, 0)
+scale = Vector3(0.769, 0.769, 0.769)
+
+[node name="sea_star_50" parent="." instance=ExtResource("sea_star")]
+position = Vector3(0.084, -2.980, -27.000)
+rotation = Vector3(0, 2.192, 0)
+scale = Vector3(1.336, 1.336, 1.336)
+
+[node name="strata_ledge_overhang_51" parent="." instance=ExtResource("strata_ledge_overhang")]
+position = Vector3(-19.314, -3.150, -31.000)
+rotation = Vector3(0, 0.034, 0)
+scale = Vector3(3.219, 3.219, 3.219)
+
+[node name="kelp_thicket_fan_52" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(-12.052, -3.000, -30.073)
+rotation = Vector3(0, 3.303, 0)
+scale = Vector3(0.831, 0.831, 0.831)
+
+[node name="strata_ledge_steps_53" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(18.824, -3.150, -31.000)
+rotation = Vector3(0, 1.406, 0)
+scale = Vector3(4.143, 4.143, 4.143)
+
+[node name="kelp_thicket_tuft_54" parent="." instance=ExtResource("kelp_thicket_tuft")]
+position = Vector3(12.109, -3.000, -31.179)
+rotation = Vector3(0, 2.266, 0)
+scale = Vector3(0.915, 0.915, 0.915)
+
+[node name="sea_star_stubby_55" parent="." instance=ExtResource("sea_star_stubby")]
+position = Vector3(3.285, -2.980, -31.000)
+rotation = Vector3(0, 3.651, 0)
+scale = Vector3(1.210, 1.210, 1.210)
+
+[node name="split_boulder_56" parent="." instance=ExtResource("split_boulder")]
+position = Vector3(-19.997, -3.150, -35.000)
+rotation = Vector3(0, 1.040, 0)
+scale = Vector3(3.717, 3.717, 3.717)
+
+[node name="kelp_thicket_leaning_57" parent="." instance=ExtResource("kelp_thicket_leaning")]
+position = Vector3(-9.700, -3.000, -34.315)
+rotation = Vector3(0, 0.699, 0)
+scale = Vector3(0.977, 0.977, 0.977)
+
+[node name="split_boulder_shards_58" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(17.267, -3.150, -35.000)
+rotation = Vector3(0, 1.850, 0)
+scale = Vector3(4.887, 4.887, 4.887)
+
+[node name="kelp_tower_59" parent="." instance=ExtResource("kelp_tower")]
+position = Vector3(12.850, -3.000, -35.186)
+rotation = Vector3(0, 1.139, 0)
+scale = Vector3(0.855, 0.855, 0.855)
+
+[node name="sea_star_swept_60" parent="." instance=ExtResource("sea_star_swept")]
+position = Vector3(4.941, -2.980, -35.000)
+rotation = Vector3(0, 5.728, 0)
+scale = Vector3(1.152, 1.152, 1.152)
+
+[node name="split_boulder_61" parent="." instance=ExtResource("split_boulder")]
+position = Vector3(-15.000, -3.000, -40.000)
+rotation = Vector3(0, 0.882, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="split_boulder_low_62" parent="." instance=ExtResource("split_boulder_low")]
+position = Vector3(-10.000, -3.000, -40.000)
+rotation = Vector3(0, 1.460, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="split_boulder_shards_63" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-5.000, -3.000, -40.000)
+rotation = Vector3(0, 1.454, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="split_boulder_twins_64" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(0.000, -3.000, -40.000)
+rotation = Vector3(0, 1.811, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="strata_ledge_65" parent="." instance=ExtResource("strata_ledge")]
+position = Vector3(5.000, -3.000, -40.000)
+rotation = Vector3(0, 2.447, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="strata_ledge_overhang_66" parent="." instance=ExtResource("strata_ledge_overhang")]
+position = Vector3(10.000, -3.000, -40.000)
+rotation = Vector3(0, 1.890, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="strata_ledge_stack_67" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(15.000, -3.000, -40.000)
+rotation = Vector3(0, 0.025, 0)
+scale = Vector3(5.000, 5.000, 5.000)
+
+[node name="shallow_shelf_68" parent="." instance=ExtResource("shallow_shelf")]
+position = Vector3(0.000, 0.000, -64.000)
+rotation = Vector3(0, 0.000, 0)
+scale = Vector3(0.400, 0.400, 0.400)
+
+[node name="Sunwell0" type="OmniLight3D" parent="."]
+position = Vector3(4, 3.6, -8)
+light_color = Color(0.68, 0.94, 0.82, 1)
+light_energy = 2.1
+omni_range = 14.0
+
+[node name="Sunwell1" type="OmniLight3D" parent="."]
+position = Vector3(-2, 3.6, -24)
+light_color = Color(0.68, 0.94, 0.82, 1)
+light_energy = 2.1
+omni_range = 14.0
+
+[node name="strata_ledge_steps_Nursery0" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(-7, -3, -12)
+scale = Vector3(1.7, 1.7, 1.7)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="split_boulder_twins_Nursery1" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(8, -3, -19)
+scale = Vector3(1.9, 1.9, 1.9)
+rotation = Vector3(0, 0.4, 0)
+
+[node name="kelp_tower_ribbon_Nursery2" parent="." instance=ExtResource("kelp_tower_ribbon")]
+position = Vector3(-8, -3, -12)
+scale = Vector3(1.3, 1.3, 1.3)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="kelp_thicket_fan_Nursery3" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(7, -3, -19)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0, 2.4, 0)
+
+[node name="strata_ledge_overhang_Nursery4" parent="." instance=ExtResource("strata_ledge_overhang")]
+position = Vector3(-5, -3, -30)
+scale = Vector3(2.1, 2.1, 2.1)
+rotation = Vector3(0, 0.3, 0)
+
+[node name="kelp_tower_forked_Nursery5" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(-6, -3, -31)
+scale = Vector3(1.1, 1.1, 1.1)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="sea_star_swept_Nursery6" parent="." instance=ExtResource("sea_star_swept")]
+position = Vector3(-5, -3, -28)
+scale = Vector3(1.4, 1.4, 1.4)
+rotation = Vector3(0, 1.2, 0)
+
+[node name="split_boulder_shards_Cliff0" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-20.00, -4, 12)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="strata_ledge_stack_Cliff1" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(20.00, -4, 12)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="split_boulder_twins_Cliff2" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-18.00, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="split_boulder_shards_Cliff3" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-18.00, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="strata_ledge_stack_Cliff4" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-20.00, -4, 5)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="split_boulder_twins_Cliff5" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(20.00, -4, 5)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="split_boulder_shards_Cliff6" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-12.86, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="strata_ledge_stack_Cliff7" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-12.86, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="split_boulder_twins_Cliff8" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-20.00, -4, -2)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(3.25, 9, 2.5)
+
+[node name="split_boulder_shards_Cliff9" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(20.00, -4, -2)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="strata_ledge_stack_Cliff10" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-7.71, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="split_boulder_twins_Cliff11" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-7.71, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="split_boulder_shards_Cliff12" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-20.00, -4, -9)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="strata_ledge_stack_Cliff13" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(20.00, -4, -9)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="split_boulder_twins_Cliff14" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-2.57, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="split_boulder_shards_Cliff15" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-2.57, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="strata_ledge_stack_Cliff16" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-20.00, -4, -16)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="split_boulder_twins_Cliff17" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(20.00, -4, -16)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(3.25, 10, 2.5)
+
+[node name="split_boulder_shards_Cliff18" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(2.57, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="strata_ledge_stack_Cliff19" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(2.57, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="split_boulder_twins_Cliff20" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(-20.00, -4, -23)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="split_boulder_shards_Cliff21" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(20.00, -4, -23)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="strata_ledge_stack_Cliff22" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(7.71, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="split_boulder_twins_Cliff23" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(7.71, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="split_boulder_shards_Cliff24" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(-20.00, -4, -30)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="strata_ledge_stack_Cliff25" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(20.00, -4, -30)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="split_boulder_twins_Cliff26" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(12.86, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(3.25, 11, 2.5)
+
+[node name="split_boulder_shards_Cliff27" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(12.86, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="strata_ledge_stack_Cliff28" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(-20.00, -4, -37)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 9, 2.5)
+
+[node name="split_boulder_twins_Cliff29" parent="." instance=ExtResource("split_boulder_twins")]
+position = Vector3(20.00, -4, -37)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(4.1, 10, 2.5)
+
+[node name="split_boulder_shards_Cliff30" parent="." instance=ExtResource("split_boulder_shards")]
+position = Vector3(18.00, -4, 15)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 11, 2.5)
+
+[node name="strata_ledge_stack_Cliff31" parent="." instance=ExtResource("strata_ledge_stack")]
+position = Vector3(18.00, -4, -41)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(4.1, 12, 2.5)
+
+[node name="kelp_thicket_tuft_Cover0" parent="." instance=ExtResource("kelp_thicket_tuft")]
+position = Vector3(-7.85, -3, -7.55)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="scallop_valve_cupped_Cover1" parent="." instance=ExtResource("scallop_valve_cupped")]
+position = Vector3(-8.6, -3, -8.9)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="kelp_thicket_leaning_Cover2" parent="." instance=ExtResource("kelp_thicket_leaning")]
+position = Vector3(9, -3, -12.5)
+rotation = Vector3(0, 2.0, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="strata_ledge_steps_Cover3" parent="." instance=ExtResource("strata_ledge_steps")]
+position = Vector3(-10.9, -3, -22.9)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="kelp_thicket_fan_Cover4" parent="." instance=ExtResource("kelp_thicket_fan")]
+position = Vector3(-9, -3, -20.9)
+rotation = Vector3(0, 1.4, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="scallop_valve_broad_Cover5" parent="." instance=ExtResource("scallop_valve_broad")]
+position = Vector3(6.4, -3, -20.6)
+rotation = Vector3(0, 0.7, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="kelp_thicket_tuft_Cover6" parent="." instance=ExtResource("kelp_thicket_tuft")]
+position = Vector3(-3.05, -3, -25.9)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(0.68, 0.68, 0.68)
+
+[node name="kelp_tower_forked_Fissure8" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(-24.0, -3, -2.0)
+rotation = Vector3(0, 1.36, 0)
+scale = Vector3(1.5, 1.9, 1.5)
+
+[node name="kelp_tower_forked_Fissure17" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(24.0, -3, -16.0)
+rotation = Vector3(0, 2.89, 0)
+scale = Vector3(1.5, 1.9, 1.5)
+
+[node name="kelp_tower_forked_Fissure26" parent="." instance=ExtResource("kelp_tower_forked")]
+position = Vector3(12.86, -3, 19.0)
+rotation = Vector3(0, 4.42, 0)
+scale = Vector3(1.5, 1.9, 1.5)

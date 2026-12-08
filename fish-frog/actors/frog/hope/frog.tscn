@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/frog/hope/controller.gd" id="1_controller"]
+[ext_resource type="PackedScene" path="res://art/frog/Frog_V02_Jump.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_frog"]
+radius = 0.16
+height = 0.265
+
+[node name="Frog" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.012
+safe_margin = 0.001
+platform_on_leave = 2
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1325, 0)
+shape = SubResource("CylinderShape3D_frog")
+
+[node name="Visual" type="Node3D" parent="."]
+
+scale = Vector3(0.1, 0.1, 0.1)
+
+[node name="FrogModel" parent="Visual" instance=ExtResource("2_model")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 0
+fov = 65.0
+size = 2.8
+near = 0.03
+far = 180.0

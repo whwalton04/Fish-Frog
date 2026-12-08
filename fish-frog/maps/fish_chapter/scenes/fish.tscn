@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://4twl244y7hsb"]
+
+[ext_resource type="Script" uid="uid://b6n7h8pkd82oh" path="res://maps/fish_chapter/scripts/fish.gd" id="1_8g0i4"]
+[ext_resource type="PackedScene" path="res://art/fish/clownfish_rigged.glb" id="1_n6yr6"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_jhcva"]
+radius = 0.6
+
+[node name="Fish" type="CharacterBody3D" unique_id=1220839886]
+script = ExtResource("1_8g0i4")
+
+[node name="VisualPivot" type="Node3D" parent="." unique_id=2133516661]
+
+[node name="fish" parent="VisualPivot" unique_id=1463982979 instance=ExtResource("1_n6yr6")]
+transform = Transform3D(-0.5, 0, -4.371139e-08, 0, 0.5, 0, 4.371139e-08, 0, -0.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=903561438]
+shape = SubResource("SphereShape3D_jhcva")
