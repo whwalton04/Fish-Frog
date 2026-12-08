@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://15twud3h0scy"]
+
+[ext_resource type="Script" uid="uid://dqklopac4le2o" path="res://maps/fish_chapter/scripts/main.gd" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://d23gg5iqbq4gl" path="res://maps/fish_chapter/scenes/levels/Level01.tscn" id="2_0wfyh"]
+
+[node name="Main" type="Node3D" unique_id=1323638715]
+script = ExtResource("1_o5qli")
+level_01_scene = ExtResource("2_0wfyh")
