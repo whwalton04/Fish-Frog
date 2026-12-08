@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://maps/twin_peaks_mountain_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
@@ -43,13 +43,13 @@ _subresources={
 "materials": {
 "Island Grass": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://maps/island_foundation_grass.tres",
-"use_external/path": "res://maps/island_foundation_grass.tres"
+"use_external/fallback_path": "res://maps/twin_peaks_mountain_grass.tres",
+"use_external/path": "res://maps/twin_peaks_mountain_grass.tres"
 },
 "Island Rock": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://maps/island_foundation_rock.tres",
-"use_external/path": "res://maps/island_foundation_rock.tres"
+"use_external/fallback_path": "res://maps/twin_peaks_mountain_stone.tres",
+"use_external/path": "res://maps/twin_peaks_mountain_stone.tres"
 },
 "Surface palette": {
 "use_external/enabled": true,

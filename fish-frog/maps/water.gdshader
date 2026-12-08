@@ -27,6 +27,13 @@ uniform float foam_scale = 1.5;
 uniform sampler2D shore_distance : filter_linear, repeat_disable;
 uniform vec4 shore_rect = vec4(0.0);
 uniform float rest_height = 0.0;
+// Holes cut in the water (WaterHole nodes), set by water.gd: hole_place is
+// each one's centre (xy) and X axis (zw) across the surface, hole_shape its
+// half size along its X and Z (m) and 1 for a circle or 0 for a box.
+const int MAX_HOLES = 32;
+uniform int hole_count = 0;
+uniform vec4 hole_place[MAX_HOLES];
+uniform vec4 hole_shape[MAX_HOLES];
 
 varying vec3 wave_normal;
 
@@ -55,6 +62,21 @@ float shore_reach(vec2 xz, float level) {
 	return mix(reach.r, reach.g, level);
 }
 
+bool in_hole(vec2 xz) {
+	for (int i = 0; i < MAX_HOLES; i++) {
+		if (i >= hole_count) {
+			break;
+		}
+		vec2 d = xz - hole_place[i].xy;
+		vec2 axis = hole_place[i].zw;
+		vec2 local = vec2(dot(d, axis), dot(d, vec2(-axis.y, axis.x))) / hole_shape[i].xy;
+		if (hole_shape[i].z > 0.5 ? dot(local, local) <= 1.0 : max(abs(local.x), abs(local.y)) <= 1.0) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void vertex() {
 	vec3 world =(MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float along = wavelength > 0.0 ? dot(direction, world.xz) / wavelength : 0.0;
@@ -78,6 +100,9 @@ void fragment() {
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	float ground_y = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).y;
 	vec3 surface = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (in_hole(surface.xz)) {
+		discard;
+	}
 	float depth = surface.y - ground_y;
 	float deep = smoothstep(0.0, deep_depth, depth);
 	vec4 water = mix(shallow_color, deep_color, deep);

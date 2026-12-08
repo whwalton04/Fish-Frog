@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://dp2x62d04k4vt" path="res://assets/materials/terrain_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://cakeenr7ljw7i" path="res://art/terrain/stone_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" uid="uid://c56lhdeodaovc" path="res://art/terrain/stone_normal.png" id="3_normal"]
+
+[resource]
+resource_name = "Rock stone"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_height = ExtResource("2_albedo")
+shader_parameter/normal_roughness = ExtResource("3_normal")
+shader_parameter/uv_scale = 0.25
+shader_parameter/projection_threshold = 0.7

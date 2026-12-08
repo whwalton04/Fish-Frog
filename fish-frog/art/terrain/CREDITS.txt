@@ -25,5 +25,11 @@ Slots in main.tscn (the index is what the terrain's control map stores):
   5 Snow        spire tops
   6 Stone Dark  darker granite (not painted yet)
 
+Not a terrain slot:
+  stone_grey    the Stone pattern (same seed) in charcoal grey, on the twin
+                peaks mountain through maps/twin_peaks_mountain_stone.tres.
+                The mountain's snow, grass and foliage use the snow and grass
+                textures above (assets/materials/terrain_surface.gdshader).
+
 main_*.png and source/*.png are the previous photo-scanned set (Poly Haven /
 ambientCG, CC0) and are no longer used by main.tscn.

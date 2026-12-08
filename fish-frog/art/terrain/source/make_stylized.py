@@ -1,7 +1,8 @@
 """Generate the stylized Terrain3D texture set (everything except sand).
 
-Run from anywhere:  python3 make_stylized.py <output dir>
-(defaults to the art/terrain folder this script lives under).
+Run from anywhere:  python3 make_stylized.py [<output dir> [<name> ...]]
+(the output dir defaults to the art/terrain folder this script lives under;
+name a few textures, e.g. stone_grey, to write only those).
 
 Every texture is 1024x1024 RGBA, tileable, packed the way Terrain3D wants:
   <name>_albedo.png  RGB = colour,                A = height (used for blending)
@@ -127,15 +128,23 @@ def granite(name, light, mid, dark, seed, streakiness=1.0, roughness=0.85):
     save(name, rgb, np.clip(h, 0.0, 1.0), normal_from(h, 5.0), roughness)
 
 
+# Reference: island.jpeg. Colours are albedo. main.tscn is lit mostly by a
+# cool blue ambient (0.61, 0.76, 0.95) that lifts blue roughly 2.7x and red
+# only ~1.3x, so these are back-calculated to look right in that light:
+# they read orange/saturated here but render as light brown granite and
+# lime-green grass in game.
+TEXTURES = {
+    "grass": lambda: flat("grass", (122, 142, 22), seed=11),
+    "dirt": lambda: flat("dirt", (84, 54, 32), seed=21),
+    "snow": lambda: flat("snow", (238, 238, 236), seed=31, variation=0.015, height=(0.15, 0.85)),
+    "stone": lambda: granite("stone", light=(184, 132, 84), mid=(162, 110, 69), dark=(114, 74, 48), seed=41),
+    "stone_rose": lambda: granite("stone_rose", light=(186, 124, 92), mid=(172, 112, 81), dark=(112, 68, 50), seed=51),
+    "stone_dark": lambda: granite("stone_dark", light=(145, 97, 65), mid=(123, 80, 54), dark=(87, 56, 36), seed=61, streakiness=0.8),
+    # The stone's own pattern (same seed) in grey, for the twin peaks mountain
+    # (maps/twin_peaks_mountain_stone.tres). Warm here so it renders neutral grey.
+    "stone_grey": lambda: granite("stone_grey", light=(88, 74, 61), mid=(71, 59, 49), dark=(46, 39, 32), seed=41),
+}
+
 if __name__ == "__main__":
-    # Reference: island.jpeg. Colours are albedo. main.tscn is lit mostly by a
-    # cool blue ambient (0.61, 0.76, 0.95) that lifts blue roughly 2.7x and red
-    # only ~1.3x, so these are back-calculated to look right in that light:
-    # they read orange/saturated here but render as light brown granite and
-    # lime-green grass in game.
-    flat("grass", (122, 142, 22), seed=11)
-    flat("dirt", (84, 54, 32), seed=21)
-    flat("snow", (238, 238, 236), seed=31, variation=0.015, height=(0.15, 0.85))
-    granite("stone", light=(184, 132, 84), mid=(162, 110, 69), dark=(114, 74, 48), seed=41)
-    granite("stone_rose", light=(186, 124, 92), mid=(172, 112, 81), dark=(112, 68, 50), seed=51)
-    granite("stone_dark", light=(145, 97, 65), mid=(123, 80, 54), dark=(87, 56, 36), seed=61, streakiness=0.8)
+    for name in sys.argv[2:] or TEXTURES:
+        TEXTURES[name]()

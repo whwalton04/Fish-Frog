@@ -30,7 +30,7 @@ project/assembly_name="Maybe"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/barnacle_brush/plugin.cfg", "res://addons/ice_brush/plugin.cfg", "res://addons/terrain_3d/plugin.cfg", "res://addons/terrain_reset/plugin.cfg")
+enabled=PackedStringArray("res://addons/barnacle_brush/plugin.cfg", "res://addons/ice_brush/plugin.cfg", "res://addons/terrain_3d/plugin.cfg", "res://addons/terrain_reset/plugin.cfg", "res://addons/water_hole_brush/plugin.cfg")
 
 [input]
 

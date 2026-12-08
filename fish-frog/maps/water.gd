@@ -75,6 +75,7 @@ const DEPTH := 200.0  # how far below the surface bodies are still floated
 const CELL_GROWTH := 1.2  # each cell past detail_radius is this much wider
 const BAKE_DELAY := 0.5  # s after the terrain's last edit to rebake the shore
 const FAR := 1e20  # squared distance standing for no shore at all
+const MAX_HOLES := 32  # WaterHoles the shader cuts at once; as MAX_HOLES there
 const TERRAIN_SIGNALS: Array[StringName] = [&"maps_edited", &"height_maps_changed", &"region_map_changed"]
 
 var _time := 0.0
@@ -431,6 +432,48 @@ func _process(_delta: float) -> void:
 	_material.set_shader_parameter("direction", _direction())
 	_material.set_shader_parameter("wave_time", _time)
 	_material.set_shader_parameter("rest_height", global_position.y)
+	_update_holes()
+
+
+## Hands the scene's WaterHoles to the shader, the nearest the camera first
+## if there are more than it takes.
+func _update_holes() -> void:
+	var holes := holes()
+	if holes.size() > MAX_HOLES:
+		var from := _mesh.global_position
+		holes.sort_custom(func(a: WaterHole, b: WaterHole) -> bool:
+			return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
+		holes.resize(MAX_HOLES)
+	var places := PackedVector4Array()
+	var shapes := PackedVector4Array()
+	places.resize(MAX_HOLES)
+	shapes.resize(MAX_HOLES)
+	for i in holes.size():
+		places[i] = holes[i].shader_place()
+		shapes[i] = holes[i].shader_shape()
+	_material.set_shader_parameter("hole_count", holes.size())
+	_material.set_shader_parameter("hole_place", places)
+	_material.set_shader_parameter("hole_shape", shapes)
+
+
+## The WaterHoles in this water's scene.
+func holes() -> Array[WaterHole]:
+	var found: Array[WaterHole] = []
+	if not is_inside_tree():
+		return found
+	for node in get_tree().get_nodes_in_group(WaterHole.GROUP):
+		if node is WaterHole and node.is_inside_tree():
+			found.append(node)
+	return found
+
+
+## Whether a point is over or under one of the scene's WaterHoles, where
+## there's no water.
+func in_hole(pos: Vector3) -> bool:
+	for hole in holes():
+		if hole.contains(pos):
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -439,12 +482,13 @@ func _physics_process(delta: float) -> void:
 		_rebuild()
 	if Engine.is_editor_hint():
 		return
+	var holes := holes()
 	for body in _area.get_overlapping_bodies():
 		if body is RigidBody3D and not body.freeze:
-			_float(body)
+			_float(body, holes)
 
 
-func _float(body: RigidBody3D) -> void:
+func _float(body: RigidBody3D, holes: Array[WaterHole]) -> void:
 	var box: AABB = _bounds.get(body, AABB())
 	if not _bounds.has(body):
 		box = _local_bounds(body)
@@ -462,6 +506,8 @@ func _float(body: RigidBody3D) -> void:
 		# centre, so a body resting just clear of the surface, such as on a
 		# floe, isn't touched.
 		var corner := xform * box.get_endpoint(i)
+		if holes.any(func(hole: WaterHole) -> bool: return hole.contains(corner)):
+			continue
 		var level := height_at(corner)
 		var low := minf(corner.y, center.y)
 		var high := maxf(corner.y, center.y)

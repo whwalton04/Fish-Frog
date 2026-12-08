@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://b0qifxd3qdi3" path="res://assets/materials/two_tone.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "Kelp"
+shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(0.255, 0.518, 0.424, 1)
