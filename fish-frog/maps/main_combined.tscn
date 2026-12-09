@@ -1,4 +1,4 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://cv3te8u74um0u"]
 
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
 [ext_resource type="Texture2D" uid="uid://cyvkjvxhfv7rv" path="res://art/terrain/sand_albedo.png" id="3_sand"]
@@ -16,6 +16,8 @@
 [ext_resource type="Shader" uid="uid://cpw5had55gloc" path="res://maps/published_waterfall.gdshader" id="28_fall_shader"]
 [ext_resource type="Script" uid="uid://cbh6b7gavwf47" path="res://maps/water_hole.gd" id="56_mngc8"]
 [ext_resource type="PackedScene" path="res://props/barnacle_patch.tscn" id="57_cjgti"]
+[ext_resource type="PackedScene" path="res://maps/fish_chapter/inlet.tscn" id="fish_inlet"]
+[ext_resource type="PackedScene" path="res://maps/frog/hope/level.tscn" id="frog_wetland"]
 [ext_resource type="Script" uid="uid://bfqw5y5eu0sw1" path="res://maps/terrain_instance_collision.gd" id="inst_collision"]
 [ext_resource type="PackedScene" uid="uid://d3pviiy5pfx" path="res://art/seabed/kelp_thicket.glb" id="inst_kelp_thicket"]
 [ext_resource type="PackedScene" uid="uid://c6st018cv3igb" path="res://art/seabed/kelp_thicket_fan.glb" id="inst_kelp_thicket_fan"]
@@ -57,8 +59,6 @@
 [ext_resource type="Texture2D" uid="uid://c56lhdeodaovc" path="res://art/terrain/stone_normal.png" id="tex_stone_normal"]
 [ext_resource type="Texture2D" uid="uid://b1lungvt42xkr" path="res://art/terrain/stone_rose_albedo.png" id="tex_stone_rose_albedo"]
 [ext_resource type="Texture2D" uid="uid://bpo88ce8iaq8w" path="res://art/terrain/stone_rose_normal.png" id="tex_stone_rose_normal"]
-[ext_resource type="PackedScene" path="res://maps/frog/hope/level.tscn" id="frog_wetland"]
-[ext_resource type="PackedScene" path="res://maps/fish_chapter/inlet.tscn" id="fish_inlet"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -460,13 +460,13 @@ height = 256
 noise = SubResource("FastNoiseLite_fall")
 seamless = true
 
-[sub_resource type="Gradient" id="Gradient_mngc8"]
+[sub_resource type="Gradient" id="Gradient_er2ot"]
 interpolation_color_space = 1
 offsets = PackedFloat32Array(0, 0.02, 0.2, 0.7, 0.89, 1)
 colors = PackedColorArray(0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1, 0.263, 0.608, 0.667, 1, 0.263, 0.608, 0.667, 1, 0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_cjgti"]
-gradient = SubResource("Gradient_mngc8")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_bagi3"]
+gradient = SubResource("Gradient_er2ot")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fall"]
 resource_local_to_scene = true
@@ -476,7 +476,7 @@ shader_parameter/rounded_highlights = true
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_fall")
 shader_parameter/noise_zoom = 2.0
 shader_parameter/noise_stretch = Vector2(1, 0.1)
-shader_parameter/water_gradient = SubResource("GradientTexture1D_cjgti")
+shader_parameter/water_gradient = SubResource("GradientTexture1D_bagi3")
 shader_parameter/foam_color = Color(0.95, 0.97, 1, 0.9)
 shader_parameter/lighter_water_color_threshold_1 = 0.47
 shader_parameter/lighter_water_color_threshold_2 = 0.57
@@ -570,7 +570,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.66, 0.7, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.160164, -0.28747433, -9.193661)
 
 [node name="Flag1" parent="." unique_id=190979064 instance=ExtResource("7_flag")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9632435, 0.69705915, 26.903767)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9632435, -0.16835782, 29.333385)
+
+[node name="TidalInlet" parent="Flag1" unique_id=1300820367 instance=ExtResource("fish_inlet")]
 
 [node name="Flag2" parent="." unique_id=854881655 instance=ExtResource("7_flag")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.892, 3)
@@ -750,6 +752,4 @@ transform = Transform3D(0.9668851, 0.21889244, 0.13122204, 0.06135127, 0.2997361
 random_seed = 4186570627
 _barnacles = PackedByteArray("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")
 
-[node name="FrogWetland" parent="." instance=ExtResource("frog_wetland")]
-
-[node name="TidalInlet" parent="Flag1" instance=ExtResource("fish_inlet")]
+[node name="FrogWetland" parent="." unique_id=2127867789 instance=ExtResource("frog_wetland")]
