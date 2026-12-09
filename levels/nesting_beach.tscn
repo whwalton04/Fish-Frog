@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/nesting_beach.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://fkfkcj78lncp" path="res://world/main.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://levels/turtle_egg.tscn" id="3_egg"]
+[ext_resource type="PackedScene" path="res://levels/nest.tscn" id="4_nest"]
+[ext_resource type="Script" path="res://levels/level_hud.gd" id="5_hud"]
+
+[node name="NestingBeach" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="Eggs" type="Node3D" parent="."]
+
+[node name="TurtleEgg" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.85, -6.0)
+
+[node name="TurtleEgg2" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4, 0.6, 4.5)
+hatchling = "rare"
+
+[node name="TurtleEgg3" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 1.05, -10.0)
+
+[node name="TurtleEgg4" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 1.2, 9.0)
+hatchling = "none"
+
+[node name="TurtleEgg5" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 0.5, 10.0)
+
+[node name="Nest" parent="." instance=ExtResource("4_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.95, 1.5)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
