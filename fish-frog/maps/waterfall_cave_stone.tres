@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/terrain_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_normal.png" id="3_normal"]
+
+[resource]
+resource_name = "Waterfall cave stone"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_height = ExtResource("2_albedo")
+shader_parameter/normal_roughness = ExtResource("3_normal")
+shader_parameter/uv_scale = 0.25
+shader_parameter/vary_stone = true
+shader_parameter/vertex_tone = 0.0

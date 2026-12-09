@@ -6,8 +6,8 @@
 [ext_resource type="PackedScene" path="res://actors/bird/bird_animation.tscn" id="4_visuals"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bird"]
-radius = 0.1
-height = 0.4
+radius = 0.16
+height = 0.64
 
 [node name="Bird" type="RigidBody3D" groups=["animals"]]
 collision_layer = 2
@@ -45,13 +45,13 @@ fov = 70.0
 
 [node name="Grabber" type="Node3D" parent="."]
 script = ExtResource("3_grab")
-grab_radius = 0.3
-grip_offset = Vector3(0, -0.06, -0.24)
+grab_radius = 0.48
+grip_offset = Vector3(0, -0.096, -0.384)
 maximum_mass = 2.0
-release_distance = 0.6
-ground_carry_offset = Vector3(0, -0.06, -0.07)
-air_carry_offset = Vector3(0, -0.14, 0.02)
+release_distance = 0.96
+ground_carry_offset = Vector3(0, -0.096, -0.112)
+air_carry_offset = Vector3(0, -0.224, 0.032)
 ground_clearance = 0.012
 default_half_size = 0.06
-foot_grip_height = 0.00976
-foot_grip_spread = 0.03
+foot_grip_height = 0.015616
+foot_grip_spread = 0.048

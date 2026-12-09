@@ -48,6 +48,10 @@ var _pos: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _vel: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _anchor_prev: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _started := false
+## A point between the claws while tugging an animal free.
+var tug_target: Node3D
+## World-space wind load on the two spring-suspended claws.
+var wind_acceleration := Vector3.ZERO
 var _strings: Array[MeshInstance3D] = []
 
 
@@ -96,6 +100,10 @@ func _physics_process(delta: float) -> void:
 		# The claw's long axis is its model's -Z.
 		var rest := heading * (pose * Vector3.FORWARD) * string_length * size
 		var target := tie + rest
+		if is_instance_valid(tug_target):
+			var grip := tug_target.global_position + heading.x * side * 0.045 * size
+			rest = (grip - tie).limit_length(0.30 * size)
+			target = tie + rest
 		var tie_vel := (tie - _anchor_prev[i]) / delta if _started else Vector3.ZERO
 		_anchor_prev[i] = tie
 		if not _started or _pos[i].distance_to(target) > snap_distance * size:
@@ -104,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			var omega := TAU * float_hz
 			var air_vel := _vel[i] - tie_vel * (1.0 - drag)
-			_vel[i] += (omega * omega * (target - _pos[i]) - 2.0 * float_damping * omega * air_vel) * delta
+			_vel[i] += (omega * omega * (target - _pos[i]) - 2.0 * float_damping * omega * air_vel + wind_acceleration) * delta
 			var next := _keep_on_string(_pos[i] + _vel[i] * delta, tie, rest)
 			_vel[i] = (next - _pos[i]) / delta
 			_pos[i] = next

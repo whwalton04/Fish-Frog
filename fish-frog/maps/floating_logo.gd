@@ -1,54 +1,45 @@
 extends Control
 
-# Positions in the original 2172 × 724 wordmark preserve its hand-lettered arc.
-const CANVAS := Vector2(2172, 724)
-const LETTERS := [
-	preload("res://art/ui/logo_letters/fish_f.png"),
-	preload("res://art/ui/logo_letters/i.png"),
-	preload("res://art/ui/logo_letters/s.png"),
-	preload("res://art/ui/logo_letters/h.png"),
-	preload("res://art/ui/logo_letters/frog_f.png"),
-	preload("res://art/ui/logo_letters/r.png"),
-	preload("res://art/ui/logo_letters/o.png"),
-	preload("res://art/ui/logo_letters/g.png"),
-]
-const ORIGINS := [
-	Vector2(25, 177), Vector2(310, 216), Vector2(443, 170), Vector2(705, 137),
-	Vector2(1058, 115), Vector2(1265, 152), Vector2(1525, 158), Vector2(1806, 193),
-]
-var elapsed := 0.0
-var cursor_drift := Vector2.ZERO
-var drift_fields: Array[FastNoiseLite] = []
+const WORDMARK := "FISH FROG"
+const TYPE_SIZE := 64
+var cursor_drift := Vector2.ZERO:
+	set(value):
+		for letter in letters:
+			letter.position += value - cursor_drift
+		cursor_drift = value
+var letters: Array[Label] = []
+var offsets := PackedFloat32Array()
 
 func _ready() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	for texture: Texture2D in LETTERS:
-		var field := FastNoiseLite.new()
-		field.seed = rng.randi_range(0, 2147483647)
-		field.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-		field.fractal_type = FastNoiseLite.FRACTAL_NONE
-		field.frequency = rng.randf_range(0.33, 0.62)
-		drift_fields.append(field)
-		var letter := Sprite2D.new()
-		letter.texture = texture
-		add_child(letter)
-	resized.connect(_pose_letters)
-	_pose_letters()
+	var font := get_theme_default_font()
+	var advance := 0.0
+	for i in WORDMARK.length():
+		var glyph := WORDMARK.substr(i, 1)
+		var width := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE_SIZE).x
+		if glyph != " ":
+			var letter := Label.new()
+			letter.text = glyph
+			letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			letter.add_theme_font_size_override("font_size", TYPE_SIZE)
+			letter.add_theme_constant_override("outline_size", 8)
+			add_child(letter)
+			letter.reset_size()
+			letter.pivot_offset = letter.size * 0.5
+			letters.append(letter)
+			var motion_seed := ("Fish Frog title/%d" % i).md5_text().left(8).hex_to_int()
+			letter.material = preload("res://maps/menu_caption.gd").boil_material(motion_seed)
+			offsets.append(advance)
+		advance += width
+	# Fit once per resize using the fixed glyph widths.
+	resized.connect(_layout.bind(advance))
+	_layout(advance)
 
-func _process(delta: float) -> void:
-	elapsed += delta
-	_pose_letters()
-
-func _pose_letters() -> void:
-	var fit := minf(size.x / CANVAS.x, size.y / CANVAS.y)
-	var margin := (size - CANVAS * fit) * 0.5 + cursor_drift
-	for i in LETTERS.size():
-		var letter := get_child(i) as Sprite2D
-		var field := drift_fields[i]
-		# Separate paths through the noise field keep sway, lift, and tilt independent.
-		var drift := Vector2(6.0 * field.get_noise_2d(elapsed, 23.0),
-				23.0 * field.get_noise_2d(elapsed, 71.0))
-		letter.position = margin + fit * (ORIGINS[i] + letter.texture.get_size() * 0.5 + drift)
+func _layout(advance: float) -> void:
+	var fit := minf((size.x - 12.0) / advance, 1.0)
+	for i in letters.size():
+		var letter := letters[i]
+		var arc := ((offsets[i] + letter.pivot_offset.x) / advance - 0.5) * 2.0
 		letter.scale = Vector2.ONE * fit
-		letter.rotation = 0.027 * field.get_noise_2d(elapsed, 139.0)
+		letter.rotation = arc * 0.11
+		var origin := Vector2((size.x - advance * fit) * 0.5, (size.y - letter.size.y * fit) * 0.5 - 4.0)
+		letter.position = origin + Vector2(offsets[i], arc * arc * 11.0) * fit - letter.pivot_offset * (1.0 - fit) + cursor_drift

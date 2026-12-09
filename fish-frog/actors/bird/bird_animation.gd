@@ -39,6 +39,8 @@ var _flap_elapsed := INF
 var _was_grounded := false
 var _initialized := false
 var _wing_meshes: Array[MeshInstance3D] = []
+var _gaze_angles := Vector2.ZERO
+var _gaze_bones := PackedInt32Array()
 
 
 func _ready() -> void:
@@ -52,6 +54,8 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
+	for bone_name in ["neck_01", "neck_02", "head"]:
+		_gaze_bones.append(skeleton.find_bone(bone_name))
 	for index in range(skeleton.get_bone_count()):
 		_rest_global.append(skeleton.get_bone_global_rest(index))
 	var hip := skeleton.find_bone("leg_upper.L")
@@ -218,6 +222,7 @@ func _physics_process(delta: float) -> void:
 	_ground_blend = move_toward(_ground_blend, 1.0 if grounded else 0.0, delta / transition_time)
 	_hover_blend = move_toward(_hover_blend, 1.0 if hovering else 0.0, delta / transition_time)
 	rotation.x = deg_to_rad(hover_tilt) * _hover_blend
+	_update_gaze(delta)
 	if hovering:
 		position.y = -sin(_flap_elapsed * flap_frequency * TAU) * hover_bob_height * _hover_blend
 	else:
@@ -310,6 +315,29 @@ func _flap_angle(part: int) -> float:
 	return sin(phase * TAU - part * .35) * sin(phase * PI) * amplitude
 
 
+func _update_gaze(delta: float) -> void:
+	var target := Vector2.ZERO
+	var camera := get_viewport().get_camera_3d()
+	if camera and bird.get("controlled") and is_visible_in_tree():
+		var viewport := get_viewport()
+		var cursor := viewport.get_mouse_position()
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			cursor = viewport.get_visible_rect().get_center() + Vector2(bird.get("cursor_offset"))
+		var head_position := skeleton.to_global(skeleton.get_bone_global_pose(_gaze_bones[2]).origin)
+		var distance := camera.global_position.distance_to(head_position) + 6.0 * size
+		var point := camera.project_ray_origin(cursor) + camera.project_ray_normal(cursor) * distance
+		# The imported crane faces +Z in skeleton space.
+		var direction := skeleton.global_basis.inverse() * (point - head_position)
+		var yaw := atan2(direction.x, direction.z)
+		if direction.z < 0 and absf(direction.x) < -direction.z * 0.06:
+			# Keep the previous shoulder when the target passes directly behind us.
+			yaw = PI if _gaze_angles.x >= 0.0 else -PI
+		target.x = clampf(yaw, deg_to_rad(-60.0), deg_to_rad(60.0))
+		target.y = clampf(atan2(direction.y, Vector2(direction.x, direction.z).length()),
+				deg_to_rad(-25.0), deg_to_rad(30.0))
+	_gaze_angles = _gaze_angles.lerp(target, 1.0 - exp(-8.0 * delta))
+
+
 func apply_poses() -> void:
 	if not _initialized:
 		return
@@ -319,6 +347,13 @@ func apply_poses() -> void:
 	skeleton.set_bone_pose_rotation(pelvis, _delta_rotation(pelvis, Vector3.RIGHT, deg_to_rad(55.0) * air))
 	var head := skeleton.find_bone("head")
 	skeleton.set_bone_pose_rotation(head, _delta_rotation(head, Vector3.RIGHT, deg_to_rad(-55.0) * air))
+	# Share the turn along the neck, preserving the flight pose and bone lengths.
+	var gaze := Quaternion(Vector3.UP, _gaze_angles.x) * Quaternion(Vector3.RIGHT, -_gaze_angles.y)
+	var bend := Quaternion.IDENTITY.slerp(gaze, 1.0 / _gaze_bones.size())
+	for index in _gaze_bones:
+		var parent := skeleton.get_bone_parent(index)
+		var frame := skeleton.get_bone_global_pose(parent).basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(index, frame.inverse() * bend * frame * skeleton.get_bone_pose_rotation(index))
 	for side in ["L", "R"]:
 		var sign_x := 1.0 if side == "L" else -1.0
 		for part in range(3):

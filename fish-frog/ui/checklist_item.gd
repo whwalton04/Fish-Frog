@@ -45,11 +45,13 @@ var _mark: Tween
 var _busy_until := 0
 
 
-func setup(item_id: StringName, text: String, font: Font, font_size: int) -> void:
+func setup(item_id: StringName, text: String, font: Font, font_size: int,
+		text_material: ShaderMaterial, stroke_material: ShaderMaterial) -> void:
 	id = item_id
 	_seed = hash(item_id)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_label = Label.new()
+	_label.material = text_material
 	_label.text = text
 	_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_label.add_theme_font_override("font", font)
@@ -60,6 +62,7 @@ func setup(item_id: StringName, text: String, font: Font, font_size: int) -> voi
 	add_child(_label)
 	# Drawn after the label, so the line through goes over the text.
 	_ink = Control.new()
+	_ink.material = stroke_material
 	_ink.mouse_filter = MOUSE_FILTER_IGNORE
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink)
@@ -144,14 +147,6 @@ func set_text(text: String) -> void:
 ## Seconds until the animation in progress ends.
 func busy_time() -> float:
 	return _wait()
-
-
-## Redraws the lines with a new wobble and the text in font, one frame of the
-## hand-drawn "boil".
-func boil(frame: int, font: Font) -> void:
-	_seed = hash(id) + frame * 7919
-	_label.add_theme_font_override("font", font)
-	_ink.queue_redraw()
 
 
 ## Draws each line as a hand-inked stroke with a dark edge, all the edges

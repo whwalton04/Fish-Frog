@@ -3,6 +3,7 @@ extends Node3D
 const ISLAND := preload("res://maps/main_combined.tscn")
 const FOCUS := Vector3(3, 3, -13)
 const RADIUS := 62.0
+const MenuCaption := preload("res://maps/menu_caption.gd")
 var angle := 0.55
 var cursor_offset := Vector2.ZERO
 
@@ -20,6 +21,10 @@ func _ready() -> void:
 	var was_visible := checklist.visible
 	checklist.hide()
 	tree_exiting.connect(func(): checklist.visible = was_visible)
+	for section in [actions, settings]:
+		for control in section.get_children():
+			if control is Button or control is Label:
+				MenuCaption.new().attach(control)
 	_position_camera()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	%Play.pressed.connect(_play)
