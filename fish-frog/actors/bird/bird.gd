@@ -11,8 +11,12 @@ extends RigidBody3D
 ##   view (see get_view_camera()) until it lands. Let go of in the air, it
 ##   sinks down and lands. Its ability (shift) picks up or drops a prop or
 ##   a crab (see BirdGrab).
-## - On its own in a scene, it reads the keys itself while the mouse is
-##   captured: WASD walk, Flap (space) takes off, and its camera is the view.
+## - Outside a Player in a scene that has one, it waits like a loose crab:
+##   no keys, it lands if in the air, and it joins the group (it's in the
+##   `animals` group) when one of them comes near.
+## - In a scene with no Player at all, it reads the keys itself while the
+##   mouse is captured: WASD walk, Flap (space) takes off, and its camera is
+##   the view.
 ##
 ## In the air it hovers (powered_flight): WASD moves it relative to the
 ## view, Flap / descend (space / ctrl) hold to climb or sink, and the mouse
@@ -99,6 +103,9 @@ var takeoff_cooldown := 0.0
 var _flap_requested := false
 # Where drop_at() puts the bird at the next physics step, if anywhere.
 var _drop_to: Variant = null
+# Whether there's a Player anywhere in the tree; looked up once, when first
+# needed (see is_player_driven()).
+var _scene_has_player: Variant = null
 
 
 func _ready() -> void:
@@ -122,10 +129,21 @@ func _ready() -> void:
 	cursor_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Whether a Player steers it (it's one of the Player's animals), rather
-## than it reading the keys itself.
+## Whether a Player steers it (it's one of the Player's animals) or may
+## (it's loose in a scene with a Player, waiting to join), rather than it
+## reading the keys itself.
 func is_player_driven() -> bool:
-	return get_parent() is Player
+	if get_parent() is Player:
+		return true
+	if _scene_has_player == null:
+		# Asked first by the camera pivot's _ready(), before this one's.
+		_scene_has_player = false
+		if is_inside_tree():
+			for node in get_tree().root.find_children("*", "Node3D", true, false):
+				if node is Player:
+					_scene_has_player = true
+					break
+	return _scene_has_player
 
 
 func _unhandled_input(event: InputEvent) -> void:
