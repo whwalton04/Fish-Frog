@@ -1,3 +1,4 @@
+@tool
 class_name Flag
 extends Node3D
 ## A pole with a triangular pennant. An animal (a crab or the bird) coming
@@ -5,13 +6,20 @@ extends Node3D
 ## only one flag is active at a time. It remembers the animals in the group
 ## that took it, and the player's rally action drops those back onto it (see
 ## Player).
+##
+## In the editor the pole and pennant are drawn at the default size, with the
+## flag's name above them (visible through the ground). The name turns red
+## when the flag is below the terrain; "Drop onto ground" in the inspector
+## puts it back on whatever is under it.
 
-## Of the whole flag, about twice a crab's (m).
+## Of the whole flag, about twice a crab's (m). The editor draws the default.
 @export_range(0.05, 3.0, 0.01) var height := 0.3
 ## How near an animal's centre must come to make this the active flag (m).
 @export_range(0.05, 3.0, 0.01) var reach := 0.5
 @export var idle_color := Color(0.92, 0.9, 0.84)
 @export var active_color := Color(0.82, 0.32, 0.18)
+## Editor only: moves the flag down (or up) onto the ground beneath it.
+@export_tool_button("Drop onto ground") var drop_onto_ground := _drop_onto_ground
 
 ## The active flag, or null.
 static var active: Flag
@@ -21,41 +29,53 @@ static var active: Flag
 var crabs: Array[Node3D] = []
 
 var _pennant_mat: StandardMaterial3D
+var _label: Label3D
+var _terrain: Node
 
 
 func _ready() -> void:
-	var pole_mat := StandardMaterial3D.new()
-	pole_mat.albedo_color = Color(0.45, 0.36, 0.26)
-	pole_mat.roughness = 0.8
-	var pole := CylinderMesh.new()
+	if Engine.is_editor_hint():
+		_label = Label3D.new()
+		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_label.no_depth_test = true
+		_label.fixed_size = true
+		_label.pixel_size = 0.0015
+		_label.font_size = 24
+		_label.outline_size = 8
+		_label.position = Vector3.UP * (height + 0.15)
+		add_child(_label)  # No owner: never saved into the scene.
+		return
+
+	# The scene's meshes and reach are drawn at the defaults; size them to
+	# this flag, each with its own pennant material so only it turns orange.
+	var pole := ($Pole.mesh as CylinderMesh).duplicate() as CylinderMesh
 	pole.top_radius = height * 0.02
 	pole.bottom_radius = height * 0.02
 	pole.height = height
-	pole.radial_segments = 8
-	pole.rings = 1
-	pole.material = pole_mat
-	_add_mesh(pole, Transform3D(Basis(), Vector3.UP * height * 0.5))
+	$Pole.mesh = pole
+	$Pole.position = Vector3.UP * height * 0.5
 
-	# A prism's apex points up; turned on its side, it points out from the pole.
-	_pennant_mat = StandardMaterial3D.new()
-	_pennant_mat.roughness = 0.7
-	var pennant := PrismMesh.new()
+	var pennant := ($Pennant.mesh as PrismMesh).duplicate() as PrismMesh
 	pennant.size = Vector3(height * 0.3, height * 0.45, height * 0.03)
+	_pennant_mat = (pennant.material as StandardMaterial3D).duplicate() as StandardMaterial3D
 	pennant.material = _pennant_mat
-	_add_mesh(pennant, Transform3D(Basis(Vector3.BACK, -PI * 0.5),
-			Vector3(height * 0.225, height * 0.85, 0.0)))
+	$Pennant.mesh = pennant
+	$Pennant.position = Vector3(height * 0.225, height * 0.85, 0.0)
 
-	var area := Area3D.new()
-	area.collision_layer = 0
-	area.collision_mask = 2
-	area.monitorable = false
-	var shape := CollisionShape3D.new()
-	shape.shape = SphereShape3D.new()
-	shape.shape.radius = reach
-	area.add_child(shape)
-	add_child(area)
-	area.body_entered.connect(_on_body_entered)
+	var shape := SphereShape3D.new()
+	shape.radius = reach
+	$Reach/Shape.shape = shape
+	$Reach.body_entered.connect(_on_body_entered)
 	_show_active()
+
+
+func _process(_delta: float) -> void:
+	if not Engine.is_editor_hint() or not _label:
+		return
+	var ground := _terrain_height()
+	var buried := not is_nan(ground) and global_position.y < ground - 0.05
+	_label.text = "%s\n%.1f m below ground" % [name, ground - global_position.y] if buried else String(name)
+	_label.modulate = Color(1.0, 0.35, 0.3) if buried else Color(1.0, 0.85, 0.3)
 
 
 func _exit_tree() -> void:
@@ -106,8 +126,44 @@ func _show_active() -> void:
 	_pennant_mat.albedo_color = active_color if active == self else idle_color
 
 
-func _add_mesh(mesh: Mesh, at: Transform3D) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.transform = at
-	add_child(mi)
+## The terrain's height under the flag, or NAN off the terrain or with none.
+func _terrain_height() -> float:
+	if not is_instance_valid(_terrain):
+		_terrain = null
+		var top := get_tree().edited_scene_root if Engine.is_editor_hint() else get_tree().current_scene
+		if top:
+			var found := top.find_children("*", "Terrain3D", true, false)
+			if not found.is_empty():
+				_terrain = found[0]
+	if not _terrain or not _terrain.get("data"):
+		return NAN
+	return _terrain.data.get_height(global_position)
+
+
+## The ground under the flag: the first collider below a point a little above
+## it (the mountain, rocks), or the terrain, whichever is higher.
+func _ground_height() -> float:
+	var ground := _terrain_height()
+	var from := Vector3(global_position.x, maxf(global_position.y, 0.0 if is_nan(ground) else ground) + 2.0, global_position.z)
+	var hit := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 200.0))
+	if hit:
+		ground = hit.position.y if is_nan(ground) else maxf(ground, hit.position.y)
+	return ground
+
+
+func _drop_onto_ground() -> void:
+	var ground := _ground_height()
+	if is_nan(ground):
+		push_warning("%s: no ground found under the flag." % name)
+		return
+	var to := Vector3(global_position.x, ground, global_position.z)
+	if not Engine.is_editor_hint():
+		global_position = to
+		return
+	# Looked up by name: the EditorInterface class is missing from exported games.
+	var undo: Object = Engine.get_singleton("EditorInterface").get_editor_undo_redo()
+	undo.create_action("Drop %s onto ground" % name)
+	undo.add_do_property(self, "global_position", to)
+	undo.add_undo_property(self, "global_position", global_position)
+	undo.commit_action()

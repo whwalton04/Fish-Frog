@@ -2,5 +2,44 @@
 
 [ext_resource type="Script" path="res://props/flag.gd" id="1_flag"]
 
+[sub_resource type="StandardMaterial3D" id="Mat_pole"]
+albedo_color = Color(0.45, 0.36, 0.26, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_pole"]
+material = SubResource("Mat_pole")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_pennant"]
+albedo_color = Color(0.92, 0.9, 0.84, 1)
+roughness = 0.7
+
+[sub_resource type="PrismMesh" id="Mesh_pennant"]
+material = SubResource("Mat_pennant")
+size = Vector3(0.09, 0.135, 0.009)
+
+[sub_resource type="SphereShape3D" id="Shape_reach"]
+radius = 0.5
+
 [node name="Flag" type="Node3D"]
 script = ExtResource("1_flag")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Mesh_pole")
+
+[node name="Pennant" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.0675, 0.255, 0)
+mesh = SubResource("Mesh_pennant")
+
+[node name="Reach" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Reach"]
+shape = SubResource("Shape_reach")
