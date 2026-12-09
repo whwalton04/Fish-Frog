@@ -7,6 +7,7 @@
 [resource]
 resource_name = "Twin peaks stone"
 shader = ExtResource("1_shader")
+shader_parameter/interior_color = Color(0.164, 0.193, 0.203, 1)
 shader_parameter/albedo_height = ExtResource("2_albedo")
 shader_parameter/normal_roughness = ExtResource("3_normal")
 shader_parameter/uv_scale = 0.25

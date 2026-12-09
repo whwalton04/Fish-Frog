@@ -22,6 +22,8 @@ uniform float normal_depth : hint_range(0.0, 2.0) = 0.5;
 uniform float ao_strength : hint_range(0.0, 2.0) = 0.5;
 uniform float roughness_mod : hint_range(-1.0, 1.0) = 0.0;
 uniform vec4 albedo_color : source_color = vec4(1.0);
+// Optional lining for the inside faces of the hollow mountain.
+uniform vec4 interior_color : source_color = vec4(0.0);
 // Overall albedo multiplier, above 1 to lift a dark texture on a mesh with no
 // vertex colours (vertex_tone does this when the model has them).
 uniform float brightness : hint_range(0.0, 3.0) = 1.0;
@@ -109,4 +111,11 @@ void fragment() {
 	float ao = (1.0 - alb.a * log(2.1 - ao_strength)) * (1.0 - flatness);
 	AO = clamp(1.0 - ao * ao_strength, alb.a, 1.0);
 	AO_LIGHT_AFFECT = (1.0 - alb.a) * clamp(flatness, 0.0, 1.0);
+	if (!FRONT_FACING && interior_color.a > 0.0) {
+		ALBEDO = interior_color.rgb;
+		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		AO = 1.0;
+	}
 }

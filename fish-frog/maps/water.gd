@@ -148,20 +148,25 @@ func bake_shore() -> void:
 	heights.resize(cells.x * cells.y)
 	heights.fill(-1e4)
 	for loc: Vector2i in terrain.data.get_region_locations():
-		var map: Image = terrain.data.get_region(loc).get_height_map()
+		var region := terrain.data.get_region(loc)
+		var map: Image = region.get_height_map()
 		if not map:
 			continue
 		if map.get_format() != Image.FORMAT_RF:
 			map = map.duplicate()
 			map.convert(Image.FORMAT_RF)
 		var src := map.get_data().to_float32_array()
+		# Terrain3D retains the heights of vertices cut out by its control map.
+		var controls := region.get_control_map().get_data().to_int32_array()
+		const HOLE_MASK := 1 << 2
 		var width := map.get_width()
 		var corner := (loc - lo) * size
 		for row in mini(size, map.get_height()):
 			var base := (corner.y + row) * cells.x + corner.x
 			for col in mini(size, width):
-				var h := src[row * width + col]
-				if not is_nan(h):
+				var index := row * width + col
+				var h := src[index]
+				if not is_nan(h) and (controls[index] & HOLE_MASK) == 0:
 					heights[base + col] = h
 	var low_level := global_position.y - amplitude
 	var high_level := global_position.y + amplitude

@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/main_menu.gd" id="Menu"]
+[ext_resource type="PackedScene" path="res://maps/island_scenery.tscn" id="Scenery"]
+[ext_resource type="Shader" path="res://maps/main_menu_blur.gdshader" id="Blur"]
+[ext_resource type="Script" path="res://maps/floating_logo.gd" id="Logo"]
+
+[sub_resource type="ShaderMaterial" id="BlurMaterial"]
+shader = ExtResource("Blur")
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(0.10, 0.21, 0.22, 0.94)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.19, 0.35, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0.79, 0.91, 0.72, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="Theme" id="MenuTheme"]
+default_font_size = 19
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Hover")
+VBoxContainer/constants/separation = 10
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("Menu")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 49.0
+
+[node name="IslandScenery" parent="." instance=ExtResource("Scenery")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Backdrop" type="ColorRect" parent="Background"]
+material = SubResource("BlurMaterial")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="Interface"]
+anchor_left = 0.08
+anchor_top = 0.5
+anchor_right = 0.08
+anchor_bottom = 0.5
+offset_right = 314.0
+grow_vertical = 2
+theme = SubResource("MenuTheme")
+theme_override_constants/separation = 24
+
+[node name="Title" type="Control" parent="Interface/Layout"]
+accessibility_name = "Fish Frog"
+custom_minimum_size = Vector2(0, 104)
+mouse_filter = 2
+script = ExtResource("Logo")
+
+[node name="Actions" type="VBoxContainer" parent="Interface/Layout"]
+unique_name_in_owner = true
+
+[node name="Play" type="Button" parent="Interface/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+theme_override_styles/normal = SubResource("Primary")
+theme_override_colors/font_color = Color(0.08, 0.17, 0.17, 1)
+theme_override_colors/font_focus_color = Color(0.08, 0.17, 0.17, 1)
+text = "Play"
+
+[node name="Options" type="Button" parent="Interface/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Settings"
+
+[node name="Quit" type="Button" parent="Interface/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Quit"
+
+[node name="Settings" type="VBoxContainer" parent="Interface/Layout"]
+unique_name_in_owner = true
+visible = false
+
+[node name="VolumeLabel" type="Label" parent="Interface/Layout/Settings"]
+text = "Master volume"
+
+[node name="Volume" type="HSlider" parent="Interface/Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="Orbit" type="CheckButton" parent="Interface/Layout/Settings"]
+unique_name_in_owner = true
+button_pressed = true
+text = "Orbit camera"
+
+[node name="Back" type="Button" parent="Interface/Layout/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Back"
