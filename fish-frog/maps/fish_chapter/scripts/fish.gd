@@ -30,7 +30,12 @@ var tail_axis: Vector3
 func _ready() -> void:
 	tail_rest = rig.get_bone_pose_rotation(tail)
 	tail_axis = ((rig.global_basis * rig.get_bone_global_rest(tail).basis).inverse() * Vector3.UP).normalized()
-	for part: MeshInstance3D in visual_pivot.find_children("*", "MeshInstance3D", true, false):
+	paint_clownfish(visual_pivot)
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+
+
+static func paint_clownfish(model: Node3D) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if part.name == &"01 Body":
 			part.material_override = preload("res://actors/fish/island_stripes.tres")
 		else:
@@ -38,7 +43,6 @@ func _ready() -> void:
 			paint.shader = preload("res://assets/materials/two_tone.gdshader")
 			paint.set_shader_parameter("base_color", Color("#202b2e") if "eye" in String(part.name).to_lower() else Color("#ed8134"))
 			part.material_override = paint
-	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 
 
 func _physics_process(delta: float) -> void:
