@@ -14,16 +14,24 @@ script = ExtResource("1_level")
 [node name="Eggs" type="Node3D" parent="."]
 
 [node name="TurtleEgg" parent="Eggs" instance=ExtResource("3_egg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.79, 15.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.85, -6.0)
 
 [node name="TurtleEgg2" parent="Eggs" instance=ExtResource("3_egg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.53, 17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4, 0.6, 4.5)
+hatchling = "rare"
 
 [node name="TurtleEgg3" parent="Eggs" instance=ExtResource("3_egg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.04, 13.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 1.05, -10.0)
+
+[node name="TurtleEgg4" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 1.2, 9.0)
+hatchling = "none"
+
+[node name="TurtleEgg5" parent="Eggs" instance=ExtResource("3_egg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 0.5, 10.0)
 
 [node name="Nest" parent="." instance=ExtResource("4_nest")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.0, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.95, 1.5)
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("5_hud")

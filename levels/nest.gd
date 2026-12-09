@@ -1,9 +1,8 @@
 class_name Nest
 extends Area3D
-## A dip in the sand ringed by a low mound, where turtle eggs are buried. An
-## egg that comes to rest inside it, with no crab holding it, is buried in
-## the next free spot (see TurtleEgg.bury()), and egg_buried says so. A tall
-## column of light marks it from anywhere on the beach.
+## The nest: a dip in the sand with a little mound around it. Drop an egg in
+## and it gets buried (TurtleEgg.bury()) and egg_buried fires. The soft light
+## over it is so you can find it from anywhere on the beach.
 
 signal egg_buried(egg: TurtleEgg)
 
@@ -12,9 +11,11 @@ signal egg_buried(egg: TurtleEgg)
 ## An egg slower than this counts as resting (m/s).
 @export_range(0.01, 2.0, 0.01) var rest_speed := 0.4
 @export var sand_color := Color(0.86, 0.74, 0.52)
-@export var beacon_color := Color(0.45, 0.9, 0.75, 0.3)
+@export var beacon_color := Color(0.55, 0.9, 0.75, 0.16)
 
 var buried: Array[TurtleEgg] = []
+
+var _puff: CPUParticles3D
 
 
 func _ready() -> void:
@@ -67,13 +68,19 @@ func _ready() -> void:
 	var column_mi := _add_mesh(column, Transform3D(Basis(), Vector3.UP * 3.0))
 	column_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	_puff = _make_puff(sand_color)
+	add_child(_puff)
+
 
 func _physics_process(_delta: float) -> void:
 	for body in get_overlapping_bodies():
 		var egg := body as TurtleEgg
 		if egg and not egg.buried and not is_instance_valid(egg.carrier) \
 				and egg.linear_velocity.length() < rest_speed:
-			egg.bury(_next_spot())
+			var spot := _next_spot()
+			egg.bury(spot)
+			_puff.global_position = spot
+			_puff.restart()
 			buried.append(egg)
 			egg_buried.emit(egg)
 
@@ -93,3 +100,31 @@ func _add_mesh(mesh: Mesh, at: Transform3D) -> MeshInstance3D:
 	mi.transform = at
 	add_child(mi)
 	return mi
+
+
+## Sand kicked up when an egg goes in.
+func _make_puff(color: Color) -> CPUParticles3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color.lightened(0.1)
+	mat.roughness = 1.0
+	var grain := SphereMesh.new()
+	grain.radius = 0.012
+	grain.height = 0.024
+	grain.radial_segments = 6
+	grain.rings = 3
+	grain.material = mat
+	var p := CPUParticles3D.new()
+	p.mesh = grain
+	p.emitting = false
+	p.one_shot = true
+	p.amount = 24
+	p.lifetime = 0.8
+	p.explosiveness = 0.9
+	p.direction = Vector3.UP
+	p.spread = 50.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.3
+	p.gravity = Vector3(0, -4.0, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	return p
