@@ -135,6 +135,7 @@ const MOUNT_TIP_Y := 0.3
 
 ## A foot has come down on a surface. `leg` indexes the crab's eight legs.
 signal foot_down(leg: int, at: Vector3, normal: Vector3, collider: Object)
+signal jumped_from_stack(carrier: ContactCrab)
 
 class Point:
 	var pos: Vector3
@@ -433,6 +434,16 @@ func _wrap_hold(_leg: Leg, _above: Vector3) -> Dictionary:
 
 func _get_wish_velocity() -> Vector3:
 	if not can_walk():
+		return Vector3.ZERO
+	# A zero-steer floe takes neither a walking direction nor a facing input.
+	# Jumping from a carrier still sets its own launch velocity and heading.
+	var slick := false
+	for leg in _legs:
+		if leg.planted:
+			slick = leg.collider is IcePatch and leg.collider.steer_deg == 0.0
+			if not slick:
+				break
+	if slick:
 		return Vector3.ZERO
 	var level := Vector3(facing_direction.x, 0.0, facing_direction.z)
 	if level.length_squared() > 1e-4:
@@ -1039,6 +1050,8 @@ func mount_onto(target: Node3D) -> bool:
 ## Gets off the crab underneath and leaps in an arc to land with its feet at
 ## `target`, facing the way it jumped. The stack above comes along.
 func jump_to(target: Vector3) -> void:
+	if is_instance_valid(mount):
+		jumped_from_stack.emit(mount)
 	dismount()
 	var g := get_gravity().length()
 	var start := global_position

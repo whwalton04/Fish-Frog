@@ -273,7 +273,8 @@ func _lake_bank(x: float, z: float) -> Vector3:
 	return get_world_3d().direct_space_state.intersect_ray(ray).position
 
 func _wake() -> void:
-	mountain_crab.ragdoll = false
+	# The storm survivor waits on the passage floor just inland of high tide.
+	mountain_crab.drop_at(Vector3(-1.85, 0.08, -13.1))
 	jungle_crab.ragdoll = false
 	orange.drop_at(_flag_beach(Vector2(-0.40, 0.38)) + Vector3.UP * 0.18)
 	blue.drop_at(_flag_beach(Vector2(0.06, 0.50)) + Vector3.UP * 0.18)

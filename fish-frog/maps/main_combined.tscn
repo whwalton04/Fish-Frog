@@ -21,6 +21,10 @@
 [ext_resource type="PackedScene" path="res://props/barnacle_patch.tscn" id="57_cjgti"]
 
 [ext_resource type="PackedScene" path="res://maps/fish_chapter/inlet.tscn" id="fish_inlet"]
+[ext_resource type="Script" path="res://maps/fish_chapter/pond_crossing.gd" id="crossing"]
+[ext_resource type="Script" path="res://maps/fish_chapter/pond_ice.gd" id="pond_ice"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_ice_route.glb" id="ice_ribbon"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_rescue_shelf.glb" id="rescue_shelf"]
 [ext_resource type="PackedScene" path="res://maps/storm_opening.tscn" id="storm_opening"]
 
 [ext_resource type="PackedScene" path="res://maps/frog/hope/level.tscn" id="frog_wetland"]
@@ -80,6 +84,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9632435, -0.16835782, 29.33
 
 [node name="TidalInlet" parent="." unique_id=1300820367 instance=ExtResource("fish_inlet")]
 position = Vector3(-7.718396, -2.45, -27.28276)
+
+[node name="PondCrossing" type="Node3D" parent="."]
+script = ExtResource("crossing")
+
+[node name="Ice" type="AnimatableBody3D" parent="PondCrossing"]
+position = Vector3(-2.5, -0.5, -15.8)
+script = ExtResource("pond_ice")
+
+[node name="Ribbon" parent="PondCrossing/Ice" instance=ExtResource("ice_ribbon")]
+
+[node name="Shelf" parent="PondCrossing" instance=ExtResource("rescue_shelf")]
+position = Vector3(-7.718396, 0, -27.28276)
 
 [node name="Flag2" parent="." unique_id=854881655 instance=ExtResource("7_flag")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.892, 3)

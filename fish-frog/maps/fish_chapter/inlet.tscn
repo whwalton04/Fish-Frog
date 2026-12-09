@@ -12,8 +12,8 @@ script = ExtResource("1")
 [node name="Opening" parent="." instance=ExtResource("opening")]
 
 [node name="TrappedFish" type="Node3D" parent="."]
-position = Vector3(0.58, 1.75, 0.39)
-rotation = Vector3(0, -0.6, 0)
+position = Vector3(1.84, 1.95, -1.45)
+rotation = Vector3(0, 0.98, 0)
 scale = Vector3(0.20, 0.20, 0.20)
 
 [node name="Clownfish" parent="TrappedFish" instance=ExtResource("fish")]

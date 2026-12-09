@@ -97,6 +97,7 @@ var is_hovering: bool:
 		return powered_flight and not is_grounded and not _gliding
 var _walking_gravity_scale: float
 var is_grounded := false
+var _last_water_contact := -10
 var ground_normal := Vector3.UP
 var ground_velocity := Vector3.ZERO
 var takeoff_cooldown := 0.0
@@ -177,6 +178,15 @@ func flap() -> void:
 	_flap_requested = true
 
 
+func touch_water() -> void:
+	_last_water_contact = Engine.get_physics_frames()
+
+
+func touching_water() -> bool:
+	# The water sample and body integration can run on adjacent physics ticks.
+	return Engine.get_physics_frames() - _last_water_contact <= 1
+
+
 ## Picks up the nearest prop or crab in reach, or drops the one held (see
 ## BirdGrab).
 ## Called by Player for the ability action.
@@ -227,6 +237,8 @@ func get_view_camera() -> Camera3D:
 
 
 func get_controls_hint() -> String:
+	if touching_water():
+		return "Bird (walking)\nWASD  move\nReach dry ground to take off"
 	if not is_flying():
 		return "Bird\nSpace  take off\nShift  pick up / drop a box or crab"
 	return "Bird (flying)\nWASD  move\nSpace / Ctrl  up / down\nRight mouse  hold to boost, mouse steers" \
@@ -269,10 +281,11 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var controls_active := controlled and (is_player_driven() \
 		or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	takeoff_cooldown = maxf(0.0, takeoff_cooldown - state.step)
-	_update_ground_contact(state)
+	var wet := touching_water()
+	_update_ground_contact(state, wet)
 	if _flap_requested:
 		_flap_requested = false
-		if controls_active:
+		if controls_active and not wet:
 			if is_grounded and is_player_driven():
 				_take_off_heading()
 			state.linear_velocity = _perform_flap(state.linear_velocity)
@@ -345,8 +358,8 @@ func _update_glide_steering(delta: float) -> void:
 	pitch = clampf(pitch - bias.y * maximum_pitch_rate * delta, -maximum_pitch, maximum_pitch)
 
 
-func _update_ground_contact(state: PhysicsDirectBodyState3D) -> void:
-	var supported := false
+func _update_ground_contact(state: PhysicsDirectBodyState3D, wet: bool) -> void:
+	var supported := wet
 	var best_up := cos(maximum_walkable_slope)
 	ground_normal = Vector3.UP
 	ground_velocity = Vector3.ZERO
@@ -438,6 +451,8 @@ func _process(delta: float) -> void:
 	cursor_debug_label.visible = show_cursor_debug and not is_player_driven()
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		cursor_debug_label.text = "Click to control the bird"
+	elif touching_water():
+		cursor_debug_label.text = "Walking | WASD: move | Reach dry ground to take off"
 	elif is_grounded:
 		cursor_debug_label.text = "Walking | WASD: move | Mouse: look | Space: take off"
 	elif powered_flight:

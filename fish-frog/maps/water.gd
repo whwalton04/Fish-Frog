@@ -525,6 +525,8 @@ func _float(body: RigidBody3D, holes: Array[WaterHole]) -> void:
 			body.apply_force(Vector3.UP * buoyancy * weight * share / 8.0, corner - body.global_position)
 		under += share / 8.0
 	if under > 0.0:
+		if body is Bird:
+			body.touch_water()
 		body.apply_central_force(-body.linear_velocity * linear_drag * body.mass * under)
 		var radius_sq := box.size.length_squared() * 0.25
 		body.apply_torque(-body.angular_velocity * angular_drag * body.mass * radius_sq * under)
