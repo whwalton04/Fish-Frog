@@ -40,7 +40,7 @@ func start_frog() -> void:
 	var dialogue := get_node_or_null(^"/root/Dialogue")
 	if dialogue and dialogue.has_method("is_open") and dialogue.is_open():
 		return
-	_skip_opening_fade()
+	await _skip_opening_fade()
 	if not frog_level.activate():
 		return
 	var checklist := get_node_or_null(^"/root/Checklist")
@@ -54,13 +54,19 @@ func start_fish() -> void:
 		return
 	if is_instance_valid(frog_level) and frog_level.active:
 		frog_level.deactivate()
-	_skip_opening_fade()
+	await _skip_opening_fade()
 	fish_inlet.start()
 
 
 ## Ends the GameStart fade now, so its black doesn't cover a chapter and it
 ## doesn't hand control back to the crabs later, while the frog is hopping.
 func _skip_opening_fade() -> void:
+	var storm := get_parent().get_node_or_null("StormOpening")
+	if storm and storm.phase < storm.Phase.SEARCH:
+		# Settle the restored bodies before a chapter pauses island physics.
+		await get_tree().physics_frame
+		storm.finish_opening()
+		await get_tree().physics_frame
 	for node in get_parent().get_children():
 		if node is GameStart:
 			node.queue_free()

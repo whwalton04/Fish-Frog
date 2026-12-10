@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/main_combined.tscn" id="island"]
+[ext_resource type="PackedScene" path="res://maps/storm_opening.tscn" id="storm"]
+
+[ext_resource type="Script" path="res://maps/net_rescue.gd" id="rescue"]
+[ext_resource type="PackedScene" path="res://art/fish/clownfish_rigged.glb" id="fish"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_rescue_net.glb" id="net"]
+
+[node name="Main" instance=ExtResource("island")]
+
+[node name="StormOpening" parent="." instance=ExtResource("storm")]
+
+[node name="NettedFish" type="Node3D" parent="."]
+position = Vector3(-5, -0.5, 4)
+rotation = Vector3(0, 0.98, 0)
+scale = Vector3(0.2, 0.2, 0.2)
+script = ExtResource("rescue")
+
+[node name="Clownfish" parent="NettedFish" instance=ExtResource("fish")]
+
+[node name="FishingNet" parent="NettedFish" instance=ExtResource("net")]
+
+[node name="Hint" type="Label3D" parent="NettedFish"]
+position = Vector3(0, 2, 0)
+billboard = 1
+visible = false
+text = "Shift · Cut the fishing net"
+font_size = 40

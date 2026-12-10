@@ -14,6 +14,9 @@ var _black: ColorRect
 
 
 func _ready() -> void:
+	if get_parent().has_node("StormOpening"):
+		queue_free()
+		return
 	layer = 100
 	_black = ColorRect.new()
 	_black.color = Color.BLACK

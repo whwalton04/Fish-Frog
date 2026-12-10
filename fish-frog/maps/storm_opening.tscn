@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/storm_opening.gd" id="script"]
+[ext_resource type="Shader" path="res://maps/storm_opening.gdshader" id="shader"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShantellSans.ttf" id="hand"]
+[ext_resource type="PackedScene" path="res://actors/crab/crab2.tscn" id="plain_crab"]
+[ext_resource type="Script" path="res://maps/missing_crabs.gd" id="search"]
+
+[ext_resource type="PackedScene" path="res://actors/crab/barnacle_crab.tscn" id="barnacle"]
+[ext_resource type="PackedScene" path="res://actors/crab/stilt_crab.tscn" id="stilt"]
+
+[sub_resource type="FontVariation" id="lettering"]
+base_font = ExtResource("hand")
+variation_opentype = {1229866573: 100.0, 1112425285: 45.0, 2003265652: 560.0}
+
+[sub_resource type="ShaderMaterial" id="weather"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+
+[sub_resource type="ParticleProcessMaterial" id="wind"]
+emission_shape = 3
+emission_box_extents = Vector3(2, 0.8, 1.8)
+direction = Vector3(0.9, 0.65, -0.3)
+spread = 18.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.2
+gravity = Vector3(0, 1.0, 0)
+tangential_accel_min = 3.0
+tangential_accel_max = 5.0
+scale_min = 0.5
+scale_max = 1.6
+
+[sub_resource type="StandardMaterial3D" id="spray"]
+shading_mode = 0
+albedo_color = Color(0.63, 0.71, 0.74, 1)
+
+[sub_resource type="SphereMesh" id="droplet"]
+material = SubResource("spray")
+radius = 0.012
+height = 0.013
+radial_segments = 4
+rings = 1
+
+[node name="StormOpening" type="Node3D"]
+script = ExtResource("script")
+
+[node name="StormBarnacle" parent="." groups=["strangers"] instance=ExtResource("barnacle")]
+
+[node name="StormStilt" parent="." groups=["strangers"] instance=ExtResource("stilt")]
+
+[node name="MissingCrabs" type="Node3D" parent="."]
+script = ExtResource("search")
+
+[node name="MountainCrab" parent="MissingCrabs" instance=ExtResource("plain_crab")]
+
+[node name="JungleCrab" parent="MissingCrabs" instance=ExtResource("plain_crab")]
+
+[node name="Camera" type="Camera3D" parent="."]
+near = 0.04
+fov = 45.0
+
+[node name="Spindrift" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 220
+lifetime = 1.2
+visibility_aabb = AABB(-5, -2, -5, 16, 12, 14)
+process_material = SubResource("wind")
+draw_pass_1 = SubResource("droplet")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 25
+
+[node name="Weather" type="ColorRect" parent="Overlay"]
+material = SubResource("weather")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Overlay"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+offset_top = 38.0
+horizontal_alignment = 1
+theme_override_constants/outline_size = 4
+
+[node name="Reaction" type="Label" parent="Overlay"]
+visible = false
+mouse_filter = 2
+theme_override_fonts/font = SubResource("lettering")
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 1)
+theme_override_constants/outline_size = 6
+text = "!"

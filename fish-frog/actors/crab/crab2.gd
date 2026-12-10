@@ -177,6 +177,7 @@ var rider: ContactCrab
 ## Whatever is carrying this crab, such as a bird (see BirdGrab), or null.
 ## See set_carried().
 var carried_by: Node3D
+var ragdoll := false
 ## How many times their usual length the lower legs (carpus, propodus and
 ## dactyl) are. The body rides higher by most of what they add. Special crabs
 ## change it; see StiltCrab.
@@ -308,7 +309,7 @@ func _add_visual(mesh: Mesh) -> MeshInstance3D:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if is_carried():
+	if ragdoll or is_carried():
 		_hang_legs(delta)
 		return
 	_update_tuning()
@@ -1095,6 +1096,7 @@ func _notification(what: int) -> void:
 ## and climbing state back to how it starts, so it falls and lands like a
 ## fresh crab.
 func drop_at(at: Vector3) -> void:
+	ragdoll = false
 	if is_carried() and carried_by.has_method("release"):
 		carried_by.release()
 	leave_stack()
