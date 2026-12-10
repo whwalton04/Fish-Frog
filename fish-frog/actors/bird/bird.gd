@@ -64,8 +64,8 @@ signal flapped
 @export var maximum_walkable_slope: float = deg_to_rad(45.0)
 @export_range(1.0, 20.0, 0.5) var takeoff_speed: float = 6.5
 
-## The controls readout in the top left. Only shown on its own; under a
-## Player, the Player's ControlsHud shows get_controls_hint() instead.
+## The controls readout in the top left. Only shown on its own, not under a
+## Player.
 @export var show_cursor_debug: bool = true
 
 @onready var visuals: Node3D = $Visuals
@@ -228,9 +228,9 @@ func get_view_camera() -> Camera3D:
 
 func get_controls_hint() -> String:
 	if not is_flying():
-		return "Bird\nSpace  take off\nShift  pick up / drop a box or crab"
+		return "Bird\nSpace  take off\nShift  pick up / drop a box, crab or fish"
 	return "Bird (flying)\nWASD  move\nSpace / Ctrl  up / down\nRight mouse  hold to boost, mouse steers" \
-		+ "\nShift  pick up / drop a box or crab"
+		+ "\nShift  pick up / drop a box, crab or fish"
 
 
 ## Puts the bird at `at`, still and in the air, letting go of what it holds,

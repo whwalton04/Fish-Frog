@@ -1,51 +1,42 @@
 extends Node3D
+## The fish chapter, played over the island. start() pauses the island and
+## shows the chapter full screen; when the chapter is finished, or T skips
+## out of it, the island carries on where it was and finished is emitted.
+## A FishPond starts it when the fish is brought home.
+
+signal finished
 
 const INTRO := preload("res://maps/fish_chapter/scenes/main.tscn")
-@onready var island := get_parent().get_parent()
-@onready var team: Player = island.get_node("Player")
-@onready var wetland := island.get_node("FrogWetland")
+
+## What's paused while the chapter plays: the scene this is in by default.
+@export var island: Node
+
 var layer: CanvasLayer
 var screen: SubViewportContainer
 var previous_mode: ProcessMode
 var previous_mouse: Input.MouseMode
-var guide := Label.new()
+
 
 func _ready() -> void:
-	var directions := CanvasLayer.new()
-	add_child(directions)
-	directions.add_child(guide)
-	guide.position = Vector2(16, 14)
-	guide.add_theme_constant_override("outline_size", 4)
-	guide.add_theme_color_override("font_outline_color", Color("#192c32"))
+	if not island:
+		island = owner if owner else get_parent()
 
-func nearby() -> bool:
-	return team.active and team.get_center().distance_to(global_position) < 2.5
 
-func _process(_delta: float) -> void:
-	guide.visible = not layer and (team.active or wetland.finished)
-	if wetland.active:
-		guide.text = "T · Return to the island team" if wetland.finished else ""
-	elif nearby():
-		guide.text = "T · Enter the tidal inlet"
-	else:
-		guide.text = "Tidal inlet · shore flag · %d m" % roundi(team.get_center().distance_to(global_position))
-	if not layer:
-		$Marker.text = "T · Enter tidal inlet" if nearby() else "Tidal inlet"
+## Whether the chapter is on screen.
+func is_playing() -> bool:
+	return layer != null
+
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
-		if layer:
-			leave.call_deferred(false)
-		elif wetland.active and wetland.finished:
-			return_to_team.call_deferred()
-		elif nearby():
-			enter.call_deferred()
-		else:
-			return
+	if layer and event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_T:
+		leave.call_deferred()
 		get_viewport().set_input_as_handled()
 
-func enter() -> void:
-	if layer or not nearby():
+
+## Pauses the island and plays the chapter from its start.
+func start() -> void:
+	if layer:
 		return
 	previous_mode = island.process_mode
 	previous_mouse = Input.mouse_mode
@@ -62,10 +53,12 @@ func enter() -> void:
 	var viewport := SubViewport.new()
 	viewport.own_world_3d = true
 	screen.add_child(viewport)
-	screen.connect("chapter_finished", leave.bind(true), CONNECT_DEFERRED)
+	screen.connect("chapter_finished", leave, CONNECT_DEFERRED)
 	screen.call("show_chapter_scene", INTRO)
 
-func leave(completed: bool) -> void:
+
+## Takes the chapter off screen and lets the island carry on.
+func leave() -> void:
 	if not layer:
 		return
 	remove_child(layer)
@@ -75,9 +68,4 @@ func leave(completed: bool) -> void:
 	PhysicsServer3D.space_set_active(get_world_3d().space, true)
 	island.process_mode = previous_mode
 	Input.mouse_mode = previous_mouse
-	if completed:
-		wetland.activate()
-
-func return_to_team() -> void:
-	wetland.deactivate()
-	team.get_node("CameraRig").make_current()
+	finished.emit()

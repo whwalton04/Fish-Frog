@@ -7,7 +7,12 @@ extends Node3D
 ## The surface rests at this node's height. Bodies are floated by sampling the
 ## corners of their collision shapes' bounding box: each corner under the
 ## surface pushes up at that corner, so a body bobs, tilts with the waves and
-## settles upright on its broadest side.
+## settles upright on its broadest side. A body that drops in from out of the
+## water fast enough splashes.
+
+## A body dropped in from out of the water: where it broke the surface and
+## how fast it was falling (m/s).
+signal splashed(body: RigidBody3D, at: Vector3, speed: float)
 
 ## How far the surface rises and falls either side of rest (m).
 @export_range(0.0, 5.0, 0.01, "or_greater") var amplitude := 0.3
@@ -20,7 +25,9 @@ extends Node3D
 @export_range(-180.0, 180.0, 1.0) var direction_deg := 0.0
 
 ## The terrain the foam rings. Its shoreline is baked when the water is
-## ready, and again whenever the terrain is sculpted.
+## ready, and again whenever the terrain is sculpted. Give its material
+## terrain_shore.gdshader as its shader override and its shore turns wet
+## where the waves have just been.
 @export var terrain: Terrain3D:
 	set(value):
 		terrain = value
@@ -38,6 +45,15 @@ extends Node3D
 ## Physics layers of the bodies the water floats. A body with a floats()
 ## method isn't pushed up while it returns false, only slowed.
 @export_flags_3d_physics var body_mask := 7
+
+@export_group("Splashing")
+## Whether a splash is heard where a body drops in: small, medium or large
+## for how fast it was falling (see Sfx.splash()).
+@export var splash_sounds := true
+## Slowest a body can be falling as it goes in and still splash (m/s).
+@export_range(0.0, 10.0, 0.1) var splash_speed := 2.0
+## Loudness of the splashes (dB).
+@export_range(-60.0, 12.0, 0.5) var splash_volume_db := 0.0
 
 @export_group("Look")
 ## Colour where the water is shallow; its alpha sets how see-through it is.
@@ -76,6 +92,7 @@ const CELL_GROWTH := 1.2  # each cell past detail_radius is this much wider
 const BAKE_DELAY := 0.5  # s after the terrain's last edit to rebake the shore
 const FAR := 1e20  # squared distance standing for no shore at all
 const MAX_HOLES := 32  # WaterHoles the shader cuts at once; as MAX_HOLES there
+const DRY_TIME := 0.4  # s out of the water before going back in splashes again
 const TERRAIN_SIGNALS: Array[StringName] = [&"maps_edited", &"height_maps_changed", &"region_map_changed"]
 
 var _time := 0.0
@@ -90,6 +107,15 @@ var _bake_due := -1.0  # _time to rebake the shore at, or -1
 var _watched: Terrain3DData  # the terrain data whose edits rebake the shore
 var _bake_task := -1  # WorkerThreadPool task of the shore bake underway, or -1
 var _bake_result := []  # the bake's image and shore_rect, once it's done
+var _shore_image: Image  # the last bake, kept for shore_distance()
+var _shore_rect := Vector4.ZERO
+var _last_wet := {}  # body -> _time it was last in the water
+
+## Seconds the sea has been rising and falling: its height goes as
+## sin(TAU * time / period). See advance().
+var time: float:
+	get:
+		return _time
 
 
 func _ready() -> void:
@@ -190,8 +216,10 @@ func _finish_bake() -> void:
 	WorkerThreadPool.wait_for_task_completion(_bake_task)
 	_bake_task = -1
 	if _bake_result.size() == 2:
-		_material.set_shader_parameter("shore_distance", ImageTexture.create_from_image(_bake_result[0]))
-		_material.set_shader_parameter("shore_rect", _bake_result[1])
+		_shore_image = _bake_result[0]
+		_shore_rect = _bake_result[1]
+		_material.set_shader_parameter("shore_distance", ImageTexture.create_from_image(_shore_image))
+		_material.set_shader_parameter("shore_rect", _shore_rect)
 	_bake_result.clear()
 
 
@@ -390,6 +418,29 @@ func _grid_mesh() -> ArrayMesh:
 	return mesh
 
 
+## How far a world position is across the surface from the waterline (m),
+## positive out to sea and negative inland, halfway between low and high
+## tide; its y is ignored. Off the terrain is open sea, 1e4. Until the shore
+## is first baked, also 1e4.
+func shore_distance(pos: Vector3) -> float:
+	if not _shore_image or _shore_rect.z <= 0.0 or _shore_rect.w <= 0.0:
+		return 1e4
+	var size := _shore_image.get_size()
+	var px := floori((pos.x - _shore_rect.x) / _shore_rect.z * size.x)
+	var pz := floori((pos.z - _shore_rect.y) / _shore_rect.w * size.y)
+	if px < 0 or pz < 0 or px >= size.x or pz >= size.y:
+		return 1e4
+	var texel := _shore_image.get_pixel(px, pz)
+	return (texel.r + texel.g) * 0.5
+
+
+## Moves the sea along its rise and fall by `seconds`, as if that much more
+## (or, negative, less) time had passed. For keeping the waves in time with
+## something, such as the music (see ShoreWaves).
+func advance(seconds: float) -> void:
+	_time += seconds
+
+
 ## Height of the surface at a world position (its y is ignored).
 func height_at(pos: Vector3) -> float:
 	var along := 0.0
@@ -454,6 +505,25 @@ func _update_holes() -> void:
 	_material.set_shader_parameter("hole_count", holes.size())
 	_material.set_shader_parameter("hole_place", places)
 	_material.set_shader_parameter("hole_shape", shapes)
+	_update_terrain_shore(holes.size(), places, shapes)
+
+
+## Hands the waves and holes to the terrain's shader, which wets the shore
+## where they've just been (see terrain_shore.gdshader). Set on the
+## material's RID so they aren't saved with the scene.
+func _update_terrain_shore(hole_count: int, places: PackedVector4Array, shapes: PackedVector4Array) -> void:
+	if not terrain or not terrain.material:
+		return
+	var rid := terrain.material.get_material_rid()
+	RenderingServer.material_set_param(rid, &"_wave_time", _time)
+	RenderingServer.material_set_param(rid, &"_wave_rest", global_position.y)
+	RenderingServer.material_set_param(rid, &"_wave_amplitude", amplitude)
+	RenderingServer.material_set_param(rid, &"_wave_period", period)
+	RenderingServer.material_set_param(rid, &"_wave_wavelength", wavelength)
+	RenderingServer.material_set_param(rid, &"_wave_direction", _direction())
+	RenderingServer.material_set_param(rid, &"_hole_count", hole_count)
+	RenderingServer.material_set_param(rid, &"_hole_place", places)
+	RenderingServer.material_set_param(rid, &"_hole_shape", shapes)
 
 
 ## The WaterHoles in this water's scene.
@@ -493,7 +563,9 @@ func _float(body: RigidBody3D, holes: Array[WaterHole]) -> void:
 	if not _bounds.has(body):
 		box = _local_bounds(body)
 		_bounds[body] = box
-		body.tree_exiting.connect(func(): _bounds.erase(body), CONNECT_ONE_SHOT)
+		body.tree_exiting.connect(func():
+			_bounds.erase(body)
+			_last_wet.erase(body), CONNECT_ONE_SHOT)
 	if not box.has_volume():
 		return
 	var xform := body.global_transform
@@ -520,9 +592,25 @@ func _float(body: RigidBody3D, holes: Array[WaterHole]) -> void:
 			body.apply_force(Vector3.UP * buoyancy * weight * share / 8.0, corner - body.global_position)
 		under += share / 8.0
 	if under > 0.0:
+		_check_splash(body, center)
+		_last_wet[body] = _time
 		body.apply_central_force(-body.linear_velocity * linear_drag * body.mass * under)
 		var radius_sq := box.size.length_squared() * 0.25
 		body.apply_torque(-body.angular_velocity * angular_drag * body.mass * radius_sq * under)
+
+
+## Splashes if `body`, just in the water, was out of it long enough and is
+## falling fast enough.
+func _check_splash(body: RigidBody3D, center: Vector3) -> void:
+	if _time - float(_last_wet.get(body, -INF)) < DRY_TIME:
+		return
+	var speed := -body.linear_velocity.y
+	if speed < splash_speed:
+		return
+	var at := Vector3(center.x, height_at(center), center.z)
+	splashed.emit(body, at, speed)
+	if splash_sounds:
+		Sfx.play_at(self, Sfx.splash(speed), at, splash_volume_db, 0.08, 0.05)
 
 
 func _local_bounds(body: RigidBody3D) -> AABB:

@@ -1133,6 +1133,14 @@ func get_footholds() -> Array[Foothold]:
 	return footholds
 
 
+## Its shell's colour, for markers such as a Flag's saved crabs.
+func get_color() -> Color:
+	var shell := get_node_or_null(^"Carapace") as MeshInstance3D
+	if shell and shell.mesh and shell.mesh.surface_get_material(0) is BaseMaterial3D:
+		return shell.mesh.surface_get_material(0).albedo_color
+	return Color.WHITE
+
+
 ## Whether another crab may climb on this one now: not while it's carried.
 ## Special crabs say no while busy too; see GrabCrab.
 func can_be_mounted() -> bool:
@@ -1259,6 +1267,9 @@ func _snap_to(carrier: ContactCrab) -> void:
 		count += 1
 
 	global_transform = Transform3D(pose, center / count)
+	# Now, not at the next flush: mounted from an input event, a moving body's
+	# next physics sync would otherwise put it back where it was.
+	force_update_transform()
 	linear_velocity = carrier.linear_velocity + carrier.angular_velocity.cross(global_position - carrier.global_position)
 	angular_velocity = carrier.angular_velocity
 	_target_basis = pose

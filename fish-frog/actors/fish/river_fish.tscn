@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/fish/river_fish.gd" id="1_fish"]
+[ext_resource type="PackedScene" uid="uid://cpij3icjv84fn" path="res://art/fish/clownfish_rigged.glb" id="2_model"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fish"]
+friction = 0.9
+bounce = 0.1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fish"]
+size = Vector3(0.07, 0.1, 0.24)
+
+[node name="RiverFish" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 7
+mass = 0.4
+physics_material_override = SubResource("PhysicsMaterial_fish")
+continuous_cd = true
+can_sleep = false
+script = ExtResource("1_fish")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_fish")
+
+[node name="Clownfish" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-0.067, 0, 0, 0, 0.067, 0, 0, 0, -0.067, 0, -0.01, -0.039)

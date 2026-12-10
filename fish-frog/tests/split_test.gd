@@ -1,17 +1,18 @@
 extends SceneTree
-## Headless split test: on the test terrain, takes one crab off on its own,
-## walks it away until it becomes the group and the others are dropped off,
-## goes back to group steering and walks the new group of one back until the
-## others join it again. Run with
+## Headless split test: on the test terrain, takes one crab off on its own
+## and walks it far from the others. It stays in the group, and the arrows
+## still reach it and the others. Switching to one of the others and going
+## back to the group (Q) steers those near it, while the far one waits. Run
+## with
 ##   godot --headless --path . -s tests/split_test.gd
-
 var player: Player
 var scout: Node3D
 var frame := 0
 var phase := "settle"
-var left_at := -1.0
-var joined_at := -1.0
-var old_members: Array[Node3D] = []
+var phase_at := 0.0
+var others: Array[Node3D] = []
+var scout_at := Vector3.ZERO
+var ok := true
 
 
 func _initialize() -> void:
@@ -27,51 +28,61 @@ func _physics_process(delta: float) -> bool:
 	match phase:
 		"settle":
 			if t >= 2.0:
-				scout = player.get_animals()[0]
-				old_members = player.get_animals()
-				old_members.erase(scout)
 				_press(&"control_next")
-				Input.action_press("move_forward")
-				phase = "scout"
+				phase = "pick"
+		"pick":
+			scout = player.controlled
+			others = player.get_animals()
+			others.erase(scout)
+			Input.action_press("move_forward")
+			phase = "scout"
+			phase_at = t
 		"scout":
-			if player.controlled != scout:
-				print("FAIL right arrow didn't take control of %s" % scout.name)
-				return true
-			if scout.get_parent() != player:
-				print("FAIL %s was dropped off instead of becoming the group" % scout.name)
-				return true
-			if player.get_animals() == [scout]:
-				left_at = t
+			if t > phase_at + 4.0:
 				Input.action_release("move_forward")
+				var apart := _nearest(scout, others)
+				_check("%s walked well away (%.1fm)" % [scout.name, apart], apart > player.leave_radius)
+				_check("it's still in the group", scout.get_parent() == player and player.get_animals().size() == 6)
+				_press(&"control_next")
+				phase = "switch"
+				phase_at = t
+		"switch":
+			if t > phase_at + 0.2:
+				_check("the arrow reaches one of the others", player.controlled in others)
 				_press(&"control_group")
-				phase = "regroup"
-			elif t > 10.0:
-				print("FAIL %s never split from the group" % scout.name)
-				return true
-		"regroup":
-			if player.controlled != null:
-				print("FAIL Q didn't go back to the group")
-				return true
-			for old in old_members:
-				if old.get_parent() == player or old.move_direction != Vector3.ZERO:
-					print("FAIL %s is still in the old group" % old.name)
-					return true
-			Input.action_press("move_back")
-			phase = "chase"
-		"chase":
-			if player.get_animals().size() == old_members.size() + 1:
-				joined_at = t
+				phase = "group"
+				phase_at = t
+		"group":
+			if t > phase_at + 0.2:
+				var steered := player.get_steered()
+				_check("the group steered is the others (%d)" % steered.size(),
+						steered.size() == others.size() and scout not in steered)
+				scout_at = scout.global_position
+				Input.action_press("move_back")
+				phase = "walk"
+				phase_at = t
+		"walk":
+			if t > phase_at + 1.5:
 				Input.action_release("move_back")
-				var names := player.get_animals().map(func(a): return a.name)
-				print("RESULT left=%.2fs joined=%.2fs order=%s" % [left_at, joined_at, names])
+				var moved := Vector2(scout.global_position.x - scout_at.x, scout.global_position.z - scout_at.z).length()
+				_check("the far one waits (%.2fm)" % moved, moved < 0.2)
+				_check("everyone still in the group", player.get_animals().size() == 6)
+				print("RESULT %s" % ("PASS" if ok else "FAIL"))
 				return true
-			if t > left_at + 15.0:
-				print("FAIL %s never gathered the others again" % scout.name)
-				return true
-	if frame % 60 == 0 and OS.has_environment("LOG"):
-		print("t=%.1f %s members=%d scout=(%.2f %.2f)" % [t, phase, player.get_animals().size(),
-				scout.global_position.x if scout else 0.0, scout.global_position.z if scout else 0.0])
 	return false
+
+
+func _nearest(animal: Node3D, from: Array[Node3D]) -> float:
+	var best := INF
+	for other in from:
+		var d := animal.global_position - other.global_position
+		best = minf(best, Vector2(d.x, d.z).length())
+	return best
+
+
+func _check(what: String, passed: bool) -> void:
+	print("%s %s" % ["ok  " if passed else "FAIL", what])
+	ok = ok and passed
 
 
 func _press(action: StringName) -> void:

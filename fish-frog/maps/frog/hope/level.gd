@@ -2,6 +2,10 @@ extends Node3D
 signal activated
 signal deactivated
 signal completed
+## Ticked off on the Checklist when the barrel is mended, if it's there.
+@export var checklist_item:=""
+## Seconds after the barrel is mended before the island team takes over again.
+@export var return_delay:=4.0
 const ORIGIN = Vector3(-23.5,0,6.5)
 const POND = [Vector2(0,.8),Vector2(1,0),Vector2(3.5,.15),Vector2(5.8,0),Vector2(8.5,.65),Vector2(9,2.2),Vector2(8.8,5),Vector2(8.4,7.4),Vector2(7.2,8.1),Vector2(4.7,8.1),Vector2(2,8.3),Vector2(.3,7.3),Vector2(-.2,4.5)]
 var active=false
@@ -19,27 +23,36 @@ var cap_clock=0.0
 var sinking={"P2":-1.0,"P3":-1.0,"P9":-1.0}
 var checkpoint="Spawn"
 var cooldown=0.0
-var hint_time=0.0
-var last_hint=""
-var intro_shown=false
-var controls:Label
+# Over what E would act on, hand-drawn like a Talker's, while it's in reach.
+var interact_mark:Label3D
+var mark_fonts:Array[Font]=[]
+var mark_clock=0.0
+var mark_frame=0
 var previous_player:Node
 var previous_control:Node
 var previous_mouse:int
 @onready var frog=$Frog
-@onready var prompt=$HUD/Prompt
-@onready var task=$HUD/Task
-@onready var story=$HUD/Story
 func _ready():
  process_physics_priority=2
- controls=Label.new()
- controls.name="Controls"
- controls.text="WASD hop   Space jump   E interact\nEsc cursor   Click look"
- controls.add_theme_font_size_override("font_size",17)
- controls.add_theme_constant_override("outline_size",4)
- controls.add_theme_color_override("font_outline_color",Color("1e2b20"))
- $HUD.add_child(controls)
- story.text=""
+ mark_fonts=ChecklistItem.boil_fonts(preload("res://assets/fonts/ShantellSans.ttf"),PackedFloat32Array([45.0,-45.0,15.0]))
+ interact_mark=Label3D.new()
+ interact_mark.name="InteractMark"
+ interact_mark.text="E"
+ interact_mark.font=mark_fonts[0]
+ interact_mark.font_size=96
+ interact_mark.pixel_size=0.0018
+ interact_mark.outline_size=22
+ interact_mark.outline_modulate=ChecklistItem.SHADOW
+ interact_mark.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ interact_mark.no_depth_test=true
+ interact_mark.shaded=false
+ interact_mark.top_level=true
+ interact_mark.visible=false
+ add_child(interact_mark)
+ # The "Some time later…" card, in the hand-drawn lettering.
+ $HUD/Fade/Caption.add_theme_font_override("font",mark_fonts[0])
+ $HUD/Fade/Caption.add_theme_color_override("font_outline_color",ChecklistItem.SHADOW)
+ $HUD/Fade/Caption.add_theme_constant_override("outline_size",8)
  get_viewport().size_changed.connect(layout_hud)
  layout_hud()
  frog.restore($Spawn.global_position)
@@ -72,19 +85,12 @@ func activate()->bool:
   if is_instance_valid(previous_control) and previous_control.has_method("set_controlled"):previous_control.set_controlled(false)
   previous_player.active=false
   previous_player.get_node("CameraRig").set_process_unhandled_input(false)
-  previous_player.get_node("ControlsHud").hide()
  previous_mouse=Input.mouse_mode
  Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
  active=true
  frog.enabled=true
  frog.camera.make_current()
  $HUD.show()
- if not intro_shown:
-  intro_shown=true
-  story.text=""
-  last_hint=story.text
-  hint_time=5.0
-  story.show()
  activated.emit()
  return true
 func deactivate():
@@ -92,18 +98,18 @@ func deactivate():
  active=false
  frog.enabled=false
  frog.velocity=Vector3.ZERO
+ interact_mark.hide()
  $HUD.hide()
  if is_instance_valid(previous_player):
   if is_instance_valid(previous_control) and previous_control.has_method("set_controlled"):previous_control.set_controlled(true)
   previous_player.get_node("CameraRig").set_process_unhandled_input(true)
-  previous_player.get_node("ControlsHud").show()
+  previous_player.get_node("CameraRig").make_current()
   previous_player.active=true
  Input.mouse_mode=previous_mouse
  deactivated.emit()
 # Reach is measured from the frog's chest to the actual visible surface, not the
 # object's pivot or its solid collider. The frog body is 0.32 m wide: 0.45 m is ~1.4 lengths.
 const INTERACTION_REACH=0.45
-const INTERACTION_LABELS={"tank":"Inspect / repair the container","branch":"Lift the jammed branch","bark":"Collect the bark","socket":"Place bark between the stones","cap":"Collect the drifting cap","tape":"Collect the repair tape"}
 var interaction_faces={}
 func _standing_on(node:Node)->bool:
  return is_instance_valid(frog.last_surface) and (frog.last_surface==node or node.is_ancestor_of(frog.last_surface))
@@ -162,10 +168,15 @@ func target()->String:
 func _hide_collectible(node:Node3D):
  node.hide()
  for shape in node.find_children("*","CollisionShape3D",true,false):shape.set_deferred("disabled",true)
+const INTERACTION_NODES={"tank":"Tank/Barrel/Shell","branch":"Branch/OriginalForkedBranch","bark":"BarkPickup/Art","socket":"BarkSocket/Art","cap":"CapCarrier/Cap/Art","tape":"Tape/Art"}
 func _refresh_interaction_prompt():
  var t=target()
- prompt.text="E  "+INTERACTION_LABELS[t] if t!="" else ""
- if frog.waiting_for_release:prompt.text="Release movement keys to settle."
+ interact_mark.visible=t!=""
+ if t=="":return
+ var mesh:VisualInstance3D=get_node(INTERACTION_NODES[t])
+ var box:AABB=mesh.global_transform*mesh.get_aabb()
+ var bob=sin(Time.get_ticks_msec()/1000.0*2.5)*.012
+ interact_mark.global_position=Vector3(box.get_center().x,box.end.y+.1+bob,box.get_center().z)
 func _unhandled_key_input(event):
  if active and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E:
   interact()
@@ -175,18 +186,14 @@ func interact():
   "tank":
    if not inspected:
     inspected=true
-    story.text="The container is leaking. Find its cap and a roll of repair tape."
    elif cap_collected and not cap_installed:
     cap_installed=true
     $Tank/InstalledCap.show()
     $Tank/MainLeak.hide()
-    story.text="The cap is back. The crack still needs the tape."
    elif tape_collected and not tape_installed:
     tape_installed=true
     $Tank/Patch.show()
     $Tank/CrackLeak.hide()
-    story.text="The crack is covered."
-   else:story.text="Bring the missing cap and repair tape back here."
    if cap_installed and tape_installed:recover()
   "branch":
    unlocked=true
@@ -197,24 +204,19 @@ func interact():
    # Lifted obstruction leaves the log path; it no longer collides or hangs in air.
    for body in $Branch.find_children("*","CollisionShape3D",true,false):body.set_deferred("disabled",true)
    tw.tween_callback($Branch.hide)
-   story.text="The log is free. Both logs pause together at the crossing."
   "bark":
    bark_collected=true
    _hide_collectible($BarkPickup)
-   story.text="A piece of bark. It could bridge the gap on the east route."
   "socket":
    bark_placed=true
    $BarkSocket/Art.show()
    $BarkSocket/CollisionShape3D.set_deferred("disabled",false)
-   story.text="The stones hold the bark in place."
   "cap":
    cap_collected=true
    _hide_collectible($CapCarrier/Cap)
-   story.text="Found the cap. Return by the logs when they meet."
   "tape":
    tape_collected=true
    _hide_collectible($Tape)
-   story.text="Found the repair tape. The bark bridge stays in place for your return."
  _refresh_interaction_prompt()
 func recover():
  if finished:return
@@ -239,8 +241,13 @@ func recover():
      mesh.set_surface_override_material(surface,paint)
  $HUD/Fade.hide()
  frog.enabled=active
- story.text="The leaking has stopped. Recovery has begun. A hop toward hope."
+ var checklist=get_node_or_null("/root/Checklist")
+ if checklist and checklist_item!="":checklist.check_item(StringName(checklist_item))
  completed.emit()
+ # Back to the island team, where the frog was met.
+ if is_instance_valid(previous_player):
+  await get_tree().create_timer(return_delay).timeout
+  deactivate()
 func cycle(t:float)->float:
  var phase=fposmod(t,12)
  if phase<4.5:return phase/4.5
@@ -269,27 +276,22 @@ func _physics_process(delta):
  if cooldown<=0 and ((Geometry2D.is_point_in_polygon(Vector2(local.x,local.z),$Water.get_meta("water_boundary",PackedVector2Array(POND))) and local.y<5.55) or local.y<4.8):
   frog.restore(get_node(checkpoint).global_position+Vector3(0,.03,0))
   cooldown=.6
-  story.text="Back to your checkpoint. Your items and progress are safe."
  if frog.is_on_floor():
   for id in ["Hub","CapRock","TapeIsland"]:
    if frog.last_surface==get_node(id):checkpoint=id
  _refresh_interaction_prompt()
- task.text="A HOP TO HOPE\nCap: %s\nTape: %s\nBarrel: %s"%["found" if cap_collected else "missing","found" if tape_collected else "missing","repaired" if finished else "leaking"]
 func layout_hud():
  var viewport_size=get_viewport().get_visible_rect().size
- var height=viewport_size.y
  $HUD/Fade.position=Vector2.ZERO
  $HUD/Fade.size=viewport_size
  $HUD/Fade/Caption.position=Vector2.ZERO
  $HUD/Fade/Caption.size=viewport_size
- controls.position=Vector2(22,height-65)
- prompt.position=Vector2(22,height-125)
- story.position=Vector2(22,125)
- task.position=Vector2(22,20)
 func _process(delta):
- if not active:return
- if story.text!=last_hint:
-  last_hint=story.text
-  hint_time=6.0
- hint_time=maxf(0,hint_time-delta)
- story.visible=hint_time>0 and story.text!=""
+ if not active or not interact_mark.visible:return
+ # The hand-drawn "boil", as on the Checklist.
+ mark_clock+=delta
+ if mark_clock>=1.0/6.0:
+  mark_clock=0.0
+  mark_frame+=1
+  interact_mark.font=mark_fonts[mark_frame%mark_fonts.size()]
+  interact_mark.rotation.z=[0.08,-0.06,0.02][mark_frame%3]

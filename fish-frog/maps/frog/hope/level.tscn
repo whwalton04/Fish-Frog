@@ -3700,35 +3700,6 @@ script = ExtResource("22_u6njx")
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1675610999]
 visible = false
 
-[node name="Task" type="Label" parent="HUD" unique_id=1990640663]
-offset_left = 22.0
-offset_top = 20.0
-offset_right = 153.0
-offset_bottom = 44.0
-theme_override_colors/font_outline_color = Color(0.11764706, 0.16862746, 0.1254902, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 17
-text = "A HOP TO HOPE"
-
-[node name="Story" type="Label" parent="HUD" unique_id=926922531]
-offset_left = 22.0
-offset_top = 125.0
-offset_right = 570.0
-offset_bottom = 149.0
-theme_override_colors/font_outline_color = Color(0.11764706, 0.16862746, 0.1254902, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 17
-
-[node name="Prompt" type="Label" parent="HUD" unique_id=1242831026]
-offset_left = 22.0
-offset_top = 1027.0
-offset_right = 438.0
-offset_bottom = 1051.0
-theme_override_colors/font_outline_color = Color(0.11764706, 0.16862746, 0.1254902, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 17
-text = "WASD · small hops     Space · big jump     E · interact"
-
 [node name="Fade" type="ColorRect" parent="HUD" unique_id=1961603957]
 visible = false
 z_index = 20

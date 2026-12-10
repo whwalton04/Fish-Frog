@@ -18,6 +18,10 @@ extends Node3D
 const GROUP := &"grabbable"
 
 @export_range(0.05, 5.0, 0.01) var grab_radius: float = 1.5
+## Extra reach straight down for something swimming under the surface, such
+## as a RiverFish (one whose is_wet() is true), so it can be plucked out of
+## the water like a crab off the ground.
+@export_range(0.0, 1.0, 0.01) var water_reach := 0.45
 ## Where a prop is looked for, from the bird's centre in its visual frame (m).
 @export var grip_offset := Vector3(0.0, -0.7, -1.0)
 @export_range(0.1, 100.0, 0.1) var maximum_mass: float = 5.0
@@ -105,7 +109,7 @@ func get_grip_position() -> Vector3:
 ## The nearest grabbable prop within grab_radius of the grip that nobody
 ## else holds, isn't too heavy and can be seen from the bird; or null.
 func find_grab_target() -> RigidBody3D:
-	_query_shape.radius = grab_radius
+	_query_shape.radius = grab_radius + water_reach
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _query_shape
 	query.transform = Transform3D(Basis.IDENTITY, get_grip_position())
@@ -126,7 +130,10 @@ func find_grab_target() -> RigidBody3D:
 			continue
 		if animal and body.is_carried() and body.carried_by != bird:
 			continue
-		var distance := get_grip_position().distance_squared_to(body.global_position)
+		var offset := body.global_position - get_grip_position()
+		if offset.y < 0.0 and body.has_method("is_wet") and body.is_wet():
+			offset.y = minf(0.0, offset.y + water_reach)
+		var distance := offset.length_squared()
 		if distance > grab_radius * grab_radius or distance >= nearest_distance:
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(bird.global_position, body.global_position, bird.collision_mask, [bird.get_rid(), body.get_rid()])

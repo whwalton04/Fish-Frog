@@ -3,11 +3,9 @@ extends SceneTree
 ##   godot --headless --path . -s tests/stack_release_test.gd
 ##
 ## A two-crab stack jumps off a shore onto a floe and glides away, while the
-## Player steers a third crab that stands still. Once the stack is beyond
-## leave_radius the Player takes it out of the group, reparenting each crab.
-## The rider comes before its carrier in child order, so it's moved first:
-## the stack should stay together, gliding on, its rider back at its proper
-## height on the one under it.
+## Player steers a third crab that stands still. Nobody leaves the group by
+## distance, so well past leave_radius the stack is still in it, together and
+## gliding on, its rider over the one under it at its proper height.
 
 const ICE_Z := -4.6
 
@@ -52,16 +50,16 @@ func _physics_process(_delta: float) -> bool:
 	if frame == 240:
 		player._control(thrower)
 		bottom.jump_to(Vector3(0, 0.02, -1.0))
-	if released_at < 0 and bottom.get_parent() != player:
+	if released_at < 0 and frame > 240 and _apart() > player.leave_radius:
 		released_at = frame
-		_check("stack left the group together", top.get_parent() == bottom.get_parent())
 	if released_at > 0:
 		var gap := top.global_position - bottom.global_position
 		worst_spread = maxf(worst_spread, Vector2(gap.x, gap.z).length())
 		if frame > released_at + 60:
 			worst_gap = maxf(worst_gap, absf(gap.length() - rest_gap))
 	if frame == 520:
-		_check("released while gliding (frame %d)" % released_at, released_at > 0)
+		_check("glided well away (frame %d, %.1fm)" % [released_at, _apart()], released_at > 0)
+		_check("the stack is still in the group", top.get_parent() == player and bottom.get_parent() == player)
 		_check("still stacked", top.mount == bottom and bottom.rider == top)
 		_check("rider stayed over its carrier (at most %.3fm off)" % worst_spread, worst_spread < 0.05)
 		_check("rider back at its height (at most %.3fm off %.3fm)" % [worst_gap, rest_gap], worst_gap < 0.01)
@@ -69,6 +67,11 @@ func _physics_process(_delta: float) -> bool:
 		print("RESULT %s" % ("PASS" if ok else "FAIL"))
 		return true
 	return false
+
+
+func _apart() -> float:
+	var d := bottom.global_position - thrower.global_position
+	return Vector2(d.x, d.z).length()
 
 
 func _box(parent: Node3D, at: Vector3, box_size: Vector3) -> void:

@@ -154,6 +154,24 @@ func boil(frame: int, font: Font) -> void:
 	_ink.queue_redraw()
 
 
+## The hand-drawn "boil" frames of font: one variation per bounce, for
+## Shantell Sans' bounce axis (-100..100), with its informal axis at full for
+## the Comic-ish shapes. Other fonts ignore both.
+static func boil_fonts(font: Font, bounces: PackedFloat32Array) -> Array[Font]:
+	var fonts: Array[Font] = []
+	var server := TextServerManager.get_primary_interface()
+	for bounce in bounces if not bounces.is_empty() else PackedFloat32Array([0.0]):
+		var variation := FontVariation.new()
+		variation.base_font = font
+		variation.variation_opentype = {
+			server.name_to_tag("INFM"): 100.0,
+			server.name_to_tag("BNCE"): bounce,
+			server.name_to_tag("wght"): 560.0,
+		}
+		fonts.append(variation)
+	return fonts
+
+
 ## Draws each line as a hand-inked stroke with a dark edge, all the edges
 ## first so they don't cut across the ink where lines cross.
 static func draw_strokes(canvas: CanvasItem, strokes: Array[PackedVector2Array],

@@ -1,7 +1,9 @@
 extends SceneTree
 ## Headless flag test: on the test terrain, a crab comes near one flag and
-## then another, checking only the last is active, then builds a stack in the
-## group and presses rally. Every crab should come out of its stack, drop near
+## then another, checking only the last is active and only that crab is
+## saved there; the rest are brought to the flag to be saved too, with a
+## sphere each, and walked off again. Then it builds a stack in the group and
+## presses rally. Every crab should come out of its stack, drop near
 ## the active flag rally_interval apart, with the camera on the flag meanwhile,
 ## and end up standing on its own. Run with
 ##   godot --headless --path . -s tests/flag_test.gd
@@ -14,6 +16,7 @@ var frame := 0
 var ok := true
 var rally_at := INF
 var arrivals: Array[float] = []
+var homes: Array[Vector3] = []
 
 
 func _initialize() -> void:
@@ -34,6 +37,10 @@ func _physics_process(delta: float) -> bool:
 	var t := frame * delta
 	if is_equal_approx(t, 0.5):
 		_check("none active at the start", Flag.active == null)
+		# A prism's apex is its local +Y: the pennant's tip, out from the pole.
+		var pennant: Node3D = first.get_node("Pennant")
+		_check("pennant points out from the pole",
+				pennant.position.x > 0.0 and pennant.transform.basis.y.dot(Vector3.RIGHT) > 0.99)
 		for flag in [first, second]:
 			flag.global_position = _floor_under(flag.global_position)
 		first.activate()
@@ -41,15 +48,25 @@ func _physics_process(delta: float) -> bool:
 	if is_equal_approx(t, 3.0):
 		crabs = player.get_animals()
 		_check("group of six", crabs.size() == 6)
+		for crab in crabs:
+			homes.append(crab.global_position)
 		# A crab coming into the second flag's reach takes over.
 		crabs[0].drop_at(second.global_position + Vector3(0.0, 0.2, 0.3))
 	if is_equal_approx(t, 4.5):
 		_check("second active", Flag.active == second)
 		_check("first back to idle", first._pennant_mat.albedo_color == first.idle_color)
 		_check("second orange", second._pennant_mat.albedo_color == second.active_color)
-		# Bring the walker back into the group, and stack three in it.
-		crabs[0].drop_at(crabs[1].global_position + Vector3(0.0, 0.3, 0.5))
-	if is_equal_approx(t, 6.0):
+		_check("only the crab that took it is saved", second.crabs == [crabs[0]])
+		# Bring the rest to it, round the pole.
+		for i in range(1, crabs.size()):
+			crabs[i].drop_at(second.global_position + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 6.0) * 0.75 + Vector3.UP * 0.3)
+	if is_equal_approx(t, 5.2):
+		_check("all six saved (%d)" % second.crabs.size(), second.crabs.size() == 6)
+		_check("a sphere for each", second._saved_marks.get_child_count() == 6)
+		# Back where they were, to stack and rally from.
+		for i in crabs.size():
+			crabs[i].drop_at(homes[i] + Vector3(0.0, 0.3, 0.5 if i == 0 else 0.0))
+	if is_equal_approx(t, 6.2):
 		crabs = player.get_animals()
 		var stacked := 0
 		for i in range(1, crabs.size()):
@@ -60,7 +77,7 @@ func _physics_process(delta: float) -> bool:
 					break
 		print("stacked %d mounts, group %d" % [stacked, crabs.size()])
 		_check("something stacked", stacked > 0)
-	if is_equal_approx(t, 7.0):
+	if is_equal_approx(t, 7.2):
 		var press := InputEventAction.new()
 		press.action = &"rally"
 		press.pressed = true

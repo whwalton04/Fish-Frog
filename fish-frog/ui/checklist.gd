@@ -24,7 +24,7 @@ signal item_unchecked(id: StringName)
 signal item_removed(id: StringName)
 
 ## Put on the list when the game starts.
-@export var starting_items := PackedStringArray(["Find the bird!"])
+@export var starting_items := PackedStringArray()
 ## Above the items; empty for none.
 @export var title := "To do"
 @export var font: Font = preload("res://assets/fonts/ShantellSans.ttf")
@@ -209,17 +209,7 @@ func _draw_title_underline() -> void:
 
 
 func _make_fonts() -> void:
-	_fonts.clear()
-	var server := TextServerManager.get_primary_interface()
-	for bounce in bounces if not bounces.is_empty() else PackedFloat32Array([0.0]):
-		var variation := FontVariation.new()
-		variation.base_font = font
-		variation.variation_opentype = {
-			server.name_to_tag("INFM"): 100.0,
-			server.name_to_tag("BNCE"): bounce,
-			server.name_to_tag("wght"): 560.0,
-		}
-		_fonts.append(variation)
+	_fonts = ChecklistItem.boil_fonts(font, bounces)
 
 
 func _font_for(frame: int) -> Font:

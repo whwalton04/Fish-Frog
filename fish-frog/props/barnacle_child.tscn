@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/grabbable.gd" id="1_grabbable"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_child"]
+friction = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_child"]
+size = Vector3(0.2, 0.075, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="Mat_shell"]
+albedo_color = Color(0.86, 0.45, 0.14, 1)
+roughness = 0.55
+
+[sub_resource type="SphereMesh" id="Mesh_shell"]
+material = SubResource("Mat_shell")
+radius = 0.092
+height = 0.048
+radial_segments = 24
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_eye"]
+albedo_color = Color(0.08, 0.06, 0.05, 1)
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="Mesh_eye"]
+material = SubResource("Mat_eye")
+radius = 0.008
+height = 0.016
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_barnacle"]
+albedo_color = Color(0.85, 0.83, 0.76, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="Mesh_barnacle"]
+material = SubResource("Mat_barnacle")
+radius = 0.012
+height = 0.016
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_leg"]
+albedo_color = Color(0.78, 0.4, 0.13, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="Mesh_upper"]
+material = SubResource("Mat_leg")
+top_radius = 0.007
+bottom_radius = 0.008
+height = 0.06
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_lower"]
+material = SubResource("Mat_leg")
+top_radius = 0.002
+bottom_radius = 0.006
+height = 0.08
+radial_segments = 6
+rings = 1
+
+[node name="BarnacleChild" type="RigidBody3D" groups=["barnacle_child"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.6
+physics_material_override = SubResource("PhysicsMaterial_child")
+continuous_cd = true
+can_sleep = false
+script = ExtResource("1_grabbable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+shape = SubResource("BoxShape3D_child")
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Shell" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0, 0)
+mesh = SubResource("Mesh_shell")
+
+[node name="EyeL" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.014, -0.064)
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018, 0.014, -0.064)
+mesh = SubResource("Mesh_eye")
+
+[node name="Barnacle1" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.02, 0.012)
+mesh = SubResource("Mesh_barnacle")
+
+[node name="Barnacle2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.018, 0.028)
+mesh = SubResource("Mesh_barnacle")
+
+[node name="Barnacle3" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.004, 0.022, -0.02)
+mesh = SubResource("Mesh_barnacle")
+
+[node name="Leg0Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, 0.8213, 0.2465, -0.8575, 0.4928, 0.1479, 0.0000, -0.2875, 0.9578, 0.0950, 0.0150, -0.0488)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg0Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, 0.3630, 0.0786, -0.3714, -0.9074, -0.1966, 0.0000, -0.2117, 0.9773, 0.1350, -0.0075, -0.0663)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg1Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, 0.8495, 0.1166, -0.8575, 0.5097, 0.0699, 0.0000, -0.1359, 0.9907, 0.0950, 0.0150, -0.0180)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg1Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, 0.3696, 0.0366, -0.3714, -0.9240, -0.0915, 0.0000, -0.0986, 0.9951, 0.1350, -0.0075, -0.0260)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg2Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, 0.8555, -0.0587, -0.8575, 0.5133, -0.0352, 0.0000, 0.0684, 0.9977, 0.0950, 0.0150, 0.0140)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg2Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, 0.3709, -0.0184, -0.3714, -0.9273, 0.0459, 0.0000, 0.0495, 0.9988, 0.1350, -0.0075, 0.0180)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg3Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, 0.8399, -0.1728, -0.8575, 0.5039, -0.1037, 0.0000, 0.2016, 0.9795, 0.0950, 0.0150, 0.0420)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg3Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, 0.3674, -0.0546, -0.3714, -0.9184, 0.1364, 0.0000, 0.1469, 0.9891, 0.1350, -0.0075, 0.0540)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg4Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, -0.8213, -0.2465, 0.8575, 0.4928, 0.1479, -0.0000, -0.2875, 0.9578, -0.0950, 0.0150, -0.0488)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg4Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, -0.3630, -0.0786, 0.3714, -0.9074, -0.1966, 0.0000, -0.2117, 0.9773, -0.1350, -0.0075, -0.0663)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg5Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, -0.8495, -0.1166, 0.8575, 0.5097, 0.0699, -0.0000, -0.1359, 0.9907, -0.0950, 0.0150, -0.0180)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg5Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, -0.3696, -0.0366, 0.3714, -0.9240, -0.0915, 0.0000, -0.0986, 0.9951, -0.1350, -0.0075, -0.0260)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg6Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, -0.8555, 0.0587, 0.8575, 0.5133, -0.0352, -0.0000, 0.0684, 0.9977, -0.0950, 0.0150, 0.0140)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg6Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, -0.3709, 0.0184, 0.3714, -0.9273, 0.0459, 0.0000, 0.0495, 0.9988, -0.1350, -0.0075, 0.0180)
+mesh = SubResource("Mesh_lower")
+
+[node name="Leg7Upper" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.5145, -0.8399, 0.1728, 0.8575, 0.5039, -0.1037, -0.0000, 0.2016, 0.9795, -0.0950, 0.0150, 0.0420)
+mesh = SubResource("Mesh_upper")
+
+[node name="Leg7Lower" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(-0.9285, -0.3674, 0.0546, 0.3714, -0.9184, 0.1364, 0.0000, 0.1469, 0.9891, -0.1350, -0.0075, 0.0540)
+mesh = SubResource("Mesh_lower")

@@ -10,7 +10,7 @@ func use_ability() -> void:
 	pass
 
 
-## Its name and controls for the controls HUD (see ControlsHud), one per
-## line, plus a few words on anything it does by itself.
+## Its name and controls, one per line, plus a few words on anything it
+## does by itself, for anything that lists them.
 func get_controls_hint() -> String:
 	return "Crab"

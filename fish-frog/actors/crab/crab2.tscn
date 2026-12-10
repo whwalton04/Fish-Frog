@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://2obt2nximl5j" path="res://actors/crab/crab2.gd" id="1_crab2"]
 [ext_resource type="Script" uid="uid://bp0tojimaw4t6" path="res://actors/foothold.gd" id="2_foothold"]
+[ext_resource type="Script" path="res://assets/audio/crab_crawl.gd" id="3_crawl"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_shell"]
 friction = 0.3
@@ -105,3 +106,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122, 0.015, 0.07)
 gizmo_extents = 0.03
 script = ExtResource("2_foothold")
 lift = 0.03
+
+[node name="Crawl" type="AudioStreamPlayer3D" parent="." unique_id=1688204311]
+script = ExtResource("3_crawl")

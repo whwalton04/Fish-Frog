@@ -20,7 +20,8 @@ func _initialize() -> void:
 		backdrop.size = root.size
 		root.add_child(backdrop)
 		root.move_child(backdrop, 0)
-	_expect(checklist.get_item_ids() == [&"Find the bird!"], "starts with Find the bird!")
+	_expect(checklist.get_item_ids().is_empty(), "starts empty")
+	_expect(checklist.add_item("Find the bird!"), "add the first item")
 	await _wait(0.8, "01_started")
 
 	_expect(checklist.add_item("Reach the twin peaks", &"peaks"), "add returns true")

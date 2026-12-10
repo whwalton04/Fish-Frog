@@ -3,9 +3,10 @@ class_name Flag
 extends Node3D
 ## A pole with a triangular pennant. An animal (a crab or the bird) coming
 ## near makes it the active flag, and the pennant turns the crabs' orange;
-## only one flag is active at a time. It remembers the animals in the group
-## that took it, and the player's rally action drops those back onto it (see
-## Player).
+## only one flag is active at a time. The player's animals brought within
+## save_radius of it, while it's active, are saved there: a small sphere of
+## each one's colour circles over the flag, and the player's rally action
+## drops those back onto it (see Player).
 ##
 ## In the editor the pole and pennant are drawn at the default size, with the
 ## flag's name above them (visible through the ground). The name turns red
@@ -16,6 +17,9 @@ extends Node3D
 @export_range(0.05, 3.0, 0.01) var height := 0.3
 ## How near an animal's centre must come to make this the active flag (m).
 @export_range(0.05, 3.0, 0.01) var reach := 0.5
+## How near the player's animals must come, across the ground, to be saved
+## at it while it's active (m).
+@export_range(0.1, 5.0, 0.05) var save_radius := 1.2
 @export var idle_color := Color(0.92, 0.9, 0.84)
 @export var active_color := Color(0.82, 0.32, 0.18)
 ## Editor only: moves the flag down (or up) onto the ground beneath it.
@@ -24,9 +28,13 @@ extends Node3D
 ## The active flag, or null.
 static var active: Flag
 
-## The animals in the group when this flag was taken, and the one that took
-## it with its stack. Empty if it was activated with no animal.
+## The animals saved at it: the one that took it, with its stack, and the
+## player's others brought within save_radius since. Empty if it was
+## activated with no animal.
 var crabs: Array[Node3D] = []
+
+# Over the flag, one sphere for each saved animal.
+var _saved_marks: Node3D
 
 var _pennant_mat: StandardMaterial3D
 var _label: Label3D
@@ -66,11 +74,34 @@ func _ready() -> void:
 	shape.radius = reach
 	$Reach/Shape.shape = shape
 	$Reach.body_entered.connect(_on_body_entered)
+	_saved_marks = Node3D.new()
+	_saved_marks.position = Vector3.UP * (height * 1.25)
+	add_child(_saved_marks)
 	_show_active()
 
 
-func _process(_delta: float) -> void:
-	if not Engine.is_editor_hint() or not _label:
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or active != self:
+		return
+	var player := Player.find(get_tree())
+	if not player:
+		return
+	var added := false
+	for animal in player.get_animals():
+		var d := animal.global_position - global_position
+		if animal not in crabs and Vector2(d.x, d.z).length() < save_radius:
+			crabs.append(animal)
+			added = true
+	if added:
+		_show_saved()
+
+
+func _process(delta: float) -> void:
+	if not Engine.is_editor_hint():
+		if _saved_marks and _saved_marks.visible:
+			_saved_marks.rotate_y(delta * 1.2)
+		return
+	if not _label:
 		return
 	var ground := _terrain_height()
 	var buried := not is_nan(ground) and global_position.y < ground - 0.05
@@ -88,17 +119,11 @@ func get_top() -> Vector3:
 	return global_position + global_basis.y * height
 
 
-## Makes this the active flag, taken by `by`, if an animal: remembers its group
-## (the animals of the Player it's in, or failing that the scene's first
-## Player) and its stack.
+## Makes this the active flag, taken by `by`, if an animal: saves it and its
+## stack (the player's others are saved as they come within save_radius).
 func activate(by: Node3D = null) -> void:
 	crabs.clear()
 	if by:
-		var player := by.get_parent() as Player
-		if not player:
-			player = _find_player()
-		if player:
-			crabs.append_array(player.get_animals())
 		var stack: Array = by.get_stacked() if by.has_method("get_stacked") else [by]
 		for crab in stack:
 			if crab not in crabs:
@@ -110,20 +135,43 @@ func activate(by: Node3D = null) -> void:
 	_show_active()
 
 
+## Only the player's animals take it, not strays.
 func _on_body_entered(body: Node3D) -> void:
-	if "move_direction" in body and active != self:
+	if "move_direction" in body and active != self and body.get_parent() is Player:
 		activate(body)
-
-
-func _find_player() -> Player:
-	for node in get_tree().root.find_children("*", "Node3D", true, false):
-		if node is Player:
-			return node
-	return null
 
 
 func _show_active() -> void:
 	_pennant_mat.albedo_color = active_color if active == self else idle_color
+	_show_saved()
+
+
+func _show_saved() -> void:
+	if not _saved_marks:
+		return
+	for mark in _saved_marks.get_children():
+		mark.queue_free()
+	_saved_marks.visible = active == self
+	if active != self:
+		return
+	var saved := crabs.filter(func(animal: Node3D) -> bool: return is_instance_valid(animal))
+	var ring := height * 0.12 * sqrt(float(saved.size())) if saved.size() > 1 else 0.0
+	for i in saved.size():
+		var animal: Node3D = saved[i]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = animal.get_color() if animal.has_method("get_color") else Color.WHITE
+		mat.emission_enabled = true
+		mat.emission = mat.albedo_color
+		mat.emission_energy_multiplier = 0.4
+		var sphere := SphereMesh.new()
+		sphere.radius = height * 0.06
+		sphere.height = height * 0.12
+		sphere.material = mat
+		var mark := MeshInstance3D.new()
+		mark.mesh = sphere
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.position = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / saved.size()) * ring
+		_saved_marks.add_child(mark)
 
 
 ## The terrain's height under the flag, or NAN off the terrain or with none.

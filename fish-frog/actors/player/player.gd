@@ -15,11 +15,15 @@ extends Node3D
 ## own while the rest wait; Q goes back to the group. The animals cycle in
 ## child order, with each stack together from the bottom up, so in a stack
 ## right goes up it and left down it, and going past its top or bottom moves
-## on to the animals outside it. The group is whoever is near each other: an
-## animal left far from the others is dropped off beside the player, and an
-## animal in the `animals` group that comes near a member joins. Walking the
-## controlled animal away from the others makes it the group instead: the
-## others are dropped off, and it gathers a new group from whoever it meets.
+## on to the animals outside it. An animal in the `animals` group that comes
+## near a member joins, and stays in the group however far it's left behind,
+## to be picked with the arrows from anywhere. Steering the group (Q) moves
+## those near the last one steered, link by link within leave_radius; the
+## rest wait where they are.
+##
+## An animal also in the `strangers` group doesn't join by coming near; it
+## joins when something calls add_animal(), as a Talker does once it has had
+## its say. One with a Leash keeps within it while it's walked.
 ##
 ## While steering one animal, the animal it's looking at (nearest the middle of
 ## the view, within its mount_range) is marked with an arrow, and the mount
@@ -34,20 +38,31 @@ extends Node3D
 ## steered, and its own controls have the mouse; the camera rig takes over
 ## again, facing the same way, when it gives none.
 ##
+## Steering the group when it's only one animal steers that one on its own,
+## so it can mount and use its ability without picking it with the arrows.
+##
 ## The ability action (shift) uses the controlled animal's ability, if
 ## it has one (see SpecialCrab and Bird). An ability with something to aim
 ## at, such as a GrabCrab's prop to pick up or the spot a throw lands, is
 ## marked with an arrow like the one for mounting; a throw lands where the
-## view meets the floor, as a jump does.
+## view meets the floor, as a jump does. Holding food within reach of a
+## hungry animal (see BirdFeeding), the ability feeds it instead, and a ring
+## round that animal takes the place of the arrow.
 ##
-## The rally action (U) drops the animals that were in the group when the
-## active Flag was taken (see Flag.crabs) back onto it, one by one,
-## rally_interval apart, taking them out of any stacks first. They become the
-## group again, wherever they had got to; any others in the group now stay
+## The rally action (U) drops the animals saved at the active Flag (the
+## ones brought to it; see Flag.crabs) back onto it, one by one,
+## rally_interval apart, taking them out of any stacks first; any others stay
 ## where they are. It also puts every Grabbable back where it started, flag
-## or no flag; they aren't rallied.
+## or no flag; they aren't rallied. An animal whose `rallies` is false, such
+## as a RiverFish living in its pond, is never rallied.
 
 const ANIMAL_GROUP := &"animals"
+const STRANGER_GROUP := &"strangers"
+## Hungry animals' BirdFeeding nodes.
+const FEEDER_GROUP := &"feeders"
+const GROUP := &"players"
+## Surfaces whose normal points up less than this are walls, for aiming.
+const WALL_NORMAL_Y := 0.5
 
 ## How far ahead of the group's centre the animals aim for (m). Closer
 ## converges harder.
@@ -56,8 +71,8 @@ const ANIMAL_GROUP := &"animals"
 @export var max_converge_deg := 35.0
 ## A stray joins when it comes this close to any member, across the ground (m).
 @export var join_radius := 1.5
-## A member leaves when it's this far from the rest, across the ground (m).
-## Wider than join_radius, so one at the edge doesn't flicker in and out.
+## Steering the group moves the members within this of one another, link by
+## link from the last one steered, across the ground (m).
 @export var leave_radius := 3.0
 ## The most an animal can be off the middle of the view and still be the one
 ## looked at (degrees).
@@ -96,6 +111,8 @@ var has_jump_target := false
 var _arrow: MeshInstance3D
 # Marks what the controlled animal's ability aims at.
 var _ability_arrow: MeshInstance3D
+# Rings a hungry animal the controlled one can feed.
+var _feed_ring: MeshInstance3D
 # Animals still to drop in a rally, the flag, and seconds to the next drop.
 var _rally_queue: Array[Node3D] = []
 var _rally_flag: Flag
@@ -103,20 +120,33 @@ var _rally_clock := 0.0
 var _rally_count := 0
 # The controlled animal's own camera while it's looked through, or null.
 var _animal_camera: Camera3D
+# The animal steered on its own last; the group is steered around it.
+var _last_steered: Node3D
+
+
+## The first Player in tree, or null.
+static func find(tree: SceneTree) -> Player:
+	return tree.get_first_node_in_group(GROUP) as Player
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_arrow = _make_arrow()
 	add_child(_arrow)
 	_ability_arrow = _make_arrow()
 	add_child(_ability_arrow)
+	_feed_ring = _make_ring()
+	add_child(_feed_ring)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
 	if event.is_action_pressed("ability"):
-		if controlled and controlled.has_method("use_ability"):
+		var feeder := _feeder()
+		if feeder:
+			feeder.take_from(controlled)
+		elif controlled and is_instance_valid(controlled) and controlled.has_method("use_ability"):
 			controlled.use_ability()
 		get_viewport().set_input_as_handled()
 		return
@@ -160,6 +190,10 @@ func _physics_process(delta: float) -> void:
 			animal.move_direction = Vector3.ZERO
 		return
 	_update_membership()
+	if not is_instance_valid(controlled):
+		var group := get_steered()
+		if group.size() == 1:
+			_control(group[0])
 	_update_jump_target()
 	_update_throw_target()
 	var steered := get_steered()
@@ -194,7 +228,7 @@ func _physics_process(delta: float) -> void:
 		var turn := 0.0
 		if to_focus.length_squared() > 1e-4:
 			turn = clampf(move.signed_angle_to(to_focus, Vector3.UP), -limit, limit)
-		animal.move_direction = move.rotated(Vector3.UP, turn)
+		animal.move_direction = _leashed(animal, move.rotated(Vector3.UP, turn))
 		if "facing_direction" in animal:
 			animal.facing_direction = forward.rotated(Vector3.UP, turn)
 
@@ -212,8 +246,14 @@ func _process(_delta: float) -> void:
 		var size: float = controlled.get("size") if "size" in controlled else 1.0
 		_arrow.global_position = jump_target + Vector3.UP * (0.02 + bob) * size
 		_arrow.scale = Vector3.ONE * size
+	var feeder := _feeder() if active else null
+	_feed_ring.visible = feeder != null
+	if feeder:
+		_feed_ring.global_position = feeder.get_ring_center()
+		_feed_ring.scale = Vector3.ONE * feeder.ring_radius * (1.0 + bob * 2.0)
 	var marker: Variant = null
-	if active and controlled and is_instance_valid(controlled) and controlled.has_method("get_ability_marker"):
+	if active and not feeder and controlled and is_instance_valid(controlled) \
+			and controlled.has_method("get_ability_marker"):
 		marker = controlled.get_ability_marker()
 	_ability_arrow.visible = marker != null
 	if marker != null:
@@ -240,6 +280,17 @@ func _update_view() -> void:
 		if is_instance_valid(was) and was.is_inside_tree():
 			$CameraRig.look_along(was.global_basis)
 		$CameraRig.make_current()
+
+
+## The BirdFeeding the controlled animal would feed with the ability: one
+## within reach of it while it holds food. Null for none.
+func _feeder() -> Node:
+	if not controlled or not is_instance_valid(controlled):
+		return null
+	for feeder in get_tree().get_nodes_in_group(FEEDER_GROUP):
+		if feeder.food_from(controlled):
+			return feeder
+	return null
 
 
 ## Whether the view is the controlled animal's own camera, not the rig's.
@@ -270,23 +321,20 @@ func _find_looked_at() -> Node3D:
 	return best
 
 
-## Makes the animals that were in the group when the active flag was taken
-## the group again, takes each out of its stack, then queues them to drop onto
-## the flag, the first straight away. The rest of the group is let go, where
-## it is. A flag taken with no group behind it rallies the group as it is.
+## Takes the animals saved at the active flag out of their stacks, then
+## queues them to drop onto it, the first straight away. The rest of the
+## group stays where it is. A flag taken with none saved rallies the group.
 func _start_rally() -> void:
 	if not is_instance_valid(Flag.active) or not _rally_queue.is_empty():
 		return
 	_rally_flag = Flag.active
 	var rallied: Array[Node3D] = []
 	for animal in _rally_flag.crabs:
-		if is_instance_valid(animal) and not animal.is_queued_for_deletion() and animal not in rallied:
+		if is_instance_valid(animal) and not animal.is_queued_for_deletion() and animal not in rallied \
+				and _rallies(animal):
 			rallied.append(animal)
 	if rallied.is_empty():
-		rallied = get_animals()
-	for animal in get_animals():
-		if animal not in rallied:
-			_release(animal)
+		rallied = get_animals().filter(_rallies)
 	for animal in rallied:
 		if animal.get_parent() != self:
 			animal.reparent(self)
@@ -298,6 +346,12 @@ func _start_rally() -> void:
 	for animal in _rally_queue:
 		if animal.has_method("leave_stack"):
 			animal.leave_stack()
+
+
+## Whether the rally drops `animal` onto the flag: all but those that say
+## otherwise with `rallies`, such as a RiverFish, which stays in its water.
+func _rallies(animal: Node3D) -> bool:
+	return animal.get(&"rallies") != false
 
 
 func _rally_step(delta: float) -> void:
@@ -350,7 +404,8 @@ func _update_throw_target() -> void:
 
 ## Where the view meets the floor, brought within min_radius..max_radius of
 ## `from` across the ground, the way the view looks; null if there's no floor
-## there.
+## there. A view that meets a wall, such as the side of the rocks, aims over
+## it as far as max_radius, onto whatever is there.
 func _view_floor_spot(from: Vector3, min_radius: float, max_radius: float) -> Variant:
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
@@ -367,7 +422,8 @@ func _view_floor_spot(from: Vector3, min_radius: float, max_radius: float) -> Va
 	if not hit.is_empty():
 		var across: Vector3 = hit.position - from
 		across.y = 0.0
-		if across.dot(dir) > 0.0:
+		var normal: Vector3 = hit.normal
+		if across.dot(dir) > 0.0 and normal.y >= WALL_NORMAL_Y:
 			distance = across.length()
 	distance = clampf(distance, min_radius, max_radius)
 	var spot := from + dir * distance
@@ -403,6 +459,29 @@ func _make_arrow() -> MeshInstance3D:
 	return arrow
 
 
+## A ring of radius 1, in the arrow's colour, that always faces the camera,
+## drawn over everything; scaled to the radius wanted.
+func _make_ring() -> MeshInstance3D:
+	var ring := _make_arrow()
+	var mat: Material = ring.mesh.surface_get_material(0)
+	var mesh := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var points := PackedVector3Array()
+	const SEGMENTS := 40
+	const WIDTH := 0.14
+	for i in SEGMENTS + 1:
+		var angle := TAU * i / SEGMENTS
+		var out := Vector3(cos(angle), sin(angle), 0.0)
+		points.append(out * (1.0 - WIDTH * 0.5))
+		points.append(out * (1.0 + WIDTH * 0.5))
+	arrays[Mesh.ARRAY_VERTEX] = points
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+	mesh.surface_set_material(0, mat)
+	ring.mesh = mesh
+	return ring
+
+
 func get_animals() -> Array[Node3D]:
 	var animals: Array[Node3D] = []
 	for child in get_children():
@@ -411,11 +490,29 @@ func get_animals() -> Array[Node3D]:
 	return animals
 
 
-## The animals the input moves: the controlled one, or else the group.
+## The animals the input moves: the controlled one, or else those of the
+## group near the last one steered (see leave_radius).
 func get_steered() -> Array[Node3D]:
 	if controlled and is_instance_valid(controlled) and not controlled.is_queued_for_deletion():
 		return [controlled]
-	return get_animals()
+	var animals := get_animals()
+	if not is_instance_valid(_last_steered) or _last_steered not in animals:
+		return animals
+	for cluster in _clusters(animals):
+		if _last_steered in cluster:
+			var near: Array[Node3D] = []
+			near.assign(cluster)
+			return near
+	return animals
+
+
+## Puts `animal` in the group, wherever it is, if it's not already, and out
+## of the `strangers` group.
+func add_animal(animal: Node3D) -> void:
+	animal.remove_from_group(STRANGER_GROUP)
+	animal.add_to_group(ANIMAL_GROUP)
+	if animal.get_parent() != self:
+		animal.reparent(self)
 
 
 ## Where the camera looks: the flag while the group drops onto it in a rally,
@@ -440,13 +537,22 @@ func get_center() -> Vector3:
 ## Takes the animal `step` along from the controlled one in get_cycle(),
 ## wrapping round; from the group, the first or the last.
 func _cycle(step: int) -> void:
+	var next := get_neighbour(step)
+	if next:
+		_control(next)
+
+
+## The animal the arrows would take `step` along get_cycle() from the
+## controlled one (1 for right, -1 for left), wrapping round; from the
+## group, the first or the last. Null with no animals.
+func get_neighbour(step: int) -> Node3D:
 	var order := get_cycle()
 	if order.is_empty():
-		return
+		return null
 	var at := order.find(controlled)
 	if at < 0:
 		at = -1 if step > 0 else order.size()
-	_control(order[posmod(at + step, order.size())])
+	return order[posmod(at + step, order.size())]
 
 
 ## The group's animals in the order the arrows go through them: child order,
@@ -477,6 +583,21 @@ func _control(animal: Node3D) -> void:
 		if animal and animal.has_method("set_controlled"):
 			animal.set_controlled(true)
 	controlled = animal
+	if animal:
+		_last_steered = animal
+
+
+## `move` for walker, kept inside the Leash of it or anyone in its stack.
+func _leashed(walker: Node3D, move: Vector3) -> Vector3:
+	var stack: Array = walker.get_stacked() if walker.has_method("get_stacked") else [walker]
+	for member in stack:
+		# A Leash, by its meta: see Leash.META.
+		if not member.has_meta(&"leash"):
+			continue
+		var leash: Variant = member.get_meta(&"leash")
+		if is_instance_valid(leash):
+			move = leash.limit(walker.global_position, move)
+	return move
 
 
 ## The animal that walks for `animal`: the bottom of its stack.
@@ -488,33 +609,17 @@ func _walker(animal: Node3D) -> Node3D:
 	return animal
 
 
-## Keeps the controlled animal's cluster of members, or with none controlled
-## the biggest, dropping off the rest, then takes in strays near it.
+## Takes in strays that come near any member. Nobody leaves.
 func _update_membership() -> void:
-	var keep: Array[Node3D] = []
-	for cluster in _clusters(get_animals()):
-		if controlled in cluster:
-			keep = cluster
-			break
-		if cluster.size() > keep.size():
-			keep = cluster
-	for animal in get_animals():
-		if animal not in keep:
-			_release(animal)
-	if keep.is_empty():
+	var members := get_animals()
+	if members.is_empty():
 		return
 	for animal in get_tree().get_nodes_in_group(ANIMAL_GROUP):
 		if animal is Node3D and not animal.get_parent() is Player and "move_direction" in animal \
-				and not animal.is_queued_for_deletion() and _near_any(animal, keep, join_radius):
-			animal.reparent(self)
-			keep.append(animal)
-
-
-func _release(animal: Node3D) -> void:
-	animal.add_to_group(ANIMAL_GROUP)
-	animal.reparent(get_parent())
-	if animal != controlled:
-		animal.move_direction = Vector3.ZERO
+				and not animal.is_in_group(STRANGER_GROUP) and not animal.is_queued_for_deletion() \
+				and _near_any(animal, members, join_radius):
+			add_animal(animal)
+			members.append(animal)
 
 
 ## Splits the animals into groups that are each within leave_radius of one

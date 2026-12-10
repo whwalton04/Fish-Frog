@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://brauj31o0k54e"]
+
+[sub_resource type="Shader" id="Bands"]
+code = "shader_type spatial;
+#include \"res://assets/materials/two_tone_light.gdshaderinc\"
+// The river fish's bands (actors/fish/island_stripes.tres), faded.
+varying float along_body;
+void vertex() {
+	along_body = (VERTEX.z + 1.38) / 2.59;
+}
+void fragment() {
+	float d = min(min(abs(along_body - 0.21), abs(along_body - 0.53)), abs(along_body - 0.79));
+	vec3 rim = mix(vec3(0.16, 0.18, 0.18), vec3(0.66, 0.42, 0.3), smoothstep(0.067, 0.077, d));
+	ALBEDO = mix(vec3(0.82, 0.8, 0.74), rim, smoothstep(0.042, 0.052, d));
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}"
+
+[resource]
+render_priority = 0
+shader = SubResource("Bands")
+shader_parameter/shade_brightness = 0.54
+shader_parameter/light_cutoff = 0.25
