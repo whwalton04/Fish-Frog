@@ -11,6 +11,8 @@ REMOTE="${REMOTE:-$(git remote get-url origin 2>/dev/null || git remote get-url 
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
+# Keep Godot from importing exports and screenshots into the next pck.
+touch build/.gdignore
 "$GODOT" --headless --import
 "$GODOT" --headless --export-release "Web" "$OUT/index.html"
 touch "$OUT/.nojekyll"
