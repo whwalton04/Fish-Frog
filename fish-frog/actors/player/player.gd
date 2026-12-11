@@ -275,6 +275,8 @@ func _update_view() -> void:
 	var was := _animal_camera
 	_animal_camera = view
 	if view:
+		if controlled is Bird:
+			controlled.camera_pivot.snap_to_bird()
 		view.make_current()
 	elif active and has_node("CameraRig"):
 		if is_instance_valid(was) and was.is_inside_tree():
@@ -576,6 +578,7 @@ func get_cycle() -> Array[Node3D]:
 
 
 func _control(animal: Node3D) -> void:
+	var changed := controlled != animal
 	if controlled and is_instance_valid(controlled) and controlled != animal:
 		controlled.move_direction = Vector3.ZERO
 		_walker(controlled).move_direction = Vector3.ZERO
@@ -589,6 +592,8 @@ func _control(animal: Node3D) -> void:
 	controlled = animal
 	if animal:
 		_last_steered = animal
+	if changed and is_node_ready() and has_node("CameraRig"):
+		$CameraRig.snap_to_focus(get_focus())
 
 
 ## `move` for walker, kept inside the Leash of it or anyone in its stack.

@@ -54,6 +54,21 @@ func _initialize() -> void:
 	_check("over the lip: camera outside", _outside(camera.global_position),
 			"cam=%s" % camera.global_position)
 
+	# Switch across the raised platform in both directions.
+	var other := preload("res://actors/crab/grab_crab.tscn").instantiate() as GrabCrab
+	player.add_child(other)
+	other.freeze = true
+	other.global_position = Vector3(0, 0.12, -6.5)
+	player._control(crab)
+	await _settle(Vector3(0, 0.12, -13), 0)
+	var clearance := INF
+	for target in [other, crab]:
+		player._control(target)
+		for i in 50:
+			await physics_frame
+			clearance = minf(clearance, _clearance(camera.global_position))
+	_check("switch across a ridge keeps the camera clear", clearance > 0.06, "clearance=%.3f" % clearance)
+
 	# A rally must snap to the new flag before smoothing resumes. Otherwise
 	# the camera can take a straight path beneath the beach on the way there.
 	var flag := preload("res://props/flag.tscn").instantiate() as Flag

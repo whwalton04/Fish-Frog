@@ -37,6 +37,7 @@ const GameBindings := preload("res://ui/game_bindings.gd")
 
 ## The prop it's carrying, or null.
 var held: Grabbable
+var _ignored_carrier: PhysicsBody3D
 ## Where a throw lands, and whether there's anywhere to; set by Player.
 var throw_target := Vector3.ZERO
 var has_throw_target := false
@@ -91,6 +92,7 @@ func grab(prop: Grabbable) -> bool:
 	held = prop
 	prop.carrier = self
 	prop.add_collision_exception_with(self)
+	_ignore_carrier(carried_by as PhysicsBody3D)
 	# Feet on it step off, as it rises.
 	for leg in _legs:
 		if leg.planted and leg.collider == prop:
@@ -106,6 +108,7 @@ func grab(prop: Grabbable) -> bool:
 
 ## Lets go of the prop where it is, to fall.
 func release() -> void:
+	_ignore_carrier(null)
 	if is_instance_valid(held):
 		held.remove_collision_exception_with(self)
 		if held.carrier == self:
@@ -167,6 +170,23 @@ func mount_onto(target: Node3D) -> bool:
 		held.linear_velocity = linear_velocity
 		held.angular_velocity = Vector3.ZERO
 	return true
+
+
+## The held prop follows above the shell, inside the bird's carry pose.
+func set_carried(by: Node3D) -> void:
+	super(by)
+	_ignore_carrier(by as PhysicsBody3D)
+
+
+func _ignore_carrier(body: PhysicsBody3D) -> void:
+	if is_instance_valid(held):
+		if is_instance_valid(_ignored_carrier):
+			held.remove_collision_exception_with(_ignored_carrier)
+		if is_instance_valid(body) and body not in held.get_collision_exceptions():
+			held.add_collision_exception_with(body)
+			_ignored_carrier = body
+			return
+	_ignored_carrier = null
 
 
 ## A fresh crab carries nothing.

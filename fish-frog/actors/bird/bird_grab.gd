@@ -139,7 +139,7 @@ func find_grab_target() -> RigidBody3D:
 		var distance := offset.length_squared()
 		if distance > grab_radius * grab_radius or distance >= nearest_distance:
 			continue
-		var ray := PhysicsRayQueryParameters3D.create(bird.global_position, body.global_position, bird.collision_mask, [bird.get_rid(), body.get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(bird.global_position, body.global_position, bird.collision_mask, _carry_exclusions(body))
 		ray.hit_from_inside = true
 		if not space.intersect_ray(ray).is_empty():
 			continue
@@ -207,6 +207,13 @@ func _measure_half_size(body: Node3D) -> Vector3:
 	return Vector3.ONE * default_half_size
 
 
+func _carry_exclusions(body: RigidBody3D) -> Array[RID]:
+	var exclude: Array[RID] = [bird.get_rid(), body.get_rid()]
+	if body is GrabCrab and is_instance_valid(body.held):
+		exclude.append(body.held.get_rid())
+	return exclude
+
+
 func _carry_position() -> Vector3:
 	var grip_basis := visuals.global_basis.orthonormalized() if visuals else bird.global_basis.orthonormalized()
 	var grounded := bool(bird.get("is_grounded"))
@@ -214,7 +221,7 @@ func _carry_position() -> Vector3:
 	var point := bird.global_position + grip_basis * offset
 	if grounded:
 		var ray := PhysicsRayQueryParameters3D.create(bird.global_position,
-			bird.global_position + Vector3.DOWN * 2.0, bird.collision_mask, [bird.get_rid(), held_body.get_rid()])
+			bird.global_position + Vector3.DOWN * 2.0, bird.collision_mask, _carry_exclusions(held_body))
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		if not hit.is_empty():
 			point.y = maxf(point.y, hit.position.y + _half_size.y * 2.0 + ground_clearance)

@@ -86,6 +86,12 @@ func _process(delta: float) -> void:
 	_update_speed_effects(delta, accelerating)
 
 
+func snap_to_bird() -> void:
+	global_position = get_parent().global_position + Vector3.UP * height_offset
+	camera.position = Vector3.ZERO
+	reset_physics_interpolation()
+
+
 func _is_player_driven() -> bool:
 	return get_parent().has_method("is_player_driven") and get_parent().is_player_driven()
 

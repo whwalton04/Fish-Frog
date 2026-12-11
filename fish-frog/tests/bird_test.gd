@@ -19,7 +19,8 @@ var player: Player
 var bird: Bird
 var flag: Flag
 var block: Grabbable
-var crab: ContactCrab
+var fish: Grabbable
+var crab: GrabCrab
 var frame := 0
 var ok := true
 var start := Vector3.ZERO
@@ -129,11 +130,14 @@ func _physics_process(delta: float) -> bool:
 		# Clear of the block, for the crab.
 		bird.drop_at(Vector3(-6.0, -0.1, 3.0))
 	if _at(t, 11.9):
-		for node in root.find_children("*", "ContactCrab", true, false):
-			crab = node
-			break
+		crab = preload("res://actors/crab/grab_crab.tscn").instantiate()
+		player.get_parent().add_child(crab)
+		fish = preload("res://props/dead_fish.tscn").instantiate()
+		player.get_parent().add_child(fish)
 		var ahead := Vector3(-sin(bird.yaw), 0.0, -cos(bird.yaw))
 		crab.drop_at(bird.global_position + ahead * 0.3 + Vector3.DOWN * 0.05)
+		fish.global_position = crab.get_hold_point() + Vector3.UP * fish.get_half_height()
+		crab.grab(fish)
 	if _at(t, 12.6):
 		_check("arrow over the crab", bird.get_ability_marker() != null
 				and bird._grabber().find_grab_target() == crab)
@@ -141,6 +145,8 @@ func _physics_process(delta: float) -> bool:
 	if _at(t, 12.8):
 		_check("picks up the crab", bird._grabber().held_body == crab and crab.is_carried()
 				and crab.carried_by == bird)
+		_check("fish stays in the claw and cannot push the bird", crab.held == fish
+				and (bird in fish.get_collision_exceptions() or fish in bird.get_collision_exceptions()))
 		_check("crab hangs its legs", crab._legs.all(func(l): return not l.planted)
 				and not crab.can_walk() and not crab.can_be_mounted())
 		start = crab.global_position
@@ -157,10 +163,12 @@ func _physics_process(delta: float) -> bool:
 		_press(&"mount")
 	if _at(t, 14.3):
 		print("crab lifted %.2f m" % (crab.global_position.y - takeoff_y))
-		_check("flies off with the crab", bird.is_flying() and crab.is_carried()
+		_check("flies off with the crab", bird.is_flying() and crab.is_carried() and crab.held == fish
 				and crab.global_position.y > takeoff_y + 0.15)
 		_press(&"ability")
 	if _at(t, 14.4):
+		_check("drop restores bird/fish collisions", bird not in fish.get_collision_exceptions()
+				and fish not in bird.get_collision_exceptions())
 		_check("drops the crab", not crab.is_carried() and bird._grabber().held_body == null
 				and not crab.lock_rotation)
 	if _at(t, 19.0):

@@ -187,6 +187,10 @@ func snap_to_rally(destination: Vector3) -> void:
 	_shot_target = null
 	_shot_returning = false
 	_yaw_goal = NAN
+	snap_to_focus(destination)
+
+
+func snap_to_focus(destination: Vector3) -> void:
 	global_position = _pivot(destination + Vector3.UP * height_offset)
 	_arm_length = 0.0
 	_arm.spring_length = 0.0
