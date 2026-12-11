@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless split test: on the test terrain, takes one crab off on its own
 ## and walks it far from the others. It stays in the group, and the arrows
 ## still reach it and the others. Switching to one of the others and going
-## back to the group (Q) steers those near it, while the far one waits. Run
+## back to the group (G) steers those near it, while the far one waits. Run
 ## with
 ##   godot --headless --path . -s tests/split_test.gd
 var player: Player

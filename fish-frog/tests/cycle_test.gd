@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test of switching control with the arrows and Q. On the test
+## Headless test of switching control with Q, E and G. On the test
 ## terrain, stacks Crab3 and Crab2 on Crab4, then walks right through the group
 ## and back left, checking the stack comes bottom to top going right, top to
 ## bottom going left, and that the ends wrap round. Run with
@@ -35,16 +35,16 @@ func _physics_process(_delta: float) -> bool:
 				order == ["Crab1", "Crab4", "Crab3", "Crab2", "Crab5", "Crab6"])
 		var right := []
 		for i in order.size() + 1:
-			_press(&"control_next")
+			_press(KEY_E)
 			right.append(String(player.controlled.name))
 		print("right %s" % [right])
 		_check("right goes up the stack and on out of it",
 				right == ["Crab1", "Crab4", "Crab3", "Crab2", "Crab5", "Crab6", "Crab1"])
-		_press(&"control_group")
-		_check("Q back to the group", player.controlled == null)
+		_press(KEY_G)
+		_check("G back to the group", player.controlled == null)
 		var left := []
 		for i in order.size() + 1:
-			_press(&"control_previous")
+			_press(KEY_Q)
 			left.append(String(player.controlled.name))
 		print("left %s" % [left])
 		_check("left comes down the stack and on out of it",
@@ -54,10 +54,14 @@ func _physics_process(_delta: float) -> bool:
 	return false
 
 
-func _press(action: StringName) -> void:
-	var event := InputEventAction.new()
-	event.action = action
+func _press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
 	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	event = event.duplicate()
+	event.pressed = false
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 

@@ -1,13 +1,13 @@
 class_name GroupSwitcher
 extends CanvasLayer
 ## In the bottom corners of the screen, hand-drawn like the Checklist and the
-## Dialogue box: who the arrow keys switch to. The animal the left arrow
-## would take is in the bottom-left corner and the one the right arrow
+## Dialogue box: who Q and E switch to. The animal Q
+## would take is in the bottom-left corner and the one E
 ## would take in the bottom-right, each in a little inked frame, as a flat
 ## picture of it in its colour with an inked outline, named underneath,
-## with its arrow beside it. It's there while the player has more than one
+## with its key beside it. It's there while the player has more than one
 ## animal to switch between and is steering them (not while someone is
-## talking, say), and the frame on the side of the arrow pressed jumps.
+## talking, say), and the frame on the side of the key pressed jumps.
 ##
 ## Each picture is its animal's outline, taken by a camera of the side's
 ## own when the animal comes to that side, and once more when it has had a
@@ -194,7 +194,7 @@ func _process(delta: float) -> void:
 	_canvas.queue_redraw()
 
 
-# The frame on the side of the arrow pressed jumps.
+# The frame on the side of the key pressed jumps.
 func _input(event: InputEvent) -> void:
 	if not _was_shown or event.is_echo():
 		return
@@ -361,20 +361,9 @@ func _draw_side(side: Portrait, rect: Rect2, font_now: Font) -> void:
 			b + dir * rng.randf_range(1.0, 5.0),
 		]))
 		colors.append(ChecklistItem.INK)
-	# The arrow key that switches to it, on the frame's inner side, pointing
-	# out at it.
-	var out := -1.0 if side.index == 0 else 1.0
-	var tip := Vector2(rect.end.x + 10.0 if side.index == 0 else rect.position.x - 10.0, centre.y)
-	var tail := tip - Vector2(out * 18.0, 0.0)
-	strokes.append(PackedVector2Array([tail + _wobble(rng, 0.8), tip + _wobble(rng, 0.6)]))
-	strokes.append(PackedVector2Array([
-		tip + Vector2(-out * 7.0, -7.0) + _wobble(rng, 0.7),
-		tip + _wobble(rng, 0.4),
-		tip + Vector2(-out * 7.0, 7.0) + _wobble(rng, 0.7),
-	]))
-	colors.append(ChecklistItem.INK)
-	colors.append(ChecklistItem.INK)
 	ChecklistItem.draw_strokes(_canvas, strokes, colors)
+	var key_x := rect.end.x + 18.0 if side.index == 0 else rect.position.x - 18.0
+	_draw_text("Q" if side.index == 0 else "E", Vector2(key_x, centre.y + font_size * 0.35), font_now, font_size)
 	var label_y := rect.end.y + font_now.get_ascent(font_size) + 3.0
 	_draw_text(name_of(side.animal), Vector2(centre.x, label_y), font_now, font_size)
 	_canvas.draw_set_transform(Vector2.ZERO)

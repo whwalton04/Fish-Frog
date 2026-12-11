@@ -11,13 +11,13 @@ extends Node3D
 ## the group's centre, so they crowd together as they go. A lone animal is its
 ## own centre, so it walks straight, exactly as the input says.
 ##
-## The right and left arrows take the next or previous animal to steer on its
-## own while the rest wait; Q goes back to the group. The animals cycle in
+## E and Q take the next or previous animal to steer on its
+## own while the rest wait; G goes back to the group. The animals cycle in
 ## child order, with each stack together from the bottom up, so in a stack
 ## right goes up it and left down it, and going past its top or bottom moves
 ## on to the animals outside it. An animal in the `animals` group that comes
 ## near a member joins, and stays in the group however far it's left behind,
-## to be picked with the arrows from anywhere. Steering the group (Q) moves
+## to be picked with Q or E from anywhere. Steering the group (G) moves
 ## those near the last one steered, link by link within leave_radius; the
 ## rest wait where they are.
 ##
@@ -39,7 +39,7 @@ extends Node3D
 ## again, facing the same way, when it gives none.
 ##
 ## Steering the group when it's only one animal steers that one on its own,
-## so it can mount and use its ability without picking it with the arrows.
+## so it can mount and use its ability without picking it with Q or E.
 ##
 ## The ability action (shift) uses the controlled animal's ability, if
 ## it has one (see SpecialCrab and Bird). An ability with something to aim
@@ -542,7 +542,7 @@ func _cycle(step: int) -> void:
 		_control(next)
 
 
-## The animal the arrows would take `step` along get_cycle() from the
+## The animal Q or E would take `step` along get_cycle() from the
 ## controlled one (1 for right, -1 for left), wrapping round; from the
 ## group, the first or the last. Null with no animals.
 func get_neighbour(step: int) -> Node3D:
@@ -555,7 +555,7 @@ func get_neighbour(step: int) -> Node3D:
 	return order[posmod(at + step, order.size())]
 
 
-## The group's animals in the order the arrows go through them: child order,
+## The group's animals in the order Q and E cycle through them: child order,
 ## except each stack comes together, bottom to top, where its lowest member
 ## would.
 func get_cycle() -> Array[Node3D]:

@@ -783,7 +783,7 @@ stilt_time = 1.0
 [node name="Talker" type="Node3D" parent="StiltCrab" unique_id=1730255118]
 script = ExtResource("talker")
 speaker_name = "Blue crab"
-lines = PackedStringArray("Hey! I\'m stuck here, but I think I can get you out.", "Hop on my back, then switch to me with the arrow keys and press Shift to activate my ability.", "Then switch back to yourself and press Space to jump over those rocks!", "Would appreciate it if you came back later though.")
+lines = PackedStringArray("Hey! I\'m stuck here, but I think I can get you out.", "Hop on my back, then switch to me with Q or E and press Shift to activate my ability.", "Then switch back to yourself and press Space to jump over those rocks!", "Would appreciate it if you came back later though.")
 add_items = PackedStringArray("Escape the cove")
 join_after = true
 
