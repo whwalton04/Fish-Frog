@@ -1140,7 +1140,7 @@ NodePath("../../RiverFish"): "You betrayed me!"
 })
 
 [node name="DeadFish" parent="." unique_id=871203495 instance=ExtResource("dead_fish")]
-transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 28, -0.68, 13.75)
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 28, -0.04, 13.75)
 
 [node name="Ice" type="Node3D" parent="." unique_id=1877710956]
 
