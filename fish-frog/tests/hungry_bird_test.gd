@@ -1,9 +1,9 @@
 extends SceneTree
-## Headless run of the hungry bird on top of the stone spike in the ice, in
+## Headless run of the hungry bird at the beach flag, in
 ## main_combined. Run from the project folder:
 ##   godot --headless --path . -s res://tests/hungry_bird_test.gd
-## The bird stands on the summit and doesn't join when an animal comes near.
-## An animal on the summit starts its dialogue, after which "Feed the bird"
+## The bird stands by the beach flag and doesn't join when an animal comes near.
+## An animal by the beach flag starts its dialogue, after which "Feed the bird"
 ## is on the list. A dead fish lies on the ice behind the spike, a prop to
 ## carry. The grab crab holding it beside the bird doesn't feed it by itself:
 ## a ring round the bird takes the place of the ability arrow, and Shift
@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var fish_start := dead_fish.global_position
 	_expect(dead_fish is Grabbable and dead_fish.is_in_group(&"bird_food"),
 			"the dead fish is a prop the bird eats")
-	_expect(fish_start.x > bird.global_position.x + 2.0 and absf(fish_start.z - bird.global_position.z) < 0.5,
+	_expect(Vector2(fish_start.x, fish_start.z).distance_to(Vector2(28, 13.75)) < 0.5,
 			"the dead fish is behind the spike, seen from the island")
 	# The floes ride the tide, between about -0.8 and -0.2.
 	_expect(fish_start.y > -0.85 and fish_start.y < -0.1,
@@ -103,8 +103,8 @@ func _load() -> void:
 	grab = player.get_node("GrabCrab")
 	bird = world.get_node("HungryBird")
 	await _seconds(3.2)
-	_expect(bird.is_grounded and bird.global_position.y > 4.0,
-			"the bird stands on the summit (y %.2f)" % bird.global_position.y)
+	_expect(bird.is_grounded and bird.global_position.distance_to(world.get_node("Flag").global_position) < 1.1,
+			"the bird stands by the beach flag (y %.2f)" % bird.global_position.y)
 	_expect(not bird in player.get_animals() and bird.is_in_group(Player.STRANGER_GROUP),
 			"the bird waits, a stranger")
 
@@ -114,7 +114,7 @@ func _unload() -> void:
 	await process_frame
 
 
-# Puts the grab crab on the summit beside the bird and reads the dialogue
+# Puts the grab crab by the beach flag beside the bird and reads the dialogue
 # through.
 func _talk() -> void:
 	await physics_frame
@@ -123,7 +123,7 @@ func _talk() -> void:
 	while not dialogue.is_open() and waited < 3.0:
 		await physics_frame
 		waited += 1.0 / Engine.physics_ticks_per_second
-	_expect(dialogue.is_open(), "an animal on the summit starts the bird talking (%.1f s)" % waited)
+	_expect(dialogue.is_open(), "an animal by the beach flag starts the bird talking (%.1f s)" % waited)
 	_expect(dialogue._name.text == "Bird" and dialogue._lines == PackedStringArray(
 			["I am hungry! Find me a fish or something and I will take you anywhere you want!"]),
 			"it says it's hungry")
