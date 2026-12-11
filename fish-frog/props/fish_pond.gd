@@ -34,6 +34,7 @@ signal fish_joined
 
 ## Whether the fish has been brought home.
 var done := false
+var _chapter_pending := false
 
 const PULSE_HZ := 0.8
 # Seconds for a ripple to spread from the middle out past the ring.
@@ -120,6 +121,12 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _chapter_pending:
+		var player := Player.find(get_tree())
+		if player and player.active and is_in_ring(player.get_center()):
+			_chapter_pending = false
+			_start_chapter()
+		return
 	if done or not is_instance_valid(fish) or not fish.shown or fish.at_home:
 		return
 	if is_in_ring(fish.global_position) and not is_instance_valid(fish.carrier) and fish.is_wet():
@@ -138,7 +145,7 @@ func is_in_ring(at: Vector3) -> bool:
 ## Whether the ring is wanted on show: once the fish has shown itself,
 ## until it's home.
 func _wanted() -> bool:
-	return not done and is_instance_valid(fish) and fish.shown and not fish.at_home
+	return _chapter_pending or not done and is_instance_valid(fish) and fish.shown and not fish.at_home
 
 
 func _arrive() -> void:
@@ -147,6 +154,18 @@ func _arrive() -> void:
 	fish_arrived.emit()
 	if chapter_delay > 0.0:
 		await get_tree().create_timer(chapter_delay).timeout
+	_start_chapter()
+
+
+## A delivered fish waits at the marked pond if its chapter was interrupted.
+func restore_delivery(joined: bool) -> void:
+	done = true
+	fish.global_position = global_position
+	fish.go_home(global_position)
+	_chapter_pending = not joined
+
+
+func _start_chapter() -> void:
 	if is_instance_valid(inlet) and inlet.has_method("start"):
 		inlet.finished.connect(_join, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		inlet.start()

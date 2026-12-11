@@ -1,5 +1,8 @@
 class_name GrabCrab
 extends SpecialCrab
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## Its ability picks up the nearest Grabbable within grab_range and holds it
 ## floating over its head, as if by a magnet: the prop is sprung toward a
 ## spot hold_gap above the shell, turned with the crab, and its weight bears
@@ -58,7 +61,7 @@ func use_ability() -> void:
 
 
 func get_controls_hint() -> String:
-	return "Grab crab\nShift  grab / throw"
+	return "Grab crab\n%s  grab / throw" % GameBindings.key_name("ability")
 
 
 ## The prop the ability would pick up: the nearest within grab_range that

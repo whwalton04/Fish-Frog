@@ -46,8 +46,8 @@ var camera_hidden: Array[MeshInstance3D] = []
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled: return
-	if event is InputEventKey and event.physical_keycode == KEY_SPACE:
-		if event.pressed and not event.echo and not in_big_jump:
+	if event.is_action_pressed("mount"):
+		if not in_big_jump:
 			big_jump_pending = true
 	elif event is InputEventPanGesture:
 		_orbit(event.delta * 0.07)
@@ -163,14 +163,11 @@ func _physics_process(delta: float) -> void:
 		big_jump_pending = false
 		velocity = Vector3.DOWN * 0.1
 		move_and_slide()
-		for key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE]:
-			if Input.is_physical_key_pressed(key): return
+		for action in ["move_forward", "move_left", "move_back", "move_right", "mount"]:
+			if Input.is_action_pressed(action): return
 		waiting_for_release = false
 		return
-	var move_input := Vector2(
-		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
-		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
-	).normalized()
+	var move_input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(move_input.x, 0.0, move_input.y)
 	if camera:
 		var camera_right := camera.global_basis.x

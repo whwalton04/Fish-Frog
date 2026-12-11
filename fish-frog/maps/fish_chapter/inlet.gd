@@ -15,6 +15,12 @@ var layer: CanvasLayer
 var screen: SubViewportContainer
 var previous_mode: ProcessMode
 var previous_mouse: Input.MouseMode
+var _island_space: RID
+
+
+func _exit_tree() -> void:
+	if _island_space.is_valid():
+		PhysicsServer3D.space_set_active(_island_space, true)
 
 
 func _ready() -> void:
@@ -28,8 +34,7 @@ func is_playing() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if layer and event is InputEventKey and event.pressed and not event.echo \
-			and event.physical_keycode == KEY_T:
+	if layer and event.is_action_pressed("leave_chapter"):
 		leave.call_deferred()
 		get_viewport().set_input_as_handled()
 
@@ -41,7 +46,8 @@ func start() -> void:
 	previous_mode = island.process_mode
 	previous_mouse = Input.mouse_mode
 	island.process_mode = Node.PROCESS_MODE_DISABLED
-	PhysicsServer3D.space_set_active(get_world_3d().space, false)
+	_island_space = get_world_3d().space
+	PhysicsServer3D.space_set_active(_island_space, false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	layer = CanvasLayer.new()
 	layer.layer = 20
@@ -65,7 +71,8 @@ func leave() -> void:
 	layer.queue_free()
 	layer = null
 	screen = null
-	PhysicsServer3D.space_set_active(get_world_3d().space, true)
+	PhysicsServer3D.space_set_active(_island_space, true)
+	_island_space = RID()
 	island.process_mode = previous_mode
 	Input.mouse_mode = previous_mouse
 	finished.emit()

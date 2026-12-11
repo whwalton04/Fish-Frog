@@ -36,6 +36,11 @@ func get_half_height() -> float:
 	return _half_height
 
 
+## Future rallies return this prop to its new home after a rescue.
+func set_reset_position(at: Vector3) -> void:
+	_start.origin = at
+
+
 ## Out of the crab holding it, and back where it started, still, from the
 ## next physics step.
 func reset() -> void:

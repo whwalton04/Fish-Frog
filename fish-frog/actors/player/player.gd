@@ -340,6 +340,10 @@ func _start_rally() -> void:
 			animal.reparent(self)
 	if controlled and controlled not in rallied:
 		_control(null)
+	if not rallied.is_empty():
+		if not controlled and _last_steered not in rallied:
+			_last_steered = rallied[0]
+		$CameraRig.snap_to_rally(_rally_flag.get_top() + Vector3.UP * rally_drop_height)
 	_rally_queue = rallied
 	_rally_clock = 0.0
 	_rally_count = 0

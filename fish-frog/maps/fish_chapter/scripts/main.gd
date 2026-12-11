@@ -1,4 +1,7 @@
 extends "res://maps/fish_chapter/scripts/underwater_base.gd"
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 @export var level_01_scene: PackedScene
 
 # UI elements
@@ -101,7 +104,8 @@ func create_ui() -> void:
 	# =================================
 
 	instruction_label = Label.new()
-	instruction_label.text = "Follow the shells to the arch  ·  W/S swim  ·  A/D turn  ·  Space/Shift rise/dive"
+	_update_controls_hint()
+	GameMenu.bindings_changed.connect(_update_controls_hint)
 	instruction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	instruction_label.add_theme_font_size_override("font_size", 22)
 
@@ -170,6 +174,10 @@ func create_ui() -> void:
 	fish.set_physics_process(false)
 
 
+
+func _update_controls_hint() -> void:
+	if not portal_enabled:
+		instruction_label.text = "Follow the shells to the arch  ·  %s/%s swim  ·  %s/%s turn  ·  %s/%s rise/dive" % [GameBindings.key_name("swim_forward"), GameBindings.key_name("swim_backward"), GameBindings.key_name("turn_left"), GameBindings.key_name("turn_right"), GameBindings.key_name("swim_up"), GameBindings.key_name("swim_down")]
 
 func _on_start_pressed() -> void:
 

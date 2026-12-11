@@ -1,4 +1,7 @@
 extends CanvasLayer
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## A speech box along the bottom of the screen, hand-drawn like the
 ## Checklist: the speaker's name, underlined, over their words, in a wobbly
 ## inked frame. It's an autoload, so any script can reach it as `Dialogue`:
@@ -29,7 +32,6 @@ signal finished
 @export var padding := Vector2(26.0, 18.0)
 ## Frames a second of the hand-drawn "boil" (see Checklist.boil_fps).
 @export var boil_fps := 6.0
-@export var bounces := PackedFloat32Array([45.0, -45.0, 15.0])
 ## Seconds after a line starts before a key goes on, so a key still held
 ## from walking up doesn't skip it.
 @export var input_delay := 0.25
@@ -42,9 +44,8 @@ var _index := -1
 var _open := false
 var _typed := 0.0
 var _line_time := 0.0
-var _fonts: Array[Font] = []
-var _frame := 0
-var _boil_clock := 0.0
+var _lettering: Font
+var _text_material: ShaderMaterial
 ## 0..1, how far the box has come in.
 var _in := 0.0: set = _set_in
 var _tween: Tween
@@ -58,11 +59,13 @@ var _text: Label
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_fonts = ChecklistItem.boil_fonts(font, bounces)
+	_lettering = ChecklistItem.ink_font(font)
+	_text_material = ChecklistItem.ink_material(boil_fps)
 	_box = Control.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 	_ink = Control.new()
+	_ink.material = ChecklistItem.ink_material(boil_fps, true)
 	_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ink.draw.connect(_draw_ink)
 	_box.add_child(_ink)
@@ -74,10 +77,17 @@ func _ready() -> void:
 	_box.visible = false
 
 
+func refresh_controls() -> void:
+	if _open:
+		_text.text = GameBindings.format_dialogue(_lines[_index])
+		_layout()
+
+
 func _make_label(size: int) -> Label:
 	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", _fonts[0])
+	label.material = _text_material
+	label.add_theme_font_override("font", _lettering)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", ChecklistItem.INK)
 	label.add_theme_color_override("font_outline_color", ChecklistItem.SHADOW)
@@ -124,7 +134,7 @@ func advance() -> void:
 
 func _start_line(index: int) -> void:
 	_index = index
-	_text.text = _lines[index]
+	_text.text = GameBindings.format_dialogue(_lines[index])
 	_typed = 0.0
 	_text.visible_characters = 0
 	_line_time = 0.0
@@ -148,10 +158,15 @@ func _close() -> void:
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return
+	# Keyboard Space follows the remappable mount/jump action. Enter and
+	# the controller's UI accept button remain dialogue shortcuts.
+	var accept := event.is_action_pressed("ui_accept")
+	if event is InputEventKey and (event.physical_keycode == KEY_SPACE or event.keycode == KEY_SPACE):
+		accept = false
 	var pressed: bool = (event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT) \
 			or (not event.is_echo() and (event.is_action_pressed("interact") \
-			or event.is_action_pressed("mount") or event.is_action_pressed("ui_accept")))
+			or event.is_action_pressed("mount") or accept))
 	if pressed:
 		get_viewport().set_input_as_handled()
 		if _line_time >= input_delay:
@@ -159,7 +174,7 @@ func _input(event: InputEvent) -> void:
 	elif (event is InputEventKey or event is InputEventMouseButton) \
 			and not event.is_action("ui_cancel"):
 		# Nothing else acts on keys while someone is talking, but Esc still
-		# frees the mouse.
+		# opens the pause menu.
 		get_viewport().set_input_as_handled()
 
 
@@ -173,14 +188,6 @@ func _process(delta: float) -> void:
 			_text.visible_characters = -1
 		else:
 			_text.visible_characters = int(_typed)
-	if boil_fps > 0.0:
-		_boil_clock += delta
-		if _boil_clock >= 1.0 / boil_fps:
-			_boil_clock = 0.0
-			_frame += 1
-			var font_now := _fonts[_frame % _fonts.size()]
-			_name.add_theme_font_override("font", font_now)
-			_text.add_theme_font_override("font", font_now)
 	_ink.queue_redraw()
 
 
@@ -209,7 +216,7 @@ func _layout() -> void:
 
 func _draw_ink() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _frame * 7919 + 13
+	rng.seed = 13
 	var size := _box.size
 	var corners: Array[Vector2] = [Vector2.ZERO, Vector2(size.x, 0.0), size, Vector2(0.0, size.y)]
 	for i in corners.size():

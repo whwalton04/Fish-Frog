@@ -1,5 +1,8 @@
 class_name BarnacleCrab
 extends SpecialCrab
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## Its feet grip barnacles (see BarnaclePatch): a foot planted on them can
 ## pull toward the surface as well as push, up to `adhesion`, so the crab
 ## walks up walls and across ceilings covered in them. While at least
@@ -66,7 +69,7 @@ func use_ability() -> void:
 
 
 func get_controls_hint() -> String:
-	return "Barnacle crab\nShift  let go\nWalks up barnacle walls"
+	return "Barnacle crab\n%s  let go\nWalks up barnacle walls" % GameBindings.key_name("ability")
 
 
 func can_mount(target: Node3D) -> bool:

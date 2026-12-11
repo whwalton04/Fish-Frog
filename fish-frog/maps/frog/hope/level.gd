@@ -1,4 +1,7 @@
 extends Node3D
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 signal activated
 signal deactivated
 signal completed
@@ -24,33 +27,26 @@ var sinking={"P2":-1.0,"P3":-1.0,"P9":-1.0}
 var checkpoint="Spawn"
 var cooldown=0.0
 # Over what E would act on, hand-drawn like a Talker's, while it's in reach.
-var interact_mark:Label3D
-var mark_fonts:Array[Font]=[]
-var mark_clock=0.0
-var mark_frame=0
+const InkMarker = preload("res://ui/ink_marker.gd")
+const MARK_FONT = preload("res://assets/fonts/ShantellSans.ttf")
+var interact_mark:InkMarker
 var previous_player:Node
 var previous_control:Node
 var previous_mouse:int
 @onready var frog=$Frog
 func _ready():
  process_physics_priority=2
- mark_fonts=ChecklistItem.boil_fonts(preload("res://assets/fonts/ShantellSans.ttf"),PackedFloat32Array([45.0,-45.0,15.0]))
- interact_mark=Label3D.new()
+ interact_mark=InkMarker.new(MARK_FONT)
  interact_mark.name="InteractMark"
- interact_mark.text="E"
- interact_mark.font=mark_fonts[0]
- interact_mark.font_size=96
+ interact_mark.text=GameBindings.key_name("interact")
+ GameMenu.bindings_changed.connect(func(): interact_mark.text=GameBindings.key_name("interact"))
  interact_mark.pixel_size=0.0018
- interact_mark.outline_size=22
- interact_mark.outline_modulate=ChecklistItem.SHADOW
- interact_mark.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  interact_mark.no_depth_test=true
- interact_mark.shaded=false
- interact_mark.top_level=true
  interact_mark.visible=false
  add_child(interact_mark)
  # The "Some time later…" card, in the hand-drawn lettering.
- $HUD/Fade/Caption.add_theme_font_override("font",mark_fonts[0])
+ $HUD/Fade/Caption.add_theme_font_override("font",ChecklistItem.ink_font(MARK_FONT))
+ $HUD/Fade/Caption.material=preload("res://maps/letter_boil.tres")
  $HUD/Fade/Caption.add_theme_color_override("font_outline_color",ChecklistItem.SHADOW)
  $HUD/Fade/Caption.add_theme_constant_override("outline_size",8)
  get_viewport().size_changed.connect(layout_hud)
@@ -65,11 +61,7 @@ func _ready():
 # Handle mouse ownership even while the ending temporarily disables movement.
 func _input(event):
  if not active:return
- if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-  frog.orbiting=false
-  get_viewport().set_input_as_handled()
- elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
+ if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
   Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
   get_viewport().set_input_as_handled()
 func _notification(what):
@@ -178,7 +170,7 @@ func _refresh_interaction_prompt():
  var bob=sin(Time.get_ticks_msec()/1000.0*2.5)*.012
  interact_mark.global_position=Vector3(box.get_center().x,box.end.y+.1+bob,box.get_center().z)
 func _unhandled_key_input(event):
- if active and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E:
+ if active and event.is_action_pressed("interact"):
   interact()
   get_viewport().set_input_as_handled()
 func interact():
@@ -224,10 +216,22 @@ func recover():
  $HUD/Fade.show()
  $HUD/Fade/Caption.text="Some time later…"
  frog.enabled=false
- await get_tree().create_timer(2).timeout
- $Water.material_override.set_shader_parameter("recovery",1.0)
- for path in ["Shore/ShoreMesh","Hub/Earth","TapeIsland/Earth"]:
-  get_node(path).material_override.set_shader_parameter("recovery",1.0)
+ await get_tree().create_timer(2, false).timeout
+ _show_recovery()
+ $HUD/Fade.hide()
+ frog.enabled=active
+ var checklist=get_node_or_null("/root/Checklist")
+ if checklist and checklist_item!="":checklist.check_item(StringName(checklist_item))
+ completed.emit()
+ # Back to the island team, where the frog was met.
+ if is_instance_valid(previous_player):
+  await get_tree().create_timer(return_delay, false).timeout
+  deactivate()
+func _show_recovery():
+ for path in ["Water","Shore/ShoreMesh","Hub/Earth","TapeIsland/Earth"]:
+  var mesh=get_node(path)
+  mesh.material_override=mesh.material_override.duplicate()
+  mesh.material_override.set_shader_parameter("recovery",1.0)
  if has_node("RecoveryVisuals"):$RecoveryVisuals.show()
  if has_node("Spill"):$Spill.hide()
  for mesh in $Plants.find_children("*","MeshInstance3D",true,false):
@@ -239,15 +243,6 @@ func recover():
      paint=paint.duplicate()
      paint.set_shader_parameter("tint",tint.lerp(Color("6f9856"),.16))
      mesh.set_surface_override_material(surface,paint)
- $HUD/Fade.hide()
- frog.enabled=active
- var checklist=get_node_or_null("/root/Checklist")
- if checklist and checklist_item!="":checklist.check_item(StringName(checklist_item))
- completed.emit()
- # Back to the island team, where the frog was met.
- if is_instance_valid(previous_player):
-  await get_tree().create_timer(return_delay).timeout
-  deactivate()
 func cycle(t:float)->float:
  var phase=fposmod(t,12)
  if phase<4.5:return phase/4.5
@@ -286,12 +281,31 @@ func layout_hud():
  $HUD/Fade.size=viewport_size
  $HUD/Fade/Caption.position=Vector2.ZERO
  $HUD/Fade/Caption.size=viewport_size
-func _process(delta):
- if not active or not interact_mark.visible:return
- # The hand-drawn "boil", as on the Checklist.
- mark_clock+=delta
- if mark_clock>=1.0/6.0:
-  mark_clock=0.0
-  mark_frame+=1
-  interact_mark.font=mark_fonts[mark_frame%mark_fonts.size()]
-  interact_mark.rotation.z=[0.08,-0.06,0.02][mark_frame%3]
+
+const SAVED_TASKS = ["unlocked","bark_collected","bark_placed","cap_collected","tape_collected",
+ "cap_installed","tape_installed","inspected","finished"]
+
+func checkpoint_state()->Dictionary:
+ var result={"checkpoint":checkpoint}
+ for key in SAVED_TASKS:result[key]=get(key)
+ return result
+
+func restore_checkpoint(state:Dictionary):
+ for key in SAVED_TASKS:set(key,state.get(key,false)==true)
+ if state.get("checkpoint") in ["Spawn","Hub","CapRock","TapeIsland"]:
+  checkpoint=state.checkpoint
+ frog.restore(get_node(checkpoint).global_position+Vector3.UP*.03)
+ if unlocked:_hide_collectible($Branch)
+ if bark_collected:_hide_collectible($BarkPickup)
+ if cap_collected:_hide_collectible($CapCarrier/Cap)
+ if tape_collected:_hide_collectible($Tape)
+ if bark_placed:
+  $BarkSocket/Art.show()
+  $BarkSocket/CollisionShape3D.set_deferred("disabled",false)
+ if cap_installed:
+  $Tank/InstalledCap.show()
+  $Tank/MainLeak.hide()
+ if tape_installed:
+  $Tank/Patch.show()
+  $Tank/CrackLeak.hide()
+ if finished:_show_recovery()

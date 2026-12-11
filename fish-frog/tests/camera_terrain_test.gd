@@ -54,6 +54,16 @@ func _initialize() -> void:
 	_check("over the lip: camera outside", _outside(camera.global_position),
 			"cam=%s" % camera.global_position)
 
+	# A rally must snap to the new flag before smoothing resumes. Otherwise
+	# the camera can take a straight path beneath the beach on the way there.
+	var flag := preload("res://props/flag.tscn").instantiate() as Flag
+	world.add_child(flag)
+	flag.global_position = Vector3(4, TOP_Y, -6)
+	flag.activate(crab)
+	player._start_rally()
+	var flag_offset := camera.global_position.distance_to(flag.get_top())
+	_check("rally camera starts at the destination", flag_offset < 1.0, "offset=%.2f" % flag_offset)
+
 	print("camera_terrain_test: %s" % ("PASS" if failures == 0 else "%d FAILED" % failures))
 	quit(failures)
 

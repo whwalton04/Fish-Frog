@@ -1,5 +1,8 @@
 class_name BirdGrab
 extends Node3D
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## The bird's carry, on the bird (its parent). Grabs a prop near its grip: a
 ## Grabbable (see Grabbable.GROUP), any RigidBody3D in the "grabbable" group,
 ## or an animal that can be carried, such as a crab (one with set_carried(),
@@ -274,7 +277,7 @@ func _physics_process(_delta: float) -> void:
 		_anchor.global_position = bird.global_position + grip_basis * offset
 	_hint.visible = show_grab_hint and not _is_player_driven() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if _hint.visible:
-		_hint.text = "E: Release" if held_body else "E: Grab" if can_grab() and find_grab_target() else ""
+		_hint.text = "%s: Release" % GameBindings.key_name("grab") if held_body else "%s: Grab" % GameBindings.key_name("grab") if can_grab() and find_grab_target() else ""
 
 
 func _exit_tree() -> void:

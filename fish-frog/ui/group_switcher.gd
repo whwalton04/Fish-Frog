@@ -1,5 +1,8 @@
 class_name GroupSwitcher
 extends CanvasLayer
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## In the bottom corners of the screen, hand-drawn like the Checklist and the
 ## Dialogue box: who Q and E switch to. The animal Q
 ## would take is in the bottom-left corner and the one E
@@ -39,7 +42,6 @@ const NAMES := {
 @export var margin := Vector2(48.0, 12.0)
 ## Frames a second of the hand-drawn "boil" (see Checklist.boil_fps).
 @export var boil_fps := 6.0
-@export var bounces := PackedFloat32Array([45.0, -45.0, 15.0])
 ## The pictures' camera's field of view (degrees), and how far round from
 ## straight in front and down from level it looks (radians).
 @export var portrait_fov := 30.0
@@ -80,9 +82,8 @@ void fragment() {
 """
 
 var _canvas: Control
-var _fonts: Array[Font] = []
-var _frame := 0
-var _boil_clock := 0.0
+var _lettering: Font
+var _letters: Control
 ## 0..1, how far it has come in.
 var _in := 0.0
 ## The left and right side's pictures.
@@ -108,8 +109,9 @@ func _ready() -> void:
 	layer = 11
 	if not player:
 		player = get_parent() as Player
-	_fonts = ChecklistItem.boil_fonts(font, bounces)
+	_lettering = ChecklistItem.ink_font(font)
 	_canvas = Control.new()
+	_canvas.material = ChecklistItem.ink_material(boil_fps, true)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_draw_canvas)
@@ -118,6 +120,11 @@ func _ready() -> void:
 	shader.code = ICON_SHADER
 	for i in 2:
 		_sides.append(_make_side(i, shader))
+	_letters = Control.new()
+	_letters.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_letters.material = ChecklistItem.ink_material(boil_fps)
+	_letters.draw.connect(_draw_letters)
+	_canvas.add_child(_letters)
 	_canvas.modulate.a = 0.0
 
 
@@ -186,12 +193,9 @@ func _process(delta: float) -> void:
 			side.retake -= delta
 			if side.retake < 0.0 and is_instance_valid(side.animal):
 				_take_picture(side)
-	_boil_clock += delta
-	if boil_fps > 0.0 and _boil_clock >= 1.0 / boil_fps:
-		_boil_clock = 0.0
-		_frame += 1
 	_layout()
 	_canvas.queue_redraw()
+	_letters.queue_redraw()
 
 
 # The frame on the side of the key pressed jumps.
@@ -310,7 +314,7 @@ static func name_of(animal: Node3D) -> String:
 ## goes.
 func _rects() -> Array[Rect2]:
 	var screen := _canvas.get_viewport_rect().size
-	var name_height := _fonts[0].get_height(font_size)
+	var name_height := _lettering.get_height(font_size)
 	var top := screen.y - margin.y - name_height - portrait_size.y + SLIDE * (1.0 - _in)
 	return [
 		Rect2(Vector2(margin.x, top), portrait_size),
@@ -329,17 +333,16 @@ func _layout() -> void:
 
 
 func _draw_canvas() -> void:
-	var font_now := _fonts[_frame % _fonts.size()]
 	var rects := _rects()
 	for side in _sides:
-		_draw_side(side, rects[side.index], font_now)
+		_draw_side(side, rects[side.index])
 
 
-func _draw_side(side: Portrait, rect: Rect2, font_now: Font) -> void:
+func _draw_side(side: Portrait, rect: Rect2) -> void:
 	if not is_instance_valid(side.animal):
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _frame * 7919 + side.index * 101
+	rng.seed = side.index * 101
 	var centre := rect.get_center()
 	_canvas.draw_set_transform(centre * (1.0 - side.pop), 0.0, Vector2.ONE * side.pop)
 	var corners: Array[Vector2] = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
@@ -362,20 +365,33 @@ func _draw_side(side: Portrait, rect: Rect2, font_now: Font) -> void:
 		]))
 		colors.append(ChecklistItem.INK)
 	ChecklistItem.draw_strokes(_canvas, strokes, colors)
-	var key_x := rect.end.x + 18.0 if side.index == 0 else rect.position.x - 18.0
-	_draw_text("Q" if side.index == 0 else "E", Vector2(key_x, centre.y + font_size * 0.35), font_now, font_size)
-	var label_y := rect.end.y + font_now.get_ascent(font_size) + 3.0
-	_draw_text(name_of(side.animal), Vector2(centre.x, label_y), font_now, font_size)
 	_canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_letters() -> void:
+	var rects := _rects()
+	for side in _sides:
+		if not is_instance_valid(side.animal):
+			continue
+		var rect := rects[side.index]
+		var centre := rect.get_center()
+		_letters.draw_set_transform(centre * (1.0 - side.pop), 0.0, Vector2.ONE * side.pop)
+		var key := GameBindings.key_name("control_previous" if side.index == 0 else "control_next")
+		var inset := 8.0 + _lettering.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
+		var key_x := rect.end.x + inset if side.index == 0 else rect.position.x - inset
+		_draw_text(key, Vector2(key_x, centre.y + font_size * 0.35), _lettering, font_size)
+		var label_y := rect.end.y + _lettering.get_ascent(font_size) + 3.0
+		_draw_text(name_of(side.animal), Vector2(centre.x, label_y), _lettering, font_size)
+	_letters.draw_set_transform(Vector2.ZERO)
 
 
 ## `text` centred on `at`, which is on its baseline, in ink with a dark edge.
 func _draw_text(text: String, at: Vector2, font_now: Font, size: int) -> void:
 	var width := font_now.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var pos := at - Vector2(width * 0.5, 0.0)
-	_canvas.draw_string_outline(font_now, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6,
+	_letters.draw_string_outline(font_now, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6,
 			ChecklistItem.SHADOW)
-	_canvas.draw_string(font_now, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ChecklistItem.INK)
+	_letters.draw_string(font_now, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ChecklistItem.INK)
 
 
 func _wobble(rng: RandomNumberGenerator, amount: float) -> Vector2:

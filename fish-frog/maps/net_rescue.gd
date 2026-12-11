@@ -1,4 +1,7 @@
 extends Node3D
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## An optional rescue at the pond. Returning the river fish still starts its chapter.
 const ITEM := &"Cut the fishing net"
 @onready var player: Player = $"../Player"
@@ -16,7 +19,11 @@ func _physics_process(_delta: float) -> void:
 	global_position.y = water.height_at(global_position) - 0.15
 	if player.active and player.get_center().distance_to(global_position) < 2.5:
 		Checklist.add_item(String(ITEM), ITEM)
-	$Hint.visible = _can_cut()
+	if _can_cut():
+		$Hint.text = "%s · Cut the fishing net" % GameBindings.key_name("ability")
+		$Hint.show()
+	else:
+		$Hint.hide()
 
 func _can_cut() -> bool:
 	var crab := player.controlled as GrabCrab

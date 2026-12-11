@@ -1,5 +1,8 @@
 class_name StiltCrab
 extends SpecialCrab
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## Its ability stretches its lower legs to stilt_length times their length,
 ## lifting the body high on them, and folds them back again. It can't walk,
 ## turn, mount or jump while its legs are any longer than usual. Mounted, it
@@ -18,7 +21,7 @@ func use_ability() -> void:
 
 
 func get_controls_hint() -> String:
-	return "Stilt crab\nShift  stilts up / down"
+	return "Stilt crab\n%s  stilts up / down" % GameBindings.key_name("ability")
 
 
 func can_walk() -> bool:

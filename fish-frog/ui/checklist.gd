@@ -31,13 +31,8 @@ signal item_removed(id: StringName)
 @export var font_size := 24
 ## From the top-left corner of the screen (px).
 @export var margin := Vector2(24.0, 18.0)
-## How many times a second the lines and letters are redrawn with a fresh
-## wobble, like hand-drawn animation; 0 keeps them still.
+## Squigglevision poses per second. Set to zero for stationary ink.
 @export var boil_fps := 6.0
-## Shantell Sans' bounce axis (-100..100) for successive boil frames: the
-## letters hop between these. Its informal axis is always at full, for the
-## Comic-ish shapes. Other fonts ignore both.
-@export var bounces := PackedFloat32Array([45.0, -45.0, 15.0])
 ## Seconds between items added at once, so they arrive one at a time.
 @export var add_stagger := 0.18
 
@@ -45,16 +40,19 @@ var _items: Dictionary[StringName, ChecklistItem] = {}
 var _list: VBoxContainer
 var _title: Label
 var _title_tween: Tween
-var _fonts: Array[Font] = []
-var _frame := 0
-var _boil_clock := 0.0
+var _lettering: Font
+var _underline := Control.new()
+var _text_material: ShaderMaterial
+var _stroke_material: ShaderMaterial
 ## When the next item added may start appearing (s, ticks).
 var _next_add_at := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_make_fonts()
+	_lettering = ChecklistItem.ink_font(font)
+	_text_material = ChecklistItem.ink_material(boil_fps)
+	_stroke_material = ChecklistItem.ink_material(boil_fps, true)
 	_list = VBoxContainer.new()
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_list.position = margin
@@ -65,32 +63,21 @@ func _ready() -> void:
 	_title.visible = title != ""
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_title.add_theme_font_override("font", _font_for(0))
+	_title.add_theme_font_override("font", _lettering)
 	_title.add_theme_font_size_override("font_size", font_size + 6)
 	_title.add_theme_color_override("font_color", ChecklistItem.INK)
 	_title.add_theme_color_override("font_outline_color", ChecklistItem.SHADOW)
 	_title.add_theme_constant_override("outline_size", 6)
 	_title.modulate.a = 0.0
-	_title.draw.connect(_draw_title_underline)
+	_title.material = _text_material
+	_underline.material = _stroke_material
+	_underline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title.add_child(_underline)
+	_underline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_underline.draw.connect(_draw_title_underline)
 	_list.add_child(_title)
 	for text in starting_items:
 		add_item(text)
-
-
-func _process(delta: float) -> void:
-	if boil_fps <= 0.0:
-		return
-	_boil_clock += delta
-	if _boil_clock < 1.0 / boil_fps:
-		return
-	_boil_clock = 0.0
-	_frame += 1
-	var font_now := _font_for(_frame)
-	_title.add_theme_font_override("font", font_now)
-	_title.queue_redraw()
-	for child in _list.get_children():
-		if child is ChecklistItem:
-			child.boil(_frame, font_now)
 
 
 ## Puts text on the bottom of the list, unchecked. id defaults to the text.
@@ -100,7 +87,7 @@ func add_item(text: String, id: StringName = &"") -> bool:
 	if _items.has(id):
 		return false
 	var item := ChecklistItem.new()
-	item.setup(id, text, _font_for(_frame), font_size)
+	item.setup(id, text, _lettering, font_size, _text_material, _stroke_material)
 	item.left.connect(_on_item_left)
 	_items[id] = item
 	_list.add_child(item)
@@ -122,8 +109,10 @@ func check_item(id: StringName, remove_after := -1.0) -> bool:
 	item.set_checked(true)
 	item_checked.emit(id)
 	if remove_after >= 0.0:
+		var item_id := item.get_instance_id()
 		get_tree().create_timer(item.busy_time() + remove_after).timeout.connect(func() -> void:
-			if is_instance_valid(item) and _items.get(id) == item and item.checked:
+			var current: ChecklistItem = _items.get(id)
+			if current and current.get_instance_id() == item_id and current.checked:
 				remove_item(id))
 	return true
 
@@ -197,7 +186,7 @@ func _show_title(shown: bool) -> void:
 
 func _draw_title_underline() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _frame * 31 + 7
+	rng.seed = 7
 	var width := _title.get_combined_minimum_size().x
 	var y := _title.size.y - 3.0
 	var line := PackedVector2Array([
@@ -205,12 +194,8 @@ func _draw_title_underline() -> void:
 		Vector2(width * 0.5, y + 1.0 + rng.randf_range(-1.0, 1.0)),
 		Vector2(width + 8.0, y - 2.0 + rng.randf_range(-1.0, 1.0)),
 	])
-	ChecklistItem.draw_strokes(_title, [line], [ChecklistItem.INK])
+	ChecklistItem.draw_strokes(_underline, [line], [ChecklistItem.INK])
 
 
-func _make_fonts() -> void:
-	_fonts = ChecklistItem.boil_fonts(font, bounces)
-
-
-func _font_for(frame: int) -> Font:
-	return _fonts[frame % _fonts.size()]
+func get_item_text(id: StringName) -> String:
+	return _items[id].get_text() if _items.has(id) else ""

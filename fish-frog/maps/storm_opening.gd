@@ -1,5 +1,8 @@
 extends Node3D
 
+const GameBindings := preload("res://ui/game_bindings.gd")
+
+
 enum Phase { SETUP, DANCE, REACTION, FLIGHT, MOUNTAIN_FALL, JUNGLE_FALL, BLACK, WAKE, SEARCH, PULL, FLY_OUT, LAND, FINISHED }
 
 const DANCE_STEP_TIME := 0.8
@@ -169,7 +172,7 @@ func _physics_process(delta: float) -> void:
 			bird.rotation.z = sin(search_time * 9.0) * 0.09
 			var near_bird := team.active and team.get_center().distance_to(buried_spot) < 1.0
 			hint.visible = near_bird
-			hint.text = "Shift  ·  Pull the bird free" if _can_pull() else "Bring the red claw crab close to the bird"
+			hint.text = "%s  ·  Pull the bird free" % GameBindings.key_name("ability") if _can_pull() else "Bring the red claw crab close to the bird"
 		Phase.PULL:
 			var t := smoothstep(0.0, 0.8, elapsed)
 			var grip := red.to_global(Vector3(0, 0.21, -0.19))
@@ -319,3 +322,15 @@ func _begin_flyout() -> void:
 	checklist.add_item("Talk to bird")
 	bird.get_node("Talker").talked.connect(func(): checklist.check_item(&"Talk to bird"), CONNECT_ONE_SHOT)
 	_stage(Phase.FLY_OUT)
+
+
+## Continue at the island checkpoint after a completed bird rescue.
+func restore_rescued_bird() -> void:
+	_begin_flyout()
+	bird.collision_layer = saved_layer
+	bird.collision_mask = saved_mask
+	bird.freeze = false
+	bird.drop_at(landing_spot)
+	bird.get_node("Talker").show()
+	bird.get_node("Talker").set_physics_process(true)
+	_stage(Phase.FINISHED)

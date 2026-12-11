@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Fish Frog"
-run/main_scene="res://maps/island_demo.tscn"
+run/main_scene="res://maps/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 Checklist="*res://ui/checklist.tscn"
 Dialogue="*res://ui/dialogue.gd"
 Music="*res://assets/audio/music.gd"
+SaveSlots="*res://ui/save_slots.gd"
+GameMenu="*res://ui/game_menu.gd"
 
 [display]
 

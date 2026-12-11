@@ -1,5 +1,8 @@
 class_name Bird
 extends RigidBody3D
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## A bird that walks, takes off, hovers and boosts. It runs either way:
 ##
 ## - Under a Player (see is_player_driven()), it's one of the Player's
@@ -228,9 +231,8 @@ func get_view_camera() -> Camera3D:
 
 func get_controls_hint() -> String:
 	if not is_flying():
-		return "Bird\nSpace  take off\nShift  pick up / drop a box, crab or fish"
-	return "Bird (flying)\nWASD  move\nSpace / Ctrl  up / down\nRight mouse  hold to boost, mouse steers" \
-		+ "\nShift  pick up / drop a box, crab or fish"
+		return "Bird\n%s  take off\n%s  pick up / drop a box, crab or fish" % [GameBindings.key_name("mount"), GameBindings.key_name("ability")]
+	return "Bird (flying)\n%s  move\n%s / %s  up / down\n%s  hold to boost, mouse steers\n%s  pick up / drop a box, crab or fish" % [GameBindings.movement_names(), GameBindings.key_name("mount"), GameBindings.key_name("descend"), GameBindings.key_name("boost"), GameBindings.key_name("ability")]
 
 
 ## Puts the bird at `at`, still and in the air, letting go of what it holds,
@@ -439,12 +441,12 @@ func _process(delta: float) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		cursor_debug_label.text = "Click to control the bird"
 	elif is_grounded:
-		cursor_debug_label.text = "Walking | WASD: move | Mouse: look | Space: take off"
+		cursor_debug_label.text = "Walking | %s: move | Mouse: look | %s: take off" % [GameBindings.movement_names(), GameBindings.key_name("Flap")]
 	elif powered_flight:
 		var mode := "Hover" if is_hovering else "Boost"
-		cursor_debug_label.text = mode + " | WASD: move | Space/Ctrl: up/down | Right mouse: boost"
+		cursor_debug_label.text = mode + " | %s: move | %s/%s: up/down | %s: boost" % [GameBindings.movement_names(), GameBindings.key_name("Flap"), GameBindings.key_name("descend"), GameBindings.key_name("boost")]
 	else:
-		cursor_debug_label.text = "Airborne | Space: hover"
+		cursor_debug_label.text = "Airborne | %s: hover" % GameBindings.key_name("Flap")
 	visuals.basis = Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Basis.from_euler(Vector3(aim_pitch, aim_yaw, roll))
 	if is_player_driven() and not _is_viewed():
 		# Out of view, the camera keeps behind the bird, ready for a take-off.

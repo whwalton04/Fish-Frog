@@ -1,5 +1,8 @@
 extends "res://maps/fish_chapter/scripts/levels/pond_challenge.gd"
 
+const GameBindings := preload("res://ui/game_bindings.gd")
+
+
 var barrier := AnimatableBody3D.new()
 var corks: Array[MeshInstance3D] = []
 var school: Array[Node3D] = []
@@ -35,6 +38,11 @@ func _ready() -> void:
 	for i in 4:
 		school.append(swimmer(Vector3(i*0.8-1,0,-11), i))
 	heading.text = "Ghost net   ·   Free the trapped school"
+	GameMenu.bindings_changed.connect(_refresh_pulse_hint)
+
+func _refresh_pulse_hint() -> void:
+	if released == 2:
+		heading.text = "Tail pulse unlocked   ·   %s" % GameBindings.key_name("tail_pulse")
 
 func _physics_process(_delta: float) -> void:
 	if released == 2:
@@ -48,7 +56,7 @@ func _physics_process(_delta: float) -> void:
 	if not untangled:
 		hint.text = "The lower line is caught. Trace the mesh down to the copper loop."
 		if fish.position.distance_to(snag.global_position) < 2:
-			hint.text = "E   ·   Ease the snag off the bottom line"
+			hint.text = "%s   ·   Ease the snag off the bottom line" % GameBindings.key_name("interact")
 		return
 	for cork in corks:
 		if cork.visible:
@@ -56,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 			if Vector2(offset.x, offset.z).length() < 1.05 and offset.y > 0 and offset.y < 1.25 and fish.velocity.y > 0.6:
 				cork.hide()
 				released += 1
-	hint.text = "Lift the amber corks from underneath with Space   ·   %d / 2 loose" % released
+	hint.text = "Lift the amber corks from underneath with %s   ·   %d / 2 loose" % [GameBindings.key_name("swim_up"), released]
 	if released == 2:
 		pulse_unlocked = true
 		create_tween().tween_property(barrier, "position:y", 7.0, 1.8)
@@ -64,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 			var goal := eddy + Vector3(i-1.5,0,-1)
 			school[i].look_at(goal, Vector3.UP, true)
 			create_tween().tween_property(school[i],"position",goal,2.8+i*0.23).set_delay(0.17*i).set_trans(Tween.TRANS_SINE)
-		heading.text = "Tail pulse unlocked   ·   F"
+		_refresh_pulse_hint()
 		hint.text = "Follow the school beyond the net. Pulse beside them to enter the tidal race."
 
 func _unhandled_input(event: InputEvent) -> void:

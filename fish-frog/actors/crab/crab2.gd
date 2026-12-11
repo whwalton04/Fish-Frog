@@ -1088,6 +1088,10 @@ func _free_mount_joint() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		# The rider owns the joint connecting it to this body. Release both ends
+		# before the physics server disposes of the first body in the stack.
+		if is_instance_valid(rider) and rider.mount == self:
+			rider._free_mount_joint()
 		_free_mount_joint()
 
 

@@ -1,0 +1,647 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" uid="uid://cyvkjvxhfv7rv" path="res://art/terrain/sand_albedo.png" id="3_sand"]
+
+[ext_resource type="Script" uid="uid://doquacmblwahg" path="res://maps/water.gd" id="4_water"]
+
+[ext_resource type="Shader" uid="uid://b1vxab0vd8gvg" path="res://assets/materials/sky.gdshader" id="5_sky"]
+
+[ext_resource type="PackedScene" uid="uid://dftq060rcbhtg" path="res://art/maps/twin-peaks-mountain.glb" id="26_uf7sd"]
+
+[ext_resource type="Script" uid="uid://svkf7f5gaa8x" path="res://maps/mountain_waterfall.gd" id="27_fall_script"]
+
+[ext_resource type="Shader" uid="uid://cpw5had55gloc" path="res://maps/published_waterfall.gdshader" id="28_fall_shader"]
+
+[ext_resource type="Script" uid="uid://cbh6b7gavwf47" path="res://maps/water_hole.gd" id="56_mngc8"]
+
+[ext_resource type="PackedScene" uid="uid://d3pviiy5pfx" path="res://art/seabed/kelp_thicket.glb" id="inst_kelp_thicket"]
+
+[ext_resource type="PackedScene" uid="uid://c6st018cv3igb" path="res://art/seabed/kelp_thicket_fan.glb" id="inst_kelp_thicket_fan"]
+
+[ext_resource type="PackedScene" uid="uid://bpyj7txhnipv5" path="res://art/seabed/kelp_thicket_leaning.glb" id="inst_kelp_thicket_leaning"]
+
+[ext_resource type="PackedScene" uid="uid://b2fwn8wdeogl8" path="res://art/seabed/kelp_thicket_tuft.glb" id="inst_kelp_thicket_tuft"]
+
+[ext_resource type="PackedScene" uid="uid://uj00uopi1g2i" path="res://art/seabed/kelp_tower.glb" id="inst_kelp_tower"]
+
+[ext_resource type="PackedScene" uid="uid://cdos5m7puyjtk" path="res://art/seabed/kelp_tower_forked.glb" id="inst_kelp_tower_forked"]
+
+[ext_resource type="PackedScene" uid="uid://cj56k0wikvkug" path="res://art/seabed/kelp_tower_ribbon.glb" id="inst_kelp_tower_ribbon"]
+
+[ext_resource type="PackedScene" uid="uid://bm135g4vxr016" path="res://art/seabed/kelp_tower_swept.glb" id="inst_kelp_tower_swept"]
+
+[ext_resource type="PackedScene" uid="uid://bjajmf8wuhqfs" path="res://art/seabed/scallop_valve.glb" id="inst_scallop_valve"]
+
+[ext_resource type="PackedScene" uid="uid://cr1mlvxm50056" path="res://art/seabed/scallop_valve_broad.glb" id="inst_scallop_valve_broad"]
+
+[ext_resource type="PackedScene" uid="uid://fhjgulftxi8h" path="res://art/seabed/scallop_valve_cupped.glb" id="inst_scallop_valve_cupped"]
+
+[ext_resource type="PackedScene" uid="uid://ntnjsv65487s" path="res://art/seabed/sea_star.glb" id="inst_sea_star"]
+
+[ext_resource type="PackedScene" uid="uid://bs2sinvadvolp" path="res://art/seabed/sea_star_stubby.glb" id="inst_sea_star_stubby"]
+
+[ext_resource type="PackedScene" uid="uid://bks74swnrpssd" path="res://art/seabed/sea_star_swept.glb" id="inst_sea_star_swept"]
+
+[ext_resource type="PackedScene" uid="uid://cmcedegm4odyc" path="res://art/seabed/split_boulder.glb" id="inst_split_boulder"]
+
+[ext_resource type="PackedScene" uid="uid://q15genkao6sq" path="res://art/seabed/split_boulder_low.glb" id="inst_split_boulder_low"]
+
+[ext_resource type="PackedScene" uid="uid://de3kv50t1ppe" path="res://art/seabed/split_boulder_shards.glb" id="inst_split_boulder_shards"]
+
+[ext_resource type="PackedScene" uid="uid://k6rya2mpv1k1" path="res://art/seabed/split_boulder_twins.glb" id="inst_split_boulder_twins"]
+
+[ext_resource type="PackedScene" uid="uid://vmikyyta3a7x" path="res://art/seabed/strata_ledge.glb" id="inst_strata_ledge"]
+
+[ext_resource type="PackedScene" uid="uid://d2ertnomabydb" path="res://art/seabed/strata_ledge_overhang.glb" id="inst_strata_ledge_overhang"]
+
+[ext_resource type="PackedScene" uid="uid://b12lij84iaij2" path="res://art/seabed/strata_ledge_stack.glb" id="inst_strata_ledge_stack"]
+
+[ext_resource type="PackedScene" uid="uid://bse10fwln51og" path="res://art/seabed/strata_ledge_steps.glb" id="inst_strata_ledge_steps"]
+
+[ext_resource type="Material" path="res://assets/materials/kelp.tres" id="mat_kelp"]
+
+[ext_resource type="Material" path="res://assets/materials/rock_grey.tres" id="mat_rock_grey"]
+
+[ext_resource type="Material" path="res://assets/materials/rock_stone.tres" id="mat_rock_stone"]
+
+[ext_resource type="Material" path="res://assets/materials/sea_star.tres" id="mat_sea_star"]
+
+[ext_resource type="Material" path="res://assets/materials/shell.tres" id="mat_shell"]
+
+[ext_resource type="Texture2D" uid="uid://bxt80b27qacjr" path="res://art/terrain/dirt_albedo.png" id="tex_dirt_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://crv1irwaf40hr" path="res://art/terrain/dirt_normal.png" id="tex_dirt_normal"]
+
+[ext_resource type="Texture2D" uid="uid://bkn6k63p8lprd" path="res://art/terrain/grass_albedo.png" id="tex_grass_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://6t3ky53ntsi3" path="res://art/terrain/grass_normal.png" id="tex_grass_normal"]
+
+[ext_resource type="Texture2D" uid="uid://0g4tpkrdkdag" path="res://art/terrain/sand_normal.png" id="tex_sand_normal"]
+
+[ext_resource type="Texture2D" uid="uid://b4xa3tc5bqfcm" path="res://art/terrain/snow_albedo.png" id="tex_snow_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://bwfvjkkn23vco" path="res://art/terrain/snow_normal.png" id="tex_snow_normal"]
+
+[ext_resource type="Texture2D" uid="uid://cakeenr7ljw7i" path="res://art/terrain/stone_albedo.png" id="tex_stone_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://ds3e83dxf1mvh" path="res://art/terrain/stone_dark_albedo.png" id="tex_stone_dark_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://4unr6iukjpst" path="res://art/terrain/stone_dark_normal.png" id="tex_stone_dark_normal"]
+
+[ext_resource type="Texture2D" uid="uid://c56lhdeodaovc" path="res://art/terrain/stone_normal.png" id="tex_stone_normal"]
+
+[ext_resource type="Texture2D" uid="uid://b1lungvt42xkr" path="res://art/terrain/stone_rose_albedo.png" id="tex_stone_rose_albedo"]
+
+[ext_resource type="Texture2D" uid="uid://bpo88ce8iaq8w" path="res://art/terrain/stone_rose_normal.png" id="tex_stone_rose_normal"]
+
+[ext_resource type="PackedScene" uid="uid://bcjtahh4vqhu3" path="res://art/dam/dam_heap.glb" id="inst_dam_heap"]
+[ext_resource type="PackedScene" uid="uid://cf1x8hls35ixa" path="res://art/dam/dam_lump.glb" id="inst_dam_lump"]
+[ext_resource type="PackedScene" uid="uid://c2u6ewtv7b46n" path="res://art/dam/dam_stack.glb" id="inst_dam_stack"]
+[ext_resource type="PackedScene" uid="uid://ks5yl05dnlh1" path="res://art/dam/dam_wall.glb" id="inst_dam_wall"]
+[ext_resource type="Material" path="res://assets/materials/dam.tres" id="mat_dam"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("5_sky")
+shader_parameter/top_color = Color(0.03, 0.13, 0.4, 1)
+shader_parameter/low_color = Color(0.2, 0.4, 0.78, 1)
+shader_parameter/gradient_curve = 0.6
+shader_parameter/horizon_color = Color(0.9, 0.94, 0.98, 1)
+shader_parameter/haze_height = 0.07
+shader_parameter/below_color = Color(0.6, 0.72, 0.85, 1)
+shader_parameter/sun_color = Color(1, 0.95, 0.85, 1)
+shader_parameter/sun_size = 2.0
+shader_parameter/sun_brightness = 12.0
+shader_parameter/sun_glow = 0.6
+shader_parameter/sun_glow_size = 6.0
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.61, 0.76, 0.95, 1)
+tonemap_mode = 2
+
+[sub_resource type="Gradient" id="Gradient_hyim0"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4f7fj"]
+noise_type = 2
+frequency = 0.03
+cellular_jitter = 3.0
+cellular_return_type = 0
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 50.0
+domain_warp_fractal_type = 2
+domain_warp_fractal_lacunarity = 1.5
+domain_warp_fractal_gain = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_spvjk"]
+noise = SubResource("FastNoiseLite_4f7fj")
+color_ramp = SubResource("Gradient_hyim0")
+seamless = true
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_cmo1i"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"enable_macro_variation": null,
+&"enable_projection": null,
+&"flat_terrain_normals": null,
+&"macro_variation1": null,
+&"macro_variation2": null,
+&"macro_variation_slope": null,
+&"mipmap_bias": null,
+&"noise1_angle": null,
+&"noise1_offset": null,
+&"noise1_scale": null,
+&"noise2_scale": null,
+&"noise_texture": SubResource("NoiseTexture2D_spvjk"),
+&"projection_threshold": null
+}
+world_background = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i1eo7"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_gu74f"]
+generated_type = 1
+height_offset = 0.5
+material_override = SubResource("StandardMaterial3D_i1eo7")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_split_boulder"]
+name = "Boulder"
+id = 1
+scene_file = ExtResource("inst_split_boulder")
+height_offset = -0.15
+density = 0.05
+material_override = ExtResource("mat_rock_stone")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_split_boulder_low"]
+name = "Boulder Low"
+id = 2
+scene_file = ExtResource("inst_split_boulder_low")
+height_offset = -0.15
+density = 0.05
+material_override = ExtResource("mat_rock_stone")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_split_boulder_shards"]
+name = "Boulder Shards"
+id = 3
+scene_file = ExtResource("inst_split_boulder_shards")
+height_offset = -0.15
+density = 0.05
+material_override = ExtResource("mat_rock_stone")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_split_boulder_twins"]
+name = "Boulder Twins"
+id = 4
+scene_file = ExtResource("inst_split_boulder_twins")
+height_offset = -0.15
+density = 0.05
+material_override = ExtResource("mat_rock_stone")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_strata_ledge"]
+name = "Ledge"
+id = 5
+scene_file = ExtResource("inst_strata_ledge")
+height_offset = -0.1
+density = 0.05
+material_override = ExtResource("mat_rock_grey")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_strata_ledge_overhang"]
+name = "Ledge Overhang"
+id = 6
+scene_file = ExtResource("inst_strata_ledge_overhang")
+height_offset = -0.1
+density = 0.05
+material_override = ExtResource("mat_rock_grey")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_strata_ledge_stack"]
+name = "Ledge Stack"
+id = 7
+scene_file = ExtResource("inst_strata_ledge_stack")
+height_offset = -0.1
+density = 0.05
+material_override = ExtResource("mat_rock_grey")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_strata_ledge_steps"]
+name = "Ledge Steps"
+id = 8
+scene_file = ExtResource("inst_strata_ledge_steps")
+height_offset = -0.1
+density = 0.05
+material_override = ExtResource("mat_rock_grey")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 256.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_scallop_valve"]
+name = "Scallop"
+id = 9
+scene_file = ExtResource("inst_scallop_valve")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_shell")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_scallop_valve_broad"]
+name = "Scallop Broad"
+id = 10
+scene_file = ExtResource("inst_scallop_valve_broad")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_shell")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_scallop_valve_cupped"]
+name = "Scallop Cupped"
+id = 11
+scene_file = ExtResource("inst_scallop_valve_cupped")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_shell")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_sea_star"]
+name = "Sea Star"
+id = 12
+scene_file = ExtResource("inst_sea_star")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_sea_star")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_sea_star_stubby"]
+name = "Sea Star Stubby"
+id = 13
+scene_file = ExtResource("inst_sea_star_stubby")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_sea_star")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_sea_star_swept"]
+name = "Sea Star Swept"
+id = 14
+scene_file = ExtResource("inst_sea_star_swept")
+height_offset = -0.02
+density = 0.5
+cast_shadows = 0
+material_override = ExtResource("mat_sea_star")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 48.0
+fade_margin = 8.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_thicket"]
+name = "Kelp Thicket"
+id = 15
+scene_file = ExtResource("inst_kelp_thicket")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_thicket_fan"]
+name = "Kelp Fan"
+id = 16
+scene_file = ExtResource("inst_kelp_thicket_fan")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_thicket_leaning"]
+name = "Kelp Leaning"
+id = 17
+scene_file = ExtResource("inst_kelp_thicket_leaning")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_thicket_tuft"]
+name = "Kelp Tuft"
+id = 18
+scene_file = ExtResource("inst_kelp_thicket_tuft")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_tower"]
+name = "Kelp Tower"
+id = 19
+scene_file = ExtResource("inst_kelp_tower")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_tower_forked"]
+name = "Kelp Tower Forked"
+id = 20
+scene_file = ExtResource("inst_kelp_tower_forked")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_tower_ribbon"]
+name = "Kelp Tower Ribbon"
+id = 21
+scene_file = ExtResource("inst_kelp_tower_ribbon")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kelp_tower_swept"]
+name = "Kelp Tower Swept"
+id = 22
+scene_file = ExtResource("inst_kelp_tower_swept")
+height_offset = -0.1
+density = 0.2
+material_override = ExtResource("mat_kelp")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 96.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dam_heap"]
+name = "Dam Heap"
+id = 23
+scene_file = ExtResource("inst_dam_heap")
+density = 0.02
+material_override = ExtResource("mat_dam")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 192.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dam_wall"]
+name = "Dam Wall"
+id = 24
+scene_file = ExtResource("inst_dam_wall")
+density = 0.02
+material_override = ExtResource("mat_dam")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 192.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dam_lump"]
+name = "Dam Lump"
+id = 25
+scene_file = ExtResource("inst_dam_lump")
+density = 0.02
+material_override = ExtResource("mat_dam")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 192.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dam_stack"]
+name = "Dam Stack"
+id = 26
+scene_file = ExtResource("inst_dam_stack")
+density = 0.02
+material_override = ExtResource("mat_dam")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 192.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_sand"]
+name = "Sand"
+albedo_texture = ExtResource("3_sand")
+normal_texture = ExtResource("tex_sand_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_qnd6n"]
+name = "Stone"
+id = 1
+albedo_texture = ExtResource("tex_stone_albedo")
+normal_texture = ExtResource("tex_stone_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_grass"]
+name = "Dirt"
+id = 2
+albedo_texture = ExtResource("tex_dirt_albedo")
+normal_texture = ExtResource("tex_dirt_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_dirt"]
+name = "Grass"
+id = 3
+albedo_texture = ExtResource("tex_grass_albedo")
+normal_texture = ExtResource("tex_grass_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_stone"]
+name = "Stone Rose"
+id = 4
+albedo_texture = ExtResource("tex_stone_rose_albedo")
+normal_texture = ExtResource("tex_stone_rose_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_snow"]
+name = "Snow"
+id = 5
+albedo_texture = ExtResource("tex_snow_albedo")
+normal_texture = ExtResource("tex_snow_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_stone_dark"]
+name = "Stone Dark"
+id = 6
+albedo_texture = ExtResource("tex_stone_dark_albedo")
+normal_texture = ExtResource("tex_stone_dark_normal")
+uv_scale = 0.25
+
+[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_04q08"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_gu74f"), SubResource("Terrain3DMeshAsset_split_boulder"), SubResource("Terrain3DMeshAsset_split_boulder_low"), SubResource("Terrain3DMeshAsset_split_boulder_shards"), SubResource("Terrain3DMeshAsset_split_boulder_twins"), SubResource("Terrain3DMeshAsset_strata_ledge"), SubResource("Terrain3DMeshAsset_strata_ledge_overhang"), SubResource("Terrain3DMeshAsset_strata_ledge_stack"), SubResource("Terrain3DMeshAsset_strata_ledge_steps"), SubResource("Terrain3DMeshAsset_scallop_valve"), SubResource("Terrain3DMeshAsset_scallop_valve_broad"), SubResource("Terrain3DMeshAsset_scallop_valve_cupped"), SubResource("Terrain3DMeshAsset_sea_star"), SubResource("Terrain3DMeshAsset_sea_star_stubby"), SubResource("Terrain3DMeshAsset_sea_star_swept"), SubResource("Terrain3DMeshAsset_kelp_thicket"), SubResource("Terrain3DMeshAsset_kelp_thicket_fan"), SubResource("Terrain3DMeshAsset_kelp_thicket_leaning"), SubResource("Terrain3DMeshAsset_kelp_thicket_tuft"), SubResource("Terrain3DMeshAsset_kelp_tower"), SubResource("Terrain3DMeshAsset_kelp_tower_forked"), SubResource("Terrain3DMeshAsset_kelp_tower_ribbon"), SubResource("Terrain3DMeshAsset_kelp_tower_swept"), SubResource("Terrain3DMeshAsset_dam_heap"), SubResource("Terrain3DMeshAsset_dam_wall"), SubResource("Terrain3DMeshAsset_dam_lump"), SubResource("Terrain3DMeshAsset_dam_stack")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_sand"), SubResource("Terrain3DTextureAsset_qnd6n"), SubResource("Terrain3DTextureAsset_grass"), SubResource("Terrain3DTextureAsset_dirt"), SubResource("Terrain3DTextureAsset_stone"), SubResource("Terrain3DTextureAsset_snow"), SubResource("Terrain3DTextureAsset_stone_dark")])
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_fall"]
+seed = 47
+frequency = 0.035
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fall"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_fall")
+seamless = true
+
+[sub_resource type="Gradient" id="Gradient_er2ot"]
+interpolation_color_space = 1
+offsets = PackedFloat32Array(0, 0.02, 0.2, 0.7, 0.89, 1)
+colors = PackedColorArray(0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1, 0.263, 0.608, 0.667, 1, 0.263, 0.608, 0.667, 1, 0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_bagi3"]
+gradient = SubResource("Gradient_er2ot")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fall"]
+resource_local_to_scene = true
+shader = ExtResource("28_fall_shader")
+shader_parameter/sprite_or_color_rect_resolution = Vector2(65, 400)
+shader_parameter/rounded_highlights = true
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_fall")
+shader_parameter/noise_zoom = 2.0
+shader_parameter/noise_stretch = Vector2(1, 0.1)
+shader_parameter/water_gradient = SubResource("GradientTexture1D_bagi3")
+shader_parameter/foam_color = Color(0.95, 0.97, 1, 0.9)
+shader_parameter/lighter_water_color_threshold_1 = 0.47
+shader_parameter/lighter_water_color_threshold_2 = 0.57
+shader_parameter/foam_color_threshold = 0.65
+shader_parameter/waterfall_speed = 140.0
+shader_parameter/waterfall_noise_blend_speed = 8.0
+shader_parameter/opacity_strength = 0.9
+shader_parameter/opacity_edge_up = 2.0
+shader_parameter/opacity_edge_down = 2.0
+shader_parameter/opacity_edge_left = 6.0
+shader_parameter/opacity_edge_right = 6.0
+shader_parameter/edge_foam_up = 3.0
+shader_parameter/edge_foam_down = 8.0
+shader_parameter/edge_foam_left = 5.0
+shader_parameter/edge_foam_right = 5.0
+shader_parameter/use_terrain_foam_mask = false
+
+[node name="IslandScenery" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=175412984]
+environment = SubResource("Environment_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1818361855]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
+light_energy = 0.1
+light_angular_distance = 2.0
+shadow_enabled = true
+shadow_blur = 0.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 40.0
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1304403813]
+data_directory = "res://maps/main_terrain_data"
+material = SubResource("Terrain3DMaterial_cmo1i")
+assets = SubResource("Terrain3DAssets_04q08")
+collision_mode = 3
+mesh_lods = 4
+vertex_spacing = 0.5
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="Water" type="Node3D" parent="." unique_id=1118210247 node_paths=PackedStringArray("terrain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+script = ExtResource("4_water")
+terrain = NodePath("../Terrain3D")
+
+[node name="twin-peaks-mountain" parent="." unique_id=1372100757 instance=ExtResource("26_uf7sd")]
+transform = Transform3D(0.9893166, 0, 0.14578323, 0, 1, 0, -0.14578323, 0, 0.9893166, 2.9745126, -4.985756, -20.944263)
+
+[node name="Crater pond" parent="twin-peaks-mountain"]
+visible = false
+
+[node name="MountainWaterfall" type="Node" parent="." unique_id=1690412377 node_paths=PackedStringArray("island")]
+script = ExtResource("27_fall_script")
+island = NodePath("../twin-peaks-mountain")
+
+[node name="FallCanvas" type="SubViewport" parent="MountainWaterfall" unique_id=1203389114]
+disable_3d = true
+transparent_bg = true
+use_hdr_2d = true
+gui_disable_input = true
+size = Vector2i(260, 1600)
+render_target_update_mode = 4
+
+[node name="Waterfall" type="ColorRect" parent="MountainWaterfall/FallCanvas" unique_id=871562409]
+material = SubResource("ShaderMaterial_fall")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="WaterHoles" type="Node3D" parent="." unique_id=1893448919]
+
+[node name="WaterHole" type="Node3D" parent="WaterHoles" unique_id=795882382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9362283, -0.5, 28.654072)
+script = ExtResource("56_mngc8")
+size = Vector2(5, 5)
+
+[node name="WaterHole2" type="Node3D" parent="WaterHoles" unique_id=759864063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.114788, -0.5, 25.798393)
+script = ExtResource("56_mngc8")
+size = Vector2(5, 5)
+
+[node name="WaterHole3" type="Node3D" parent="WaterHoles" unique_id=168390442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8220425, -0.5, 28.609695)
+script = ExtResource("56_mngc8")
+size = Vector2(6, 6)
+
+[editable path="twin-peaks-mountain"]

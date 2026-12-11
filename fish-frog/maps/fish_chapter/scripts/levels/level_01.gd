@@ -1,5 +1,8 @@
 extends "res://maps/fish_chapter/scripts/underwater_base.gd"
 
+const GameBindings := preload("res://ui/game_bindings.gd")
+
+
 const TOTAL_BOTTLES: int = 5
 
 var bottles: Array[Node3D] = []
@@ -276,7 +279,7 @@ func update_hint() -> void:
 		if fish.global_position.distance_to(
 			collection_position
 		) < 3.5:
-			hint_label.text = "Press E to deposit the bottle."
+			hint_label.text = "Press %s to deposit the bottle." % GameBindings.key_name("interact")
 		else:
 			var local := fish.to_local(collection_position)
 			var bearing := rad_to_deg(atan2(local.x, -local.z))
@@ -291,12 +294,12 @@ func update_hint() -> void:
 		if fish.global_position.distance_to(
 			bottle.global_position
 		) < 1.8:
-			hint_label.text = "Press E to pick up the bottle."
+			hint_label.text = "Press %s to pick up the bottle." % GameBindings.key_name("interact")
 			return
 
 	hint_label.text = (
         "Search kelp roots and the lips of stone shelves. "
-		+ "Use WASD to swim."
+		+ "Use %s to swim." % GameBindings.movement_names()
 	)
 
 

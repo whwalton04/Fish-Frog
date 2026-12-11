@@ -45,11 +45,13 @@ var _mark: Tween
 var _busy_until := 0
 
 
-func setup(item_id: StringName, text: String, font: Font, font_size: int) -> void:
+func setup(item_id: StringName, text: String, font: Font, font_size: int,
+		text_material: ShaderMaterial, stroke_material: ShaderMaterial) -> void:
 	id = item_id
 	_seed = hash(item_id)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_label = Label.new()
+	_label.material = text_material
 	_label.text = text
 	_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_label.add_theme_font_override("font", font)
@@ -60,6 +62,7 @@ func setup(item_id: StringName, text: String, font: Font, font_size: int) -> voi
 	add_child(_label)
 	# Drawn after the label, so the line through goes over the text.
 	_ink = Control.new()
+	_ink.material = stroke_material
 	_ink.mouse_filter = MOUSE_FILTER_IGNORE
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink)
@@ -146,30 +149,23 @@ func busy_time() -> float:
 	return _wait()
 
 
-## Redraws the lines with a new wobble and the text in font, one frame of the
-## hand-drawn "boil".
-func boil(frame: int, font: Font) -> void:
-	_seed = hash(id) + frame * 7919
-	_label.add_theme_font_override("font", font)
-	_ink.queue_redraw()
-
-
-## The hand-drawn "boil" frames of font: one variation per bounce, for
-## Shantell Sans' bounce axis (-100..100), with its informal axis at full for
-## the Comic-ish shapes. Other fonts ignore both.
-static func boil_fonts(font: Font, bounces: PackedFloat32Array) -> Array[Font]:
-	var fonts: Array[Font] = []
+static func ink_font(base: Font) -> FontVariation:
+	var lettering := FontVariation.new()
+	lettering.base_font = base
 	var server := TextServerManager.get_primary_interface()
-	for bounce in bounces if not bounces.is_empty() else PackedFloat32Array([0.0]):
-		var variation := FontVariation.new()
-		variation.base_font = font
-		variation.variation_opentype = {
-			server.name_to_tag("INFM"): 100.0,
-			server.name_to_tag("BNCE"): bounce,
-			server.name_to_tag("wght"): 560.0,
-		}
-		fonts.append(variation)
-	return fonts
+	lettering.variation_opentype = {
+		server.name_to_tag("INFM"): 100.0,
+		server.name_to_tag("BNCE"): 45.0,
+		server.name_to_tag("wght"): 560.0,
+	}
+	return lettering
+
+
+static func ink_material(fps: float, strokes := false) -> ShaderMaterial:
+	var material: ShaderMaterial = preload("res://maps/letter_boil.tres").duplicate()
+	material.set_shader_parameter("frames_per_second", maxf(0.0, fps))
+	material.set_shader_parameter("stroke_geometry", strokes)
+	return material
 
 
 ## Draws each line as a hand-inked stroke with a dark edge, all the edges

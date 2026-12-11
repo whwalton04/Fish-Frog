@@ -181,6 +181,19 @@ func _process(delta: float) -> void:
 	_arm.spring_length = _arm_length
 
 
+## Rally teleports the team. Following that jump with smoothing can send
+## the camera through the island before its collision sweep even begins.
+func snap_to_rally(destination: Vector3) -> void:
+	_shot_target = null
+	_shot_returning = false
+	_yaw_goal = NAN
+	global_position = _pivot(destination + Vector3.UP * height_offset)
+	_arm_length = 0.0
+	_arm.spring_length = 0.0
+	_arm.get_node("Camera3D").position = Vector3.ZERO
+	reset_physics_interpolation()
+
+
 func make_current() -> void:
 	$Pitch/SpringArm3D/Camera3D.make_current()
 

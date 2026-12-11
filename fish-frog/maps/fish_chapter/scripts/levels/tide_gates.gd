@@ -1,5 +1,8 @@
 extends "res://maps/fish_chapter/scripts/levels/pond_challenge.gd"
 
+const GameBindings := preload("res://ui/game_bindings.gd")
+
+
 # The upper boom steers floating waste. The submerged boom steers the school.
 const GATE_POSITIONS := [Vector3(0, 1.8, -12), Vector3(0, -1.2, -18)]
 const CHANNELS := ["shell pocket", "outflow", "reed nursery"]
@@ -44,7 +47,7 @@ func _ready() -> void:
 					var mat := StandardMaterial3D.new()
 					mat.albedo_color = Color("#488778")
 					mesh.material_override = mat
-	signpost("Tide bell  ·  E", launcher + Vector3.UP)
+	signpost("Tide bell", launcher + Vector3.UP)
 	var bell := SphereMesh.new()
 	place_mesh(bell, launcher, Color("#caa66c"))
 	for i in 3:
@@ -107,10 +110,10 @@ func _process(delta: float) -> void:
 	elif finished:
 		heading.text = "Nursery restored   ·   The school is home"
 		hint.text = "A stained trickle still runs down from the wetland above.
-E at the tide bell follows the stream to the wetland."
+%s at the tide bell follows the stream to the wetland." % GameBindings.key_name("interact")
 	else:
 		heading.text = "Tidal race   ·   Surface → %s   ·   Deep → %s" % [CHANNELS[routes[0]], CHANNELS[routes[1]]]
-		hint.text = "Send scraps to the shell pocket and fish to the reeds.\nF beside a pivot swings it away from you. E at the tide bell releases a test tide."
+		hint.text = "Send scraps to the shell pocket and fish to the reeds.\n%s beside a pivot swings it away from you. %s at the tide bell releases a test tide." % [GameBindings.key_name("tail_pulse"), GameBindings.key_name("interact")]
 		if not last_result.is_empty():
 			hint.text += "\n" + last_result
 

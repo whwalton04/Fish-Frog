@@ -1,5 +1,8 @@
 class_name Talker
 extends Node3D
+
+const GameBindings := preload("res://ui/game_bindings.gd")
+
 ## Gives whatever it's put under something to say. Until it has spoken, a
 ## white question mark floats over it; when one of the player's animals
 ## comes within talk_radius, the player stops, both turn to face each other,
@@ -47,43 +50,27 @@ signal talked
 @export var marker_height := 0.32
 @export var marker_font: Font = preload("res://assets/fonts/ShantellSans.ttf")
 
-var _marker: Label3D
-var _fonts: Array[Font] = []
+const InkMarker = preload("res://ui/ink_marker.gd")
+
+var _marker: InkMarker
 var _talking := false
 var _done := false
 var _armed := true
-var _boil_clock := 0.0
-var _frame := 0
 ## The animal within talk_radius that interact would speak to, if any.
 var _listener: Node3D
 
 
 func _ready() -> void:
-	_fonts = ChecklistItem.boil_fonts(marker_font, PackedFloat32Array([45.0, -45.0, 15.0]))
-	_marker = Label3D.new()
+	_marker = InkMarker.new(marker_font)
 	_marker.text = "?"
-	_marker.font = _fonts[0]
-	_marker.font_size = 96
 	_marker.pixel_size = 0.0022
-	_marker.outline_size = 22
-	_marker.modulate = Color.WHITE
-	_marker.outline_modulate = ChecklistItem.SHADOW
-	_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_marker.shaded = false
-	_marker.top_level = true
 	add_child(_marker)
 	_place_marker(0.0)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not _marker.visible:
 		return
-	_boil_clock += delta
-	if _boil_clock >= 1.0 / 6.0:
-		_boil_clock = 0.0
-		_frame += 1
-		_marker.font = _fonts[_frame % _fonts.size()]
-		_marker.rotation.z = [0.08, -0.06, 0.02][_frame % 3]
 	_place_marker(Time.get_ticks_msec() / 1000.0)
 
 
@@ -125,7 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _show_reach() -> void:
 	if _marker:
-		_marker.text = "E" if is_instance_valid(_listener) else "?"
+		_marker.text = GameBindings.key_name("interact") if is_instance_valid(_listener) else "?"
 
 
 ## Says its lines now, to listener, one of player's animals.
@@ -191,3 +178,8 @@ func _place_marker(time: float) -> void:
 	var size: float = get_parent().get("size") if "size" in get_parent() else 1.0
 	_marker.global_position = global_position \
 			+ Vector3.UP * (marker_height + sin(time * 2.5) * 0.015) * size
+
+
+func restore_conversation() -> void:
+	_done = true
+	_marker.visible = not one_shot
