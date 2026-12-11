@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/net_rescue.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_opening.glb" id="opening"]
+[ext_resource type="PackedScene" path="res://art/fish/clownfish_rigged.glb" id="fish"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_rescue_net.glb" id="net"]
+
+[node name="TidalInlet" type="Node3D"]
+process_mode = 1
+script = ExtResource("1")
+
+[node name="Opening" parent="." instance=ExtResource("opening")]
+
+[node name="TrappedFish" type="Node3D" parent="."]
+position = Vector3(1.84, 1.95, -1.45)
+rotation = Vector3(0, 0.98, 0)
+scale = Vector3(0.20, 0.20, 0.20)
+
+[node name="Clownfish" parent="TrappedFish" instance=ExtResource("fish")]
+
+[node name="FishingNet" parent="TrappedFish" instance=ExtResource("net")]
+

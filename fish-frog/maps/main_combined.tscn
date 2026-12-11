@@ -10,7 +10,10 @@
 [ext_resource type="PackedScene" path="res://actors/crab/barnacle_crab.tscn" id="9_barnacle_crab"]
 [ext_resource type="PackedScene" path="res://actors/crab/grab_crab.tscn" id="10_grab_crab"]
 [ext_resource type="PackedScene" uid="uid://dftq060rcbhtg" path="res://art/maps/twin-peaks-mountain.glb" id="26_uf7sd"]
-[ext_resource type="PackedScene" path="res://art/fish/pond_opening.glb" id="mountain_opening"]
+[ext_resource type="PackedScene" path="res://maps/fish_chapter/mountain_inlet.tscn" id="mountain_opening"]
+[ext_resource type="Script" path="res://maps/fish_chapter/pond_crossing.gd" id="crossing"]
+[ext_resource type="Script" path="res://maps/fish_chapter/pond_ice.gd" id="pond_ice"]
+[ext_resource type="PackedScene" path="res://art/fish/pond_ice_route.glb" id="ice_ribbon"]
 [ext_resource type="PackedScene" path="res://art/fish/pond_rescue_shelf.glb" id="rescue_shelf"]
 [ext_resource type="Script" uid="uid://svkf7f5gaa8x" path="res://maps/mountain_waterfall.gd" id="27_fall_script"]
 [ext_resource type="Shader" uid="uid://cpw5had55gloc" path="res://maps/published_waterfall.gdshader" id="28_fall_shader"]
@@ -807,10 +810,19 @@ transform = Transform3D(0.9893166, 0, 0.14578323, 0, 1, 0, -0.14578323, 0, 0.989
 [node name="Crater pond" parent="twin-peaks-mountain"]
 visible = false
 
-[node name="MountainOpening" parent="." instance=ExtResource("mountain_opening")]
+[node name="TidalInlet" parent="." instance=ExtResource("mountain_opening")]
 position = Vector3(-7.718396, -2.45, -27.28276)
 
-[node name="RescueShelf" parent="." instance=ExtResource("rescue_shelf")]
+[node name="PondCrossing" type="Node3D" parent="."]
+script = ExtResource("crossing")
+
+[node name="Ice" type="AnimatableBody3D" parent="PondCrossing"]
+position = Vector3(-2.5, -0.5, -15.8)
+script = ExtResource("pond_ice")
+
+[node name="Ribbon" parent="PondCrossing/Ice" instance=ExtResource("ice_ribbon")]
+
+[node name="Shelf" parent="PondCrossing" instance=ExtResource("rescue_shelf")]
 position = Vector3(-7.718396, 0, -27.28276)
 
 [node name="MountainWaterfall" type="Node" parent="." unique_id=1690412377 node_paths=PackedStringArray("island")]

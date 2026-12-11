@@ -214,9 +214,9 @@ func _restore(state: Dictionary) -> void:
 		flag._show_saved()
 		player.get_node("CameraRig").snap_to_rally(spawn + Vector3.UP * player.rally_drop_height)
 	if state.net_cut:
-		var net := _island.get_node("NettedFish")
-		net.freed = true
-		net.hide()
+		var net := _island.get_node("TidalInlet")
+		net.fish_freed = true
+		net.trapped_fish.hide()
 	var checklist := get_node("/root/Checklist")
 	checklist.clear()
 	_completed = state.completed.duplicate()
