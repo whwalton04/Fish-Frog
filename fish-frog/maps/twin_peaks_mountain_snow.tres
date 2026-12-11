@@ -4,9 +4,16 @@
 [ext_resource type="Texture2D" path="res://art/terrain/snow_albedo.png" id="2_albedo"]
 [ext_resource type="Texture2D" path="res://art/terrain/snow_normal.png" id="3_normal"]
 
+[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_albedo.png" id="inside_albedo"]
+
+[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_normal.png" id="inside_normal"]
+
 [resource]
 resource_name = "Twin peaks snow"
 shader = ExtResource("1_shader")
+shader_parameter/interior_albedo_height = ExtResource("inside_albedo")
+shader_parameter/interior_normal_roughness = ExtResource("inside_normal")
+shader_parameter/stone_interior = true
 shader_parameter/albedo_height = ExtResource("2_albedo")
 shader_parameter/normal_roughness = ExtResource("3_normal")
 shader_parameter/uv_scale = 0.25

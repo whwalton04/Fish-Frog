@@ -12,7 +12,7 @@
 [node name="StormOpening" parent="." instance=ExtResource("storm")]
 
 [node name="NettedFish" type="Node3D" parent="."]
-position = Vector3(-5, -0.5, 4)
+position = Vector3(-5.878396, -0.5, -28.73276)
 rotation = Vector3(0, 0.98, 0)
 scale = Vector3(0.2, 0.2, 0.2)
 script = ExtResource("rescue")

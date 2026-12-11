@@ -16,7 +16,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if freed:
 		return
-	global_position.y = water.height_at(global_position) - 0.15
+	global_position.y = maxf(-0.55, water.height_at(global_position) - 0.12)
 	if player.active and player.get_center().distance_to(global_position) < 2.5:
 		Checklist.add_item(String(ITEM), ITEM)
 	if _can_cut():
@@ -44,5 +44,5 @@ func _input(event: InputEvent) -> void:
 			$FishingNet.hide()
 			Checklist.add_item(String(ITEM), ITEM)
 			Checklist.check_item(ITEM))
-		swim.tween_property(self, "global_position", $"../FishHome".global_position + Vector3.DOWN, 1.1)
+		swim.tween_property(self, "global_position", $"../MountainOpening".global_position, 1.1)
 		swim.tween_callback(hide)

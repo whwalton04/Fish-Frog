@@ -22,6 +22,11 @@ uniform float normal_depth : hint_range(0.0, 2.0) = 0.5;
 uniform float ao_strength : hint_range(0.0, 2.0) = 0.5;
 uniform float roughness_mod : hint_range(-1.0, 1.0) = 0.0;
 uniform vec4 albedo_color : source_color = vec4(1.0);
+// Optional lining for the inside faces of the hollow mountain.
+uniform bool stone_interior = false;
+uniform bool vary_stone = false;
+uniform sampler2D interior_albedo_height : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D interior_normal_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
 // Overall albedo multiplier, above 1 to lift a dark texture on a mesh with no
 // vertex colours (vertex_tone does this when the model has them).
 uniform float brightness : hint_range(0.0, 3.0) = 1.0;
@@ -45,7 +50,16 @@ struct Sample {
 	vec4 normal_roughness;
 };
 
-Sample sample_plane(vec2 uv) {
+Sample sample_plane(vec2 uv, bool interior) {
+	if (interior || vary_stone) {
+		// Shift the grain over several tile lengths. Both maps follow the same
+		// continuous warp so the highlights stay registered with the stone.
+		uv += 0.46 * sin(mat2(vec2(0.73, -0.41), vec2(0.38, 0.89)) * uv)
+			+ 0.23 * sin(mat2(vec2(-1.32, 0.54), vec2(0.63, 1.16)) * uv);
+	}
+	if (interior) {
+		return Sample(texture(interior_albedo_height, uv), texture(interior_normal_roughness, uv));
+	}
 	return Sample(texture(albedo_height, uv), texture(normal_roughness, uv));
 }
 
@@ -65,9 +79,10 @@ void fragment() {
 	// on the side planes. u runs so the image is not mirrored from outside.
 	float sx = n.x < 0.0 ? -1.0 : 1.0;
 	float sz = n.z < 0.0 ? -1.0 : 1.0;
-	Sample px = sample_plane(vec2(-world_pos.z * sx, -world_pos.y) * uv_scale);
-	Sample py = sample_plane(world_pos.xz * uv_scale);
-	Sample pz = sample_plane(vec2(world_pos.x * sz, -world_pos.y) * uv_scale);
+	bool interior = stone_interior && !FRONT_FACING;
+	Sample px = sample_plane(vec2(-world_pos.z * sx, -world_pos.y) * uv_scale, interior);
+	Sample py = sample_plane(world_pos.xz * uv_scale, interior);
+	Sample pz = sample_plane(vec2(world_pos.x * sz, -world_pos.y) * uv_scale, interior);
 
 	// Height blend, as Terrain3D blends neighbouring textures: the projection
 	// whose weight + height is highest wins. Measured against that winner so
@@ -97,7 +112,7 @@ void fragment() {
 		+ roughness_mod, 0.0, 1.0);
 
 	float tone = 1.0;
-	if (vertex_tone > 0.0) {
+	if (!interior && vertex_tone > 0.0) {
 		float lum = dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722));
 		tone = mix(1.0, clamp(lum / vertex_tone_reference, vertex_tone_limits.x, vertex_tone_limits.y), vertex_tone);
 	}

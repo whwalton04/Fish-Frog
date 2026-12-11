@@ -24,6 +24,8 @@ func _post_import(scene: Node) -> Object:
 
 
 func _material_for(node_name: String) -> Material:
+	if node_name == "Crater walls":
+		return preload("res://maps/waterfall_cave_stone.tres")
 	if node_name.contains("snow"):  # Summit snow, Crater lining snow
 		return SNOW
 	if node_name.contains("| Foliage"):  # "01 - Stepped canopy | Foliage_003"

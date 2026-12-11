@@ -41,6 +41,11 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"Exposed shale": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://maps/waterfall_cave_stone.tres",
+"use_external/path": "res://maps/waterfall_cave_stone.tres"
+},
 "Island Grass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://maps/twin_peaks_mountain_grass.tres",
@@ -51,6 +56,16 @@ _subresources={
 "use_external/fallback_path": "res://maps/twin_peaks_mountain_stone.tres",
 "use_external/path": "res://maps/twin_peaks_mountain_stone.tres"
 },
+"Passage floor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://maps/waterfall_cave_stone.tres",
+"use_external/path": "res://maps/waterfall_cave_stone.tres"
+},
+"Pond shore": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://maps/waterfall_cave_stone.tres",
+"use_external/path": "res://maps/waterfall_cave_stone.tres"
+},
 "Surface palette": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://maps/island_foundation_palette.tres",
@@ -60,6 +75,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://maps/twin_peaks_water.tres",
 "use_external/path": "uid://b76akrhh5hskn"
+},
+"Wet slate": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://maps/waterfall_cave_stone.tres",
+"use_external/path": "res://maps/waterfall_cave_stone.tres"
 }
 }
 }

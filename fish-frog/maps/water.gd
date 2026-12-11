@@ -181,13 +181,15 @@ func bake_shore() -> void:
 			map = map.duplicate()
 			map.convert(Image.FORMAT_RF)
 		var src := map.get_data().to_float32_array()
+		var controls := terrain.data.get_region(loc).get_control_map().get_data().to_int32_array()
 		var width := map.get_width()
 		var corner := (loc - lo) * size
 		for row in mini(size, map.get_height()):
 			var base := (corner.y + row) * cells.x + corner.x
 			for col in mini(size, width):
-				var h := src[row * width + col]
-				if not is_nan(h):
+				var index := row * width + col
+				var h := src[index]
+				if not is_nan(h) and (controls[index] & 4) == 0:
 					heights[base + col] = h
 	var low_level := global_position.y - amplitude
 	var high_level := global_position.y + amplitude
