@@ -1,21 +1,29 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dtsq08ngkldr1"]
 
-[ext_resource type="Shader" path="res://assets/materials/terrain_surface.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://art/terrain/snow_albedo.png" id="2_albedo"]
-[ext_resource type="Texture2D" path="res://art/terrain/snow_normal.png" id="3_normal"]
-
-[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_albedo.png" id="inside_albedo"]
-
-[ext_resource type="Texture2D" path="res://art/terrain/stone_grey_normal.png" id="inside_normal"]
+[ext_resource type="Shader" uid="uid://dp2x62d04k4vt" path="res://assets/materials/terrain_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://b4xa3tc5bqfcm" path="res://art/terrain/snow_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" uid="uid://bwfvjkkn23vco" path="res://art/terrain/snow_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" uid="uid://bi2q7a0fk2o1f" path="res://art/terrain/stone_grey_albedo.png" id="inside_albedo"]
+[ext_resource type="Texture2D" uid="uid://dmtp6o2y4ng77" path="res://art/terrain/stone_grey_normal.png" id="inside_normal"]
 
 [resource]
 resource_name = "Twin peaks snow"
+render_priority = 0
 shader = ExtResource("1_shader")
-shader_parameter/interior_albedo_height = ExtResource("inside_albedo")
-shader_parameter/interior_normal_roughness = ExtResource("inside_normal")
-shader_parameter/stone_interior = true
 shader_parameter/albedo_height = ExtResource("2_albedo")
 shader_parameter/normal_roughness = ExtResource("3_normal")
 shader_parameter/uv_scale = 0.25
+shader_parameter/normal_depth = 0.5
+shader_parameter/ao_strength = 0.5
+shader_parameter/roughness_mod = 0.0
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/stone_interior = true
+shader_parameter/vary_stone = false
+shader_parameter/interior_albedo_height = ExtResource("inside_albedo")
+shader_parameter/interior_normal_roughness = ExtResource("inside_normal")
+shader_parameter/brightness = 1.0
+shader_parameter/projection_threshold = 0.8
+shader_parameter/blend_sharpness = 16.0
 shader_parameter/vertex_tone = 1.0
 shader_parameter/vertex_tone_reference = 0.82
+shader_parameter/vertex_tone_limits = Vector2(0.4, 1.4)

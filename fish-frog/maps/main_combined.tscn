@@ -10,15 +10,12 @@
 [ext_resource type="PackedScene" path="res://actors/crab/barnacle_crab.tscn" id="9_barnacle_crab"]
 [ext_resource type="PackedScene" path="res://actors/crab/grab_crab.tscn" id="10_grab_crab"]
 [ext_resource type="PackedScene" uid="uid://dftq060rcbhtg" path="res://art/maps/twin-peaks-mountain.glb" id="26_uf7sd"]
-[ext_resource type="PackedScene" path="res://maps/fish_chapter/mountain_inlet.tscn" id="mountain_opening"]
-[ext_resource type="Script" path="res://maps/fish_chapter/pond_crossing.gd" id="crossing"]
-[ext_resource type="Script" path="res://maps/fish_chapter/pond_ice.gd" id="pond_ice"]
-[ext_resource type="PackedScene" path="res://art/fish/pond_ice_route.glb" id="ice_ribbon"]
-[ext_resource type="PackedScene" path="res://art/fish/pond_rescue_shelf.glb" id="rescue_shelf"]
 [ext_resource type="Script" uid="uid://svkf7f5gaa8x" path="res://maps/mountain_waterfall.gd" id="27_fall_script"]
 [ext_resource type="Shader" uid="uid://cpw5had55gloc" path="res://maps/published_waterfall.gdshader" id="28_fall_shader"]
 [ext_resource type="Script" uid="uid://cbh6b7gavwf47" path="res://maps/water_hole.gd" id="56_mngc8"]
 [ext_resource type="PackedScene" path="res://props/barnacle_patch.tscn" id="57_cjgti"]
+[ext_resource type="Shader" uid="uid://u7cf8s6bce6e" path="res://maps/twin_peaks_water.gdshader" id="63_rvbd5"]
+[ext_resource type="Texture2D" uid="uid://c0t5md8w4qglh" path="res://art/maps/twin-peaks-shore.png" id="64_ub4rw"]
 [ext_resource type="PackedScene" path="res://props/ice_patch.tscn" id="68_wvjan"]
 [ext_resource type="PackedScene" path="res://props/trampoline.tscn" id="78_y0cd0"]
 [ext_resource type="PackedScene" path="res://props/barnacle_child.tscn" id="barnacle_child"]
@@ -26,12 +23,14 @@
 [ext_resource type="Script" uid="uid://bs6r60t64utf5" path="res://maps/chapter_shortcuts.gd" id="chapter_shortcuts"]
 [ext_resource type="Script" uid="uid://lc87tcem3l7d" path="res://ui/checklist_radius.gd" id="checklist_radius"]
 [ext_resource type="Script" uid="uid://bfi2s0jtvjfvl" path="res://ui/checklist_trigger.gd" id="checklist_trigger"]
+[ext_resource type="Script" uid="uid://cnici3gqg76i0" path="res://maps/fish_chapter/pond_crossing.gd" id="crossing"]
 [ext_resource type="PackedScene" path="res://props/dead_fish.tscn" id="dead_fish"]
 [ext_resource type="PackedScene" path="res://maps/fish_chapter/inlet.tscn" id="fish_inlet"]
 [ext_resource type="Script" uid="uid://ddotwa1ayvgxr" path="res://props/fish_pond.gd" id="fish_pond"]
 [ext_resource type="PackedScene" path="res://maps/frog/hope/level.tscn" id="frog_wetland"]
 [ext_resource type="Script" uid="uid://dc0xdk6vwkq18" path="res://ui/game_start.gd" id="game_start"]
 [ext_resource type="PackedScene" uid="uid://8bea1cd5upcf" path="res://actors/bird/bird.tscn" id="hungry_bird"]
+[ext_resource type="PackedScene" uid="uid://tf4spiournby" path="res://art/fish/pond_ice_route.glb" id="ice_ribbon"]
 [ext_resource type="Script" uid="uid://bfqw5y5eu0sw1" path="res://maps/terrain_instance_collision.gd" id="inst_collision"]
 [ext_resource type="PackedScene" uid="uid://bcjtahh4vqhu3" path="res://art/dam/dam_heap.glb" id="inst_dam_heap"]
 [ext_resource type="PackedScene" uid="uid://cf1x8hls35ixa" path="res://art/dam/dam_lump.glb" id="inst_dam_lump"]
@@ -66,6 +65,9 @@
 [ext_resource type="Material" path="res://assets/materials/rock_stone.tres" id="mat_rock_stone"]
 [ext_resource type="Material" path="res://assets/materials/sea_star.tres" id="mat_sea_star"]
 [ext_resource type="Material" path="res://assets/materials/shell.tres" id="mat_shell"]
+[ext_resource type="PackedScene" path="res://maps/fish_chapter/mountain_inlet.tscn" id="mountain_opening"]
+[ext_resource type="Script" uid="uid://dwydht3ynlhbt" path="res://maps/fish_chapter/pond_ice.gd" id="pond_ice"]
+[ext_resource type="PackedScene" uid="uid://bqchqwmyg1d6o" path="res://art/fish/pond_rescue_shelf.glb" id="rescue_shelf"]
 [ext_resource type="PackedScene" path="res://actors/fish/river_fish.tscn" id="river_fish"]
 [ext_resource type="Script" uid="uid://vbgomiq5wv3t" path="res://assets/audio/shore_waves.gd" id="shore_waves"]
 [ext_resource type="Script" uid="uid://choe3us4pv1cp" path="res://ui/shot_mark.gd" id="shot_mark"]
@@ -528,6 +530,36 @@ texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_
 height = 0.6
 radius = 0.45
 
+[sub_resource type="ViewportTexture" id="ViewportTexture_5riij"]
+viewport_path = NodePath("MountainWaterfall/FallCanvas")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gih7k"]
+render_priority = 1
+shader = ExtResource("63_rvbd5")
+shader_parameter/shallow_color = Color(0.4, 0.95, 0.78, 0.55)
+shader_parameter/deep_color = Color(0.12, 0.48, 0.39, 1)
+shader_parameter/offshore_color = Color(0.263, 0.608, 0.667, 1)
+shader_parameter/deep_depth = 10.0
+shader_parameter/horizon_color = Color(0.66, 0.7, 0.6, 1)
+shader_parameter/horizon_falloff = 6.0
+shader_parameter/amplitude = 0.3
+shader_parameter/period = 6.0
+shader_parameter/wavelength = 0.0
+shader_parameter/direction = Vector2(1, 0)
+shader_parameter/wave_time = 247.90267451514364
+shader_parameter/world_scale = 0.2
+shader_parameter/island_frame = Projection(0.9893166, 0, 0.14578323, 0, 0, 1, 0, 0, -0.14578323, 0, 0.9893166, 0, -5.996057, 4.985756, 20.286873, 1)
+shader_parameter/foam_color = Color(0.95, 0.97, 1, 0.9)
+shader_parameter/foam_width = 0.8
+shader_parameter/foam_breakup = 0.6
+shader_parameter/foam_scale = 1.5
+shader_parameter/shore_distance = ExtResource("64_ub4rw")
+shader_parameter/shore_rect = Vector4(-464, -416, 928, 832)
+shader_parameter/watercourse = true
+shader_parameter/fall_speed = 10.0
+shader_parameter/use_published_fall = true
+shader_parameter/reference_fall = SubResource("ViewportTexture_5riij")
+
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_fall"]
 seed = 47
 frequency = 0.035
@@ -538,13 +570,13 @@ height = 256
 noise = SubResource("FastNoiseLite_fall")
 seamless = true
 
-[sub_resource type="Gradient" id="Gradient_2wxb3"]
+[sub_resource type="Gradient" id="Gradient_nt6cu"]
 interpolation_color_space = 1
 offsets = PackedFloat32Array(0, 0.02, 0.2, 0.7, 0.89, 1)
 colors = PackedColorArray(0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1, 0.263, 0.608, 0.667, 1, 0.263, 0.608, 0.667, 1, 0.12, 0.48, 0.39, 1, 0.12, 0.48, 0.39, 1)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_gpno7"]
-gradient = SubResource("Gradient_2wxb3")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_daa0i"]
+gradient = SubResource("Gradient_nt6cu")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fall"]
 resource_local_to_scene = true
@@ -554,7 +586,7 @@ shader_parameter/rounded_highlights = true
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_fall")
 shader_parameter/noise_zoom = 2.0
 shader_parameter/noise_stretch = Vector2(1, 0.1)
-shader_parameter/water_gradient = SubResource("GradientTexture1D_gpno7")
+shader_parameter/water_gradient = SubResource("GradientTexture1D_daa0i")
 shader_parameter/foam_color = Color(0.95, 0.97, 1, 0.9)
 shader_parameter/lighter_water_color_threshold_1 = 0.47
 shader_parameter/lighter_water_color_threshold_2 = 0.57
@@ -807,23 +839,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.872446, 0.4633749, 24.5008
 [node name="twin-peaks-mountain" parent="." unique_id=1372100757 instance=ExtResource("26_uf7sd")]
 transform = Transform3D(0.9893166, 0, 0.14578323, 0, 1, 0, -0.14578323, 0, 0.9893166, 2.9745126, -4.985756, -20.944263)
 
-[node name="Crater pond" parent="twin-peaks-mountain"]
+[node name="Crater pond" parent="twin-peaks-mountain" index="84" unique_id=589235853]
 visible = false
 
-[node name="TidalInlet" parent="." instance=ExtResource("mountain_opening")]
-position = Vector3(-7.718396, -2.45, -27.28276)
+[node name="Tarn cascade and estuary" parent="twin-peaks-mountain" index="92" unique_id=1211059145]
+material_override = SubResource("ShaderMaterial_gih7k")
+cast_shadow = 0
+extra_cull_margin = 0.06
 
-[node name="PondCrossing" type="Node3D" parent="."]
+[node name="TidalInlet" parent="." unique_id=499912492 instance=ExtResource("mountain_opening")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.718396, -2.45, -27.28276)
+
+[node name="PondCrossing" type="Node3D" parent="." unique_id=1711227891]
 script = ExtResource("crossing")
 
-[node name="Ice" type="AnimatableBody3D" parent="PondCrossing"]
-position = Vector3(-2.5, -0.5, -15.8)
+[node name="Ice" type="AnimatableBody3D" parent="PondCrossing" unique_id=1793733523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.5, -15.8)
 script = ExtResource("pond_ice")
 
-[node name="Ribbon" parent="PondCrossing/Ice" instance=ExtResource("ice_ribbon")]
+[node name="Ribbon" parent="PondCrossing/Ice" unique_id=1690492968 instance=ExtResource("ice_ribbon")]
 
-[node name="Shelf" parent="PondCrossing" instance=ExtResource("rescue_shelf")]
-position = Vector3(-7.718396, 0, -27.28276)
+[node name="Shelf" parent="PondCrossing" unique_id=1920356452 instance=ExtResource("rescue_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.718396, 0, -27.28276)
 
 [node name="MountainWaterfall" type="Node" parent="." unique_id=1690412377 node_paths=PackedStringArray("island")]
 script = ExtResource("27_fall_script")
@@ -1128,7 +1165,7 @@ inlet = NodePath("TidalInlet")
 [node name="TidalInlet" parent="FishPond" unique_id=1300820367 instance=ExtResource("fish_inlet")]
 
 [node name="HungryBird" parent="." unique_id=1402958317 groups=["strangers"] instance=ExtResource("hungry_bird")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.054263, 0.35, 9.277683)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.054262, 0.35, 9.277683)
 
 [node name="Talker" type="Node3D" parent="HungryBird" unique_id=2093846151]
 script = ExtResource("talker")

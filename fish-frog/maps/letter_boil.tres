@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dcqfgx83fme8c"]
 
-[ext_resource type="Shader" path="res://maps/letter_boil.gdshader" id="Shader"]
+[ext_resource type="Shader" uid="uid://dnmi8n54dcvgj" path="res://maps/letter_boil.gdshader" id="Shader"]
 
 [sub_resource type="FastNoiseLite" id="Field"]
 frequency = 0.028
@@ -9,9 +9,13 @@ fractal_octaves = 2
 [sub_resource type="NoiseTexture2D" id="Noise"]
 width = 128
 height = 128
-seamless = true
 noise = SubResource("Field")
+seamless = true
 
 [resource]
 shader = ExtResource("Shader")
 shader_parameter/noise_field = SubResource("Noise")
+shader_parameter/frames_per_second = 6.0
+shader_parameter/displacement_px = 0.65
+shader_parameter/pattern_offset = Vector2(0, 0)
+shader_parameter/stroke_geometry = false
